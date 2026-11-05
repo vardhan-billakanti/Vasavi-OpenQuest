@@ -3,23 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Sprout,
-  Languages,
-  UserCheck,
-  Menu,
-  X,
-  Compass,
-  Scale,
-  BrainCircuit,
-  Sliders,
-  ShoppingBag,
-  Truck,
-  LineChart,
-  Leaf,
-  MessageSquareQuote,
-} from "lucide-react";
 import { SupportedLanguage, t } from "@/lib/agronomy/telugu-translations";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 
 interface HeaderProps {
   language: SupportedLanguage;
@@ -38,156 +23,149 @@ export function Header({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
-    { href: "/residue/identify", label: t("navIdentify", language), icon: Compass },
-    { href: "/residue/estimate", label: t("navEstimate", language), icon: Scale },
-    { href: "/residue/recommendations", label: t("navRecommendations", language), icon: BrainCircuit },
-    { href: "/residue/value", label: t("navValue", language), icon: Sliders },
-    { href: "/marketplace", label: t("navMarketplace", language), icon: ShoppingBag },
-    { href: "/marketplace/orders", label: t("navOrders", language), icon: Truck },
-    { href: "/soil", label: t("navSoil", language), icon: LineChart },
-    { href: "/impact", label: t("navImpact", language), icon: Leaf },
-    { href: "/assistant", label: t("navAssistant", language), icon: MessageSquareQuote, highlight: true },
+    { href: "/residue/identify", label: language === "te" ? "గుర్తింపు" : "Identify" },
+    { href: "/residue/estimate", label: language === "te" ? "గణన" : "Estimate" },
+    { href: "/residue/recommendations", label: language === "te" ? "సలహాలు" : "Guidance" },
+    { href: "/residue/value", label: language === "te" ? "విలువ" : "Value" },
+    { href: "/marketplace", label: language === "te" ? "మార్కెట్" : "Marketplace" },
+    { href: "/marketplace/orders", label: language === "te" ? "ఆర్డర్లు" : "Orders" },
+    { href: "/soil", label: language === "te" ? "నేల ఆరోగ్యం" : "Soil Health" },
+    { href: "/impact", label: language === "te" ? "ప్రభావం" : "Impact" },
+    { href: "/assistant", label: language === "te" ? "రైతు మిత్ర" : "Rythu Mithra", highlight: true },
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-4">
-          {/* Logo & Platform Name */}
-          <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
-              <Sprout className="w-6 h-6" />
-            </div>
-            <div>
-              <span className="font-bold text-lg tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
-                {language === "te" ? "కృషి సంరక్షణ" : "KrishiSanrakshan"}
-                <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
-                  AgriTech
-                </span>
-              </span>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[200px] sm:max-w-none">
-                {language === "te" ? "పంట వ్యర్థాల సమగ్ర నిర్వహణ & నేల ఆరోగ్యం" : "Residue Intelligence & Soil Health"}
-              </p>
-            </div>
-          </Link>
+    <header className="relative z-40 w-full border-b border-borderline/80 bg-paper/95 backdrop-blur-sm">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 h-20 sm:h-[88px] flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-4">
+        {/* Left: Kexsio-style Architectural Logo */}
+        <Link href="/" className="inline-flex items-center gap-2.5 text-ink no-underline group">
+          <div className="relative w-5 h-5 flex-shrink-0" aria-hidden="true">
+            <span className="absolute left-0 top-0.5 w-2 h-2 rounded-full bg-ink" />
+            <span className="absolute right-0 bottom-0.5 w-2 h-2 rounded-full bg-vermilion" />
+            <span className="absolute left-1.5 top-2 w-2 h-0.5 rounded-full bg-ink rotate-45 origin-center" />
+          </div>
+          <span className="text-lg sm:text-[19px] font-medium tracking-tight text-ink">
+            {language === "te" ? "కృషి సంరక్షణ." : "krishisanrakshan."}
+          </span>
+          <span className="hidden xl:inline-block text-[10px] font-mono uppercase tracking-widest text-muted border border-borderline px-1.5 py-0.5 rounded">
+            agri-os
+          </span>
+        </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden xl:flex items-center gap-1">
-            {navLinks.map((link) => {
-              const Icon = link.icon;
-              const isActive = pathname === link.href;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                    isActive
-                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 font-semibold"
-                      : link.highlight
-                      ? "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20"
-                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60"
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{link.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Controls: Language Switcher & Role Selector */}
-          <div className="flex items-center gap-2">
-            {/* Language Switcher */}
-            <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
-              <button
-                onClick={() => onLanguageChange("te")}
-                className={`px-2 py-1 text-xs font-semibold rounded-md transition-all ${
-                  language === "te"
-                    ? "bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-400 shadow-sm"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+        {/* Center: Underline Sweep Navigation */}
+        <nav className="hidden lg:flex items-center gap-5 xl:gap-7" aria-label="Main navigation">
+          {navLinks.map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`nav-link-sweep text-[13px] font-medium tracking-tight transition-colors ${
+                  isActive
+                    ? "is-active text-ink font-semibold"
+                    : link.highlight
+                    ? "text-cobalt font-semibold"
+                    : "text-[#3a3a38] hover:text-ink"
                 }`}
-                title="తెలుగు భాషలోకి మార్చు"
               >
-                తెలుగు
-              </button>
-              <button
-                onClick={() => onLanguageChange("en")}
-                className={`px-2 py-1 text-xs font-semibold rounded-md transition-all ${
-                  language === "en"
-                    ? "bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-400 shadow-sm"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
-                }`}
-                title="Switch to English"
-              >
-                EN
-              </button>
-            </div>
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
 
-            {/* Role Selector Pill */}
-            <div className="hidden sm:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
-              <UserCheck className="w-3.5 h-3.5 text-slate-500 ml-1 mr-0.5" />
-              <select
-                value={activeRole}
-                onChange={(e) => onRoleChange(e.target.value as any)}
-                className="bg-transparent text-xs font-medium text-slate-700 dark:text-slate-300 py-0.5 px-1 rounded border-none focus:ring-0 cursor-pointer"
-              >
-                <option value="farmer">{language === "te" ? "రైతు (Farmer)" : "Farmer"}</option>
-                <option value="buyer">{language === "te" ? "కొనుగోలుదారు (Buyer)" : "Buyer / Industry"}</option>
-                <option value="agronomist">{language === "te" ? "వ్యవసాయ నిపుణుడు (Agronomist)" : "Agronomist / Expert"}</option>
-              </select>
-            </div>
-
-            {/* Mobile Hamburger Button */}
+        {/* Right: Language Toggle & Role Action Buttons */}
+        <div className="flex items-center justify-end gap-2.5 sm:gap-3">
+          {/* Language Switcher Pill */}
+          <div className="flex items-center border border-ink/80 p-0.5 text-xs font-medium">
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="xl:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-              aria-label="Toggle navigation"
+              onClick={() => onLanguageChange("te")}
+              className={`px-2 py-1 transition-colors ${
+                language === "te" ? "bg-ink text-white font-semibold" : "text-ink hover:text-muted"
+              }`}
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              తెలుగు
+            </button>
+            <button
+              onClick={() => onLanguageChange("en")}
+              className={`px-2 py-1 transition-colors ${
+                language === "en" ? "bg-ink text-white font-semibold" : "text-ink hover:text-muted"
+              }`}
+            >
+              EN
             </button>
           </div>
-        </div>
-      </div>
 
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="xl:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-3 pb-6 space-y-2">
-          {/* Mobile Role Switcher */}
-          <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 mb-3 border border-slate-200 dark:border-slate-700">
-            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-              {language === "te" ? "ప్రస్తుత పాత్ర:" : "Current Role:"}
-            </span>
+          {/* Role Switcher Button */}
+          <div className="hidden sm:inline-flex items-center">
             <select
               value={activeRole}
               onChange={(e) => onRoleChange(e.target.value as any)}
-              className="text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-transparent"
+              className="h-9 px-3 border border-ink text-xs font-medium bg-transparent text-ink cursor-pointer focus:outline-none"
             >
-              <option value="farmer">రైతు (Farmer)</option>
-              <option value="buyer">కొనుగోలుదారు (Buyer)</option>
-              <option value="agronomist">వ్యవసాయ నిపుణుడు (Agronomist)</option>
+              <option value="farmer">
+                {language === "te" ? "రైతు మోడ్ (Farmer)" : "Farmer Portal"}
+              </option>
+              <option value="buyer">
+                {language === "te" ? "కొనుగోలుదారు (Buyer)" : "Buyer Portal"}
+              </option>
+              <option value="agronomist">
+                {language === "te" ? "నిపుణుడు (Expert)" : "Agronomist"}
+              </option>
             </select>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
-            {navLinks.map((link) => {
-              const Icon = link.icon;
-              const isActive = pathname === link.href;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium ${
-                    isActive
-                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 font-semibold"
-                      : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                  }`}
-                >
-                  <Icon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>{link.label}</span>
-                </Link>
-              );
-            })}
+          {/* Assistant Action Button */}
+          <Link
+            href="/assistant"
+            className="hidden md:inline-flex items-center gap-1.5 h-9 px-3.5 border border-ink bg-ink text-white text-xs font-medium transition-all hover:bg-vermilion hover:border-vermilion"
+          >
+            <span>{language === "te" ? "సలహాదారు" : "Rythu AI"}</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+
+          {/* Mobile Hamburger Toggle */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="lg:hidden p-2 text-ink border border-borderline rounded hover:border-ink"
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Editorial Drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden border-t border-borderline bg-paper px-6 py-6 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-borderline text-xs font-medium">
+            <span className="text-muted">{language === "te" ? "పాత్ర ఎంపిక:" : "Active Role:"}</span>
+            <select
+              value={activeRole}
+              onChange={(e) => onRoleChange(e.target.value as any)}
+              className="border border-borderline px-2 py-1 text-xs bg-white text-ink"
+            >
+              <option value="farmer">రైతు (Farmer)</option>
+              <option value="buyer">కొనుగోలుదారు (Buyer)</option>
+              <option value="agronomist">నిపుణుడు (Agronomist)</option>
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 pt-2">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`px-3 py-2 text-xs font-medium border ${
+                  pathname === link.href
+                    ? "border-ink bg-ink text-white"
+                    : "border-borderline bg-white text-ink hover:border-ink"
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
         </div>
       )}

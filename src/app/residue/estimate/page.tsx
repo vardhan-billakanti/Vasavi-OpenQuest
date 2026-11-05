@@ -65,7 +65,6 @@ function QuantityEstimateContent() {
 
   const handleProceedToRecommend = () => {
     if (calculatedData) {
-      // Store in localStorage for Step 3
       const payload = {
         cropKey,
         fieldAreaAcres,
@@ -78,41 +77,44 @@ function QuantityEstimateContent() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
-      {/* Step Header */}
-      <div className="space-y-2">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-          <Scale className="w-3.5 h-3.5" />
-          <span>Core Journey: Step 2 of 7 — Understand Quantity</span>
+    <div className="max-w-[1240px] mx-auto space-y-10">
+      {/* Header */}
+      <div className="space-y-3 pb-6 border-b border-borderline">
+        <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
+          <span>02. QUANTITY ESTIMATOR</span>
+          <span>•</span>
+          <span>Traceable RPR Formulas</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-ink">
           {language === "te" ? "పంట వ్యర్థాల పరిమాణ గణన (Quantity Estimation)" : "Transparent Quantity & Biomass Estimator"}
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-[#41413f] max-w-2xl leading-relaxed">
           {language === "te"
             ? "చిత్రం కాకుండా, మీ పొలం విస్తీర్ణం మరియు ధాన్యం దిగుబడి ఆధారంగా ఆర్.పి.ఆర్ సూత్రం ద్వారా వ్యర్థాల బరువును లెక్కించండి."
             : "Deterministic calculation based on farmer-provided field area, grain yield, and certified Residue-to-Product Ratios (RPR)."}
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left Column: Farmer Input Parameters Form */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left: Input Parameters Panel */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-5 shadow-sm">
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <span>{language === "te" ? "పొలం వివరాలు (Field Inputs):" : "Field Parameters:"}</span>
-              <span className="text-[11px] font-normal text-emerald-600 dark:text-emerald-400">Step 2 Input</span>
-            </h3>
+          <div className="card-editorial p-6 sm:p-7 space-y-5">
+            <div className="pb-3 border-b border-borderline flex items-center justify-between">
+              <span className="font-semibold text-sm text-ink uppercase tracking-wider">
+                {language === "te" ? "పొలం వివరాలు (Field Inputs):" : "Field Parameters:"}
+              </span>
+              <span className="text-[11px] font-mono text-muted">Farmer Direct</span>
+            </div>
 
             {/* Crop Selector */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <div className="space-y-1.5 text-xs">
+              <label className="text-muted font-medium block">
                 {language === "te" ? "పంట రకం (Crop):" : "Crop:"}
               </label>
               <select
                 value={cropKey}
                 onChange={(e) => setCropKey(e.target.value)}
-                className="w-full text-xs font-medium p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                className="w-full p-2.5 border border-borderline bg-white text-ink font-medium focus:border-ink focus:outline-none"
               >
                 {Object.entries(CROP_RESIDUE_SPECS).map(([key, item]) => (
                   <option key={key} value={key}>
@@ -123,12 +125,12 @@ function QuantityEstimateContent() {
             </div>
 
             {/* Field Area (Acres) */}
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 text-xs">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="text-muted font-medium">
                   {language === "te" ? "పొలం విస్తీర్ణం (ఎకరాలు):" : "Field Area (Acres):"}
                 </label>
-                <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="font-mono font-bold text-ink">
                   {fieldAreaAcres} Acres
                 </span>
               </div>
@@ -139,9 +141,9 @@ function QuantityEstimateContent() {
                 step="0.5"
                 value={fieldAreaAcres}
                 onChange={(e) => setFieldAreaAcres(Number(e.target.value))}
-                className="w-full accent-emerald-600"
+                className="w-full accent-ink"
               />
-              <div className="flex justify-between text-[10px] text-slate-400">
+              <div className="flex justify-between text-[10px] font-mono text-muted">
                 <span>0.5 Ac</span>
                 <span>5 Ac</span>
                 <span>15 Ac</span>
@@ -150,12 +152,12 @@ function QuantityEstimateContent() {
             </div>
 
             {/* Grain Yield (Quintals/Acre) */}
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 text-xs">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="text-muted font-medium">
                   {language === "te" ? "ధాన్యం దిగుబడి (క్వింటాళ్ళు/ఎకరా):" : "Grain Yield (Quintals/Acre):"}
                 </label>
-                <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="font-mono font-bold text-ink">
                   {grainYieldQuintals} Qtl/Ac
                 </span>
               </div>
@@ -166,22 +168,22 @@ function QuantityEstimateContent() {
                 max="100"
                 value={grainYieldQuintals}
                 onChange={(e) => setGrainYieldQuintals(Number(e.target.value))}
-                className="w-full text-xs font-mono font-semibold p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                className="w-full p-2.5 border border-borderline bg-white text-ink font-mono font-medium focus:border-ink focus:outline-none"
               />
-              <span className="text-[10px] text-slate-400 block">
-                Typical regional average: {spec.standardGrainYieldQuintals} quintals/acre
+              <span className="text-[10px] text-muted block">
+                Regional reference average: {spec.standardGrainYieldQuintals} qtl/acre
               </span>
             </div>
 
             {/* Harvesting Method */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                {language === "te" ? "కోత పద్ధతి (Harvesting Method):" : "Harvest Method:"}
+            <div className="space-y-1.5 text-xs">
+              <label className="text-muted font-medium block">
+                {language === "te" ? "కోత పద్ధతి (Harvesting Method):" : "Harvest Cut Method:"}
               </label>
               <select
                 value={harvestMethod}
                 onChange={(e) => setHarvestMethod(e.target.value)}
-                className="w-full text-xs font-medium p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                className="w-full p-2.5 border border-borderline bg-white text-ink font-medium focus:border-ink focus:outline-none"
               >
                 <option value="combine_without_sms">Combine Harvester (Standard - leaves 25-35% standing)</option>
                 <option value="combine_with_sms">Combine Harvester + SMS (Chopped & spread - 20% standing)</option>
@@ -191,12 +193,12 @@ function QuantityEstimateContent() {
             </div>
 
             {/* Moisture % */}
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 text-xs">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  {language === "te" ? "గడ్డి తేమ శాతం (Moisture %):" : "Straw Moisture Content %:"}
+                <label className="text-muted font-medium">
+                  {language === "te" ? "గడ్డి తేమ శాతం (Moisture %):" : "Residue Moisture Content %:"}
                 </label>
-                <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
+                <span className="font-mono font-bold text-ink">
                   {moisturePct}%
                 </span>
               </div>
@@ -207,103 +209,100 @@ function QuantityEstimateContent() {
                 step="1"
                 value={moisturePct}
                 onChange={(e) => setMoisturePct(Number(e.target.value))}
-                className="w-full accent-emerald-600"
+                className="w-full accent-ink"
               />
-              <div className="flex justify-between text-[10px] text-slate-400">
-                <span>10% (Dry Bales)</span>
-                <span>18% (Equilibrium)</span>
-                <span>35% (Fresh Harvest)</span>
-              </div>
             </div>
           </div>
         </div>
 
-        {/* Right Column: Calculated Results, Formula Card & Uncertainty Bounds */}
+        {/* Right: Calculated Biomass, Formula Card & Uncertainty Bounds */}
         <div className="lg:col-span-7 space-y-6">
           {calculatedData ? (
             <div className="space-y-6">
-              {/* Primary Output Highlight Box */}
-              <div className="bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 rounded-3xl p-6 sm:p-8 text-white border border-emerald-800/40 shadow-xl space-y-4">
+              {/* Metric Card Dark (Matching Kexsio .ef-metric style) */}
+              <div className="metric-card-dark p-7 sm:p-9 space-y-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                    Calculated Dry Biomass (నికర వ్యర్థాల పరిమాణం)
+                  <span className="text-xs font-mono uppercase tracking-widest text-white/70">
+                    Calculated Dry Biomass (నికర పరిమాణం)
                   </span>
-                  <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
-                    Deterministic Math
+                  <span className="text-[10px] font-mono border border-white/20 px-2 py-0.5 rounded text-white/80">
+                    Deterministic Pure Code
                   </span>
                 </div>
 
                 <div className="flex items-baseline gap-3">
-                  <span className="text-4xl sm:text-5xl font-black text-white">
+                  <span className="text-5xl sm:text-6xl font-bold font-mono text-white tracking-tight">
                     {calculatedData.biomassTons.estimated}
                   </span>
-                  <span className="text-lg text-emerald-300 font-semibold">Metric Tons (టన్నులు)</span>
+                  <span className="text-base text-mint font-medium">Metric Tons (టన్నులు)</span>
                 </div>
 
-                {/* Uncertainty Range */}
-                <div className="pt-3 border-t border-slate-800 grid grid-cols-2 gap-4">
+                {/* Conservative & Optimistic Bounds */}
+                <div className="pt-4 border-t border-white/10 grid grid-cols-2 gap-6 text-xs">
                   <div>
-                    <span className="text-[11px] text-slate-400 block">Conservative Minimum:</span>
-                    <span className="text-base font-bold text-amber-300 font-mono">
-                      {calculatedData.biomassTons.min} tons
+                    <span className="text-[10px] font-mono text-white/60 block uppercase tracking-wider">
+                      Conservative Minimum:
                     </span>
-                    <span className="text-[10px] text-slate-500 block">Lower RPR variance ({spec.rprRange[0]})</span>
+                    <span className="text-xl font-bold text-lavender font-mono">
+                      {calculatedData.biomassTons.min} Tons
+                    </span>
+                    <span className="text-[10px] text-white/40 block mt-0.5">Lower RPR variance ({spec.rprRange[0]})</span>
                   </div>
 
                   <div>
-                    <span className="text-[11px] text-slate-400 block">Optimistic Maximum:</span>
-                    <span className="text-base font-bold text-cyan-300 font-mono">
-                      {calculatedData.biomassTons.max} tons
+                    <span className="text-[10px] font-mono text-white/60 block uppercase tracking-wider">
+                      Optimistic Maximum:
                     </span>
-                    <span className="text-[10px] text-slate-500 block">Upper RPR variance ({spec.rprRange[1]})</span>
+                    <span className="text-xl font-bold text-mint font-mono">
+                      {calculatedData.biomassTons.max} Tons
+                    </span>
+                    <span className="text-[10px] text-white/40 block mt-0.5">Upper RPR variance ({spec.rprRange[1]})</span>
                   </div>
                 </div>
               </div>
 
-              {/* Formula & Assumptions Card */}
-              <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                  <Calculator className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>{language === "te" ? "గణన సూత్రం & పద్ధతి (Formula & Assumptions):" : "Agronomic Formula Breakdown:"}</span>
-                </h4>
+              {/* Mathematical Formula Breakdown Card */}
+              <div className="card-editorial p-6 space-y-4">
+                <div className="pb-3 border-b border-borderline flex items-center justify-between">
+                  <span className="font-semibold text-xs uppercase tracking-wider text-ink flex items-center gap-1.5">
+                    <Calculator className="w-3.5 h-3.5 text-muted" />
+                    <span>{language === "te" ? "గణన సూత్రం & పద్ధతి:" : "Agronomic Formula Breakdown:"}</span>
+                  </span>
+                  <span className="text-[10px] font-mono text-muted">ICAR-IARI (2022)</span>
+                </div>
 
-                <div className="bg-slate-50 dark:bg-slate-800/80 rounded-2xl p-4 font-mono text-xs text-slate-800 dark:text-slate-200 space-y-2 border border-slate-200 dark:border-slate-700">
-                  <p className="font-bold text-emerald-700 dark:text-emerald-400">
+                <div className="bg-[#fcfcfb] border border-borderline p-4 font-mono text-xs text-ink space-y-2">
+                  <p className="font-bold text-ink">
                     Residue Tons = Area × (Grain Yield × 0.1) × RPR × (1 - Stubble Factor)
                   </p>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200 dark:border-slate-700/80 space-y-1">
+                  <div className="text-[11px] text-muted pt-2 border-t border-borderline space-y-1">
                     <div>• Field Area = {fieldAreaAcres} Acres</div>
-                    <div>• Total Grain = {calculatedData.totalGrainHarvestedTons} tons ({grainYieldQuintals} qtl/acre × 0.1)</div>
+                    <div>• Total Grain Harvest = {calculatedData.totalGrainHarvestedTons} tons ({grainYieldQuintals} qtl/acre × 0.1)</div>
                     <div>• Standard RPR (Residue:Grain) = {spec.standardRPR} : 1 (Range: {spec.rprRange[0]} - {spec.rprRange[1]})</div>
-                    <div>• Workable Fraction = {calculatedData.formulaExplanation.variables.workableFraction}</div>
+                    <div>• Workable Biomass Fraction = {calculatedData.formulaExplanation.variables.workableFraction}</div>
                   </div>
                 </div>
 
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 space-y-1 pt-1">
-                  <p>
-                    <strong>Scientific Authority:</strong> {calculatedData.formulaExplanation.citations}
-                  </p>
-                  <p>
-                    <strong>C:N Ratio:</strong> {spec.carbonNitrogenRatio}:1 ({spec.carbonNitrogenRatio > 70 ? "Wide ratio requires supplemental N" : "Narrow ratio decomposes readily"})
-                  </p>
-                </div>
+                <p className="text-[11px] text-muted">
+                  <strong>Scientific Authority:</strong> {calculatedData.formulaExplanation.citations} • Carbon-to-Nitrogen Ratio: {spec.carbonNitrogenRatio}:1
+                </p>
               </div>
 
-              {/* Forward Action to Step 3 */}
+              {/* Forward CTA */}
               <button
                 onClick={handleProceedToRecommend}
-                className="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-xl shadow-emerald-600/25 transition-all hover:scale-[1.01]"
+                className="btn-editorial-primary w-full h-14"
               >
                 <span>
                   {language === "te"
                     ? `దశ 3 కు వెళ్ళండి (ఈ ${calculatedData.biomassTons.estimated} టన్నుల కోసం నేల ఆధారిత సలహాలు)`
                     : `Proceed to Step 3: Soil Recommendations for ${calculatedData.biomassTons.estimated} Tons`}
                 </span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 ml-1" />
               </button>
             </div>
           ) : (
-            <div className="bg-slate-50 dark:bg-slate-900 rounded-3xl p-12 text-center text-slate-400">
+            <div className="card-editorial p-12 text-center text-muted font-mono text-xs">
               Calculating biomass parameters...
             </div>
           )}
@@ -315,7 +314,7 @@ function QuantityEstimateContent() {
 
 export default function QuantityEstimatePage() {
   return (
-    <Suspense fallback={<div className="p-12 text-center text-slate-400">Loading Quantity Estimator...</div>}>
+    <Suspense fallback={<div className="p-12 text-center text-muted font-mono text-xs">Loading Quantity Estimator...</div>}>
       <QuantityEstimateContent />
     </Suspense>
   );

@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useApp } from "@/components/AppContext";
-import { t } from "@/lib/agronomy/telugu-translations";
 import {
   Camera,
   Scale,
@@ -15,217 +15,328 @@ import {
   Leaf,
   MessageSquareQuote,
   ArrowRight,
+  ArrowUpRight,
   ShieldCheck,
   CheckCircle2,
-  AlertTriangle,
-  TrendingUp,
-  MapPin,
   Sparkles,
 } from "lucide-react";
 
 export default function HomePage() {
   const { language, activeRole, setActiveRole } = useApp();
+  const collageRef = useRef<HTMLDivElement | null>(null);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!collageRef.current) return;
+    const rect = collageRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    collageRef.current.style.setProperty("--ry", `${x * 4.5}deg`);
+    collageRef.current.style.setProperty("--rx", `${y * -4.5}deg`);
+  };
+
+  const resetPointer = () => {
+    if (!collageRef.current) return;
+    collageRef.current.style.setProperty("--ry", "0deg");
+    collageRef.current.style.setProperty("--rx", "0deg");
+  };
 
   const journeySteps = [
     {
-      num: "1",
-      key: "stepIdentify",
-      title: language === "te" ? "గుర్తించు (Identify)" : "Identify Residue",
-      desc: language === "te" ? "ఫోటో అప్‌లోడ్ చేసి పంట రకం, కొయ్యల ఎత్తు మరియు రూపాన్ని విశ్లేషించండి." : "Upload a photo to detect residue type, form, and stubble height with AI vision.",
+      num: "01",
+      title: language === "te" ? "గుర్తించు" : "Identify Residue",
+      sub: language === "te" ? "ఫోటో విశ్లేషణ" : "AI Vision & Manual Correction",
+      desc: language === "te" ? "పొలం ఫోటో తీసి పంట రకం, కొయ్యల ఎత్తు మరియు గడ్డి రూపాన్ని గుర్తించండి." : "Upload field photography to classify crop stubble categories and physical form with confidence scoring.",
       href: "/residue/identify",
       icon: Camera,
-      color: "from-blue-500 to-blue-700",
+      tag: "Vision Service",
     },
     {
-      num: "2",
-      key: "stepUnderstand",
-      title: language === "te" ? "తెలుసుకో (Understand)" : "Estimate Quantity",
-      desc: language === "te" ? "ఆర్.పి.ఆర్ నిష్పత్తి & విస్తీర్ణంతో ఖచ్చితమైన బరువు, అనిశ్చితి పరిధిని గణించండి." : "Calculate biomass tonnage with transparent RPR formulas and uncertainty bands.",
+      num: "02",
+      title: language === "te" ? "గణించు" : "Quantity Estimator",
+      sub: language === "te" ? "ఆర్.పి.ఆర్ సూత్రం" : "RPR Formula & Uncertainty",
+      desc: language === "te" ? "విస్తీర్ణం, ధాన్యం దిగుబడి ఆధారంగా టన్నుల్లో పొడి జీవద్రవ్యాన్ని లెక్కించండి." : "Deterministic biomass calculation using farmer-entered acres, grain yield, and ICAR stubble retention ratios.",
       href: "/residue/estimate",
       icon: Scale,
-      color: "from-emerald-500 to-emerald-700",
+      tag: "Deterministic Math",
     },
     {
-      num: "3",
-      key: "stepCompare",
-      title: language === "te" ? "సరిపోల్చు (Compare)" : "Soil Recommendations",
-      desc: language === "te" ? "మల్చింగ్, దుక్కి, కంపోస్టింగ్, బయోచార్ మరియు విక్రయ మార్గాలను బేరీజు వేయండి." : "Compare in-situ mulch, incorporation, composting, biochar, and surplus sale.",
+      num: "03",
+      title: language === "te" ? "సరిపోల్చు" : "Soil Recommendations",
+      sub: language === "te" ? "శాస్త్రీయ సలహాలు" : "Soil-Aware Decision Engine",
+      desc: language === "te" ? "మల్చింగ్, దుక్కి, కంపోస్టింగ్, బయోచార్ మరియు విక్రయ మార్గాల పోలిక." : "Evaluates in-situ mulch, rotavator incorporation, microbial composting, biochar, and surplus sale with C:N warnings.",
       href: "/residue/recommendations",
       icon: BrainCircuit,
-      color: "from-purple-500 to-purple-700",
+      tag: "ICAR-CRIDA Rules",
     },
     {
-      num: "4",
-      key: "stepDecide",
-      title: language === "te" ? "వాడు / అమ్ము (Plan Value)" : "Value & Split Allocation",
-      desc: language === "te" ? "కొంత నేలకు మల్చింగ్, మిగిలినది మార్కెట్లో విక్రయించేలా నికర లాభాన్ని ప్లాన్ చేయండి." : "Plan split allocation (e.g. 40% mulch + 60% sell) with deterministic ₹ math.",
+      num: "04",
+      title: language === "te" ? "విలువ & విభజన" : "Value & Split Planner",
+      sub: language === "te" ? "నికర ఆదాయం" : "Multi-Option Allocation",
+      desc: language === "te" ? "కొంత నేలకు ఉంచి, మిగిలినది మార్కెట్లో విక్రయించేలా నికర లాభాన్ని ప్లాన్ చేయండి." : "Plan proportional split allocations (e.g. 40% mulch + 60% sale) with itemized CHC baling costs and nutrient credits.",
       href: "/residue/value",
       icon: Sliders,
-      color: "from-amber-500 to-amber-700",
+      tag: "Zero-Hallucination ₹",
     },
     {
-      num: "5",
-      key: "stepCoordinate",
-      title: language === "te" ? "సమన్వయం (Market & Pickup)" : "Market & Collection",
-      desc: language === "te" ? "ధృవీకరించిన కొనుగోలుదారులతో కనెక్ట్ అవ్వండి; వే బ్రిడ్జ్ స్లిప్పులతో వాహనాలను సమన్వయం చేయండి." : "Connect with verified industrial buyers; coordinate transport and certified weighbridge slips.",
+      num: "05",
+      title: language === "te" ? "మార్కెట్ & రవాణా" : "Market & Logistics",
+      sub: language === "te" ? "కొనుగోలుదారులు" : "Privacy-Gated Trading",
+      desc: language === "te" ? "ధృవీకరించిన బయో-ఎనర్జీ కొనుగోలుదారులతో కనెక్ట్ అవ్వండి; వే బ్రిడ్జ్ స్లిప్పులతో సమన్వయం చేయండి." : "Connect with verified industrial off-takers; precise farm survey coordinates unlock only upon contract confirmation.",
       href: "/marketplace",
       icon: ShoppingBag,
-      color: "from-cyan-500 to-cyan-700",
+      tag: "Privacy Protected",
     },
     {
-      num: "6",
-      key: "stepRecord",
-      title: language === "te" ? "నమోదు (Soil Lab History)" : "Record Soil Health",
-      desc: language === "te" ? "సేంద్రియ కర్బనం (OC%), పోషకాల లభ్యత కార్డులను అప్‌లోడ్ చేసి కాలక్రమేణా ట్రాక్ చేయండి." : "Store certified soil test reports and inspect multi-year organic carbon trends.",
+      num: "06",
+      title: language === "te" ? "నేల ఆరోగ్యం" : "Soil Health History",
+      sub: language === "te" ? "ల్యాబ్ రికార్డులు" : "Comparable Trend Tracking",
+      desc: language === "te" ? "సేంద్రియ కర్బనం (OC%), ఎన్.పి.కె ల్యాబ్ కార్డులను నిల్వ చేసి కాలక్రమేణా ట్రాక్ చేయండి." : "Store certified soil test cards and visualize multi-season organic carbon trends across comparable field plots.",
       href: "/soil",
       icon: LineChart,
-      color: "from-rose-500 to-rose-700",
+      tag: "Certified Labs",
     },
     {
-      num: "7",
-      key: "stepTrack",
-      title: language === "te" ? "పర్యవేక్షించు (Track Impact)" : "Track Impact & Assistance",
-      desc: language === "te" ? "నివారించిన పొగ, కార్బన్ క్రెడిట్స్ మరియు తెలుగు AI సలహాదారు 'రైతు మిత్ర' సహాయం పొందండి." : "Audit avoided PM2.5/CO2e emissions with IPCC factors; consult Rythu Mithra in Telugu.",
+      num: "07",
+      title: language === "te" ? "పర్యావరణ ప్రభావం" : "Impact & Assistant",
+      sub: language === "te" ? "పొగ నివారణ" : "IPCC Ledger & Rythu AI",
+      desc: language === "te" ? "ఆదా అయిన కార్బన్ ఉద్గారాలను లెక్కించండి; తెలుగు AI సలహాదారు 'రైతు మిత్ర' సహాయం పొందండి." : "Audit avoided PM2.5 and CO2e emissions with cited CPCB factors, and consult Rythu Mithra in Telugu or English.",
       href: "/impact",
       icon: Leaf,
-      color: "from-teal-500 to-teal-700",
+      tag: "IPCC Tier 1",
     },
   ];
 
   return (
-    <div className="space-y-12">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-slate-900 to-slate-950 text-white p-8 sm:p-12 border border-emerald-800/40 shadow-2xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 max-w-3xl space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-            <span>
+    <div className="space-y-20">
+      {/* Hero Section matching Kexsio / Echoform layout */}
+      <section className="relative pt-2 sm:pt-6">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(420px,0.92fr)_minmax(520px,1.08fr)] items-center gap-10 xl:gap-16">
+          {/* Left Editorial Copy */}
+          <div className="relative z-10 max-w-[590px] space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 border border-borderline bg-white text-xs font-mono tracking-tight text-ink">
+              <span className="w-2 h-2 rounded-full bg-vermilion" />
+              <span>
+                {language === "te"
+                  ? "పంట వ్యర్థాల నిర్వహణ & నేల ఆరోగ్య వ్యవస్థ"
+                  : "Agronomic Residue Intelligence Platform"}
+              </span>
+            </div>
+
+            <h1 className="text-[44px] sm:text-[56px] xl:text-[66px] font-medium leading-[1.12] tracking-tighter text-ink">
+              {language === "te" ? (
+                <>
+                  వ్యర్థాలను కాల్చకండి. <br />
+                  <span className="italic font-normal">నేలకు బలం,</span> <br />
+                  రైతుకు ఆదాయం.
+                </>
+              ) : (
+                <>
+                  Turn crop residue <br />
+                  into <span className="italic font-normal">living soil</span> <br />
+                  and liquid value.
+                </>
+              )}
+            </h1>
+
+            <p className="text-[#41413f] text-base sm:text-[17px] leading-[1.58] tracking-[-0.015em] max-w-[510px]">
               {language === "te"
-                ? "తెలంగాణ & ఆంధ్రప్రదేశ్ రైతుల కోసం ప్రత్యేక సాంకేతిక వేదిక"
-                : "Decentralized Agricultural Residue & Soil Platform"}
-            </span>
+                ? "మీ పొలంలోని గడ్డి లేదా కొయ్యలను ఫోటో ద్వారా గుర్తించండి. శాస్త్రీయ సూత్రాలతో పరిమాణాన్ని లెక్కించి, మల్చింగ్, కంపోస్టింగ్ లేదా బయోమాస్ కొనుగోలుదారులకు విక్రయించే ప్రణాళికను రూపొందించండి."
+                : "Identify field stubble with verified vision models, calculate dry biomass with transparent RPR formulas, receive soil-aware guidance, and connect directly with verified industrial buyers."}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-5 pt-3">
+              <Link href="/residue/identify" className="btn-editorial-primary">
+                <span>
+                  {language === "te" ? "ఫోటోతో ప్రారంభించండి" : "Identify Residue Photo"}
+                </span>
+                <ArrowRight className="w-4 h-4 ml-1" />
+              </Link>
+
+              <Link
+                href="/assistant"
+                className="btn-editorial-secondary inline-flex items-center gap-2"
+              >
+                <MessageSquareQuote className="w-4 h-4 text-cobalt" />
+                <span>
+                  {language === "te" ? "రైతు మిత్ర (తెలుగు AI)" : "Ask Rythu Mithra"}
+                </span>
+              </Link>
+            </div>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
-            {language === "te" ? (
-              <>
-                పంట వ్యర్థాలను <span className="text-emerald-400">తగులబెట్టవద్దు</span>. <br />
-                బంగారంగా మార్చుకోండి.
-              </>
-            ) : (
-              <>
-                Stop Burning Residue. <br />
-                <span className="text-emerald-400">Enrich Soil & Monetize Surplus.</span>
-              </>
-            )}
-          </h1>
+          {/* Right Perspective Collage with 3D Tilt */}
+          <div
+            ref={collageRef}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={resetPointer}
+            className="relative w-full max-w-[620px] h-[460px] mx-auto lg:ml-auto select-none transition-transform duration-200 ease-out"
+            style={{
+              perspective: "1200px",
+              transformStyle: "preserve-3d",
+              transform: "rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))",
+            }}
+          >
+            {/* Photo One: Mint Tinted Farm Stubble */}
+            <div className="absolute left-4 top-8 z-10 w-[270px] h-[230px] overflow-hidden bg-mint border border-borderline shadow-editorial transition-transform duration-700 hover:scale-[1.03]">
+              <Image
+                src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80"
+                alt="Paddy field stubble"
+                fill
+                className="object-cover mix-blend-multiply filter contrast-[0.96] brightness-[1.08] saturate-[0.8]"
+                unoptimized
+              />
+              <div className="absolute bottom-2 left-2 z-20 bg-white/90 backdrop-blur px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-ink border border-borderline">
+                Paddy Straw • Kharif
+              </div>
+            </div>
 
-          <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
-            {language === "te"
-              ? "మీ పొలంలోని గడ్డి, కొయ్యలను ఫోటో తీసి గుర్తించండి, నేల ఆరోగ్యానికి ఏది శ్రేయస్కరమో శాస్త్రీయంగా తెలుసుకోండి, కొనుగోలుదారులతో సమన్వయం చేసుకుని అదనపు ఆదాయం పొందండి."
-              : "Identify crop residue from photos, calculate traceable dry biomass, receive soil-aware agronomic guidance, plan split allocations, and connect securely with verified bio-energy buyers."}
-          </p>
+            {/* Photo Two: Lavender Tinted Agronomic Inspection */}
+            <div className="absolute right-2 bottom-3 z-20 w-[285px] h-[310px] overflow-hidden bg-lavender border border-borderline shadow-editorial transition-transform duration-700 hover:scale-[1.03]">
+              <Image
+                src="https://images.unsplash.com/photo-1595974482597-4b8da8879bc5?auto=format&fit=crop&w=800&q=80"
+                alt="Cotton stalks post harvest"
+                fill
+                className="object-cover mix-blend-multiply filter contrast-[0.98] brightness-[1.10] saturate-[0.82]"
+                unoptimized
+              />
+              <div className="absolute bottom-2 left-2 z-20 bg-white/90 backdrop-blur px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-ink border border-borderline">
+                Cotton Stalks • Shredded
+              </div>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2">
-            <Link
-              href="/residue/identify"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/25 transition-all hover:scale-[1.02]"
-            >
-              <Camera className="w-4 h-4" />
-              <span>{language === "te" ? "ఫోటోతో ప్రారంభించండి" : "Identify Residue Photo"}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            {/* Floating Dark Metric Card */}
+            <article className="metric-card-dark absolute top-2 right-12 z-30 w-[220px] p-5 shadow-float animate-[ef-float_5s_ease-in-out_infinite]">
+              <div className="text-[11px] text-white/70 uppercase tracking-wider font-mono">
+                Avoided Smoke & CO₂e
+              </div>
+              <div className="flex items-baseline gap-1.5 mt-1.5">
+                <span className="text-2xl font-bold tracking-tight font-mono text-white">
+                  1,280 Tons
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 mt-3 text-[9px] text-white/60 font-mono">
+                <span className="w-2.5 h-2.5 rounded-full border border-white/80 inline-flex items-center justify-center text-[7px]">
+                  ✓
+                </span>
+                <span>CPCB / IPCC Tier-1 Verified</span>
+              </div>
+            </article>
 
-            <Link
-              href="/assistant"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition-all hover:scale-[1.02]"
-            >
-              <MessageSquareQuote className="w-4 h-4 text-emerald-400" />
-              <span>{language === "te" ? "రైతు మిత్ర (తెలుగు AI)" : "Ask Rythu Mithra"}</span>
-            </Link>
-          </div>
-        </div>
+            {/* Circular Stamp Badge */}
+            <div className="badge-stamp absolute -left-3 bottom-8 z-30 w-[110px] h-[110px] shadow-float animate-[ef-badge-float_4.5s_ease-in-out_infinite]">
+              <div className="text-center font-medium">
+                <span className="block text-xs font-bold font-mono">100%</span>
+                <span className="block text-[10px] leading-tight">Zero-Burn<br />Verified</span>
+              </div>
+            </div>
 
-        {/* Live Aggregated Statistics Pill Strip */}
-        <div className="relative z-10 mt-10 pt-8 border-t border-slate-800/80 grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-slate-800/40 backdrop-blur p-4 rounded-2xl border border-slate-700/50">
-            <span className="text-xs text-slate-400 block mb-1">Avoided Emissions</span>
-            <span className="text-2xl font-black text-emerald-400">1,280 tons</span>
-            <span className="text-[11px] text-slate-400 block mt-0.5">CO₂e greenhouse gases saved</span>
-          </div>
-
-          <div className="bg-slate-800/40 backdrop-blur p-4 rounded-2xl border border-slate-700/50">
-            <span className="text-xs text-slate-400 block mb-1">Avoided Toxic Smoke</span>
-            <span className="text-2xl font-black text-cyan-400">5.8 tons</span>
-            <span className="text-[11px] text-slate-400 block mt-0.5">PM2.5 particulate prevented</span>
-          </div>
-
-          <div className="bg-slate-800/40 backdrop-blur p-4 rounded-2xl border border-slate-700/50">
-            <span className="text-xs text-slate-400 block mb-1">Soil Carbon Sequestered</span>
-            <span className="text-2xl font-black text-amber-400">340 tons</span>
-            <span className="text-[11px] text-slate-400 block mt-0.5">Active organic humus added</span>
-          </div>
-
-          <div className="bg-slate-800/40 backdrop-blur p-4 rounded-2xl border border-slate-700/50">
-            <span className="text-xs text-slate-400 block mb-1">Farmer Gross Revenue</span>
-            <span className="text-2xl font-black text-purple-400">₹16.4 Lakhs</span>
-            <span className="text-[11px] text-slate-400 block mt-0.5">Clean biomass trade facilitated</span>
+            {/* Floating Live Biomass Balance Card */}
+            <div className="absolute left-20 bottom-0 z-30 bg-[#fbfbf8] border border-ink p-3 shadow-editorial flex items-center gap-3 text-xs">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse" />
+              <div>
+                <span className="block font-semibold text-ink">Active Market Price</span>
+                <span className="block font-mono text-muted text-[11px]">₹1,950 / Ton (Ex-Farmgate)</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Core Journey Interactive Strip */}
-      <section className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-              <span className="w-2.5 h-6 rounded bg-emerald-500 inline-block" />
-              {language === "te" ? "రైతు సమగ్ర ప్రయాణం (Core Journey)" : "The End-to-End Farmer Journey"}
-            </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              {language === "te"
-                ? "గుర్తింపు నుండి నేల ఆరోగ్యం ట్రాకింగ్ వరకు 7 దశల శాస్త్రీయ మార్గదర్శకం:"
-                : "From initial field photo to verified industrial dispatch and long-term soil carbon gains:"}
-            </p>
+      {/* Aggregate Scientific Metric Bar */}
+      <section className="border border-borderline bg-white p-6 sm:p-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 divide-y sm:divide-y-0 sm:divide-x divide-borderline">
+          <div className="pt-4 sm:pt-0 sm:pr-6">
+            <span className="text-[11px] font-mono uppercase tracking-widest text-muted block mb-1">
+              Avoided Greenhouse Gas
+            </span>
+            <span className="text-2xl sm:text-3xl font-bold tracking-tight text-ink font-mono block">
+              1,280 tCO₂e
+            </span>
+            <span className="text-xs text-muted mt-1 block">Based on IPCC emission factors</span>
           </div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800">
-            <ShieldCheck className="w-4 h-4" />
-            <span>Traceable ICAR-CRIDA Protocols</span>
+
+          <div className="pt-4 sm:pt-0 sm:px-6">
+            <span className="text-[11px] font-mono uppercase tracking-widest text-muted block mb-1">
+              Toxic Smoke Prevented
+            </span>
+            <span className="text-2xl sm:text-3xl font-bold tracking-tight text-ink font-mono block">
+              5,840 kg
+            </span>
+            <span className="text-xs text-muted mt-1 block">Avoided PM2.5 particulate matter</span>
+          </div>
+
+          <div className="pt-4 sm:pt-0 sm:px-6">
+            <span className="text-[11px] font-mono uppercase tracking-widest text-muted block mb-1">
+              Soil Organic Carbon
+            </span>
+            <span className="text-2xl sm:text-3xl font-bold tracking-tight text-ink font-mono block">
+              340 Tons
+            </span>
+            <span className="text-xs text-muted mt-1 block">Recalcitrant active carbon returned</span>
+          </div>
+
+          <div className="pt-4 sm:pt-0 sm:pl-6">
+            <span className="text-[11px] font-mono uppercase tracking-widest text-muted block mb-1">
+              Farmer Value Facilitated
+            </span>
+            <span className="text-2xl sm:text-3xl font-bold tracking-tight text-ink font-mono block">
+              ₹16.4 L
+            </span>
+            <span className="text-xs text-muted mt-1 block">Gross contract revenue & savings</span>
           </div>
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      {/* Core Journey 7-Phase Section */}
+      <section className="space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-borderline">
+          <div>
+            <div className="text-[11px] font-mono uppercase tracking-widest text-muted mb-1">
+              Standardized Operating Flow
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-ink">
+              {language === "te" ? "రైతు సమగ్ర ప్రయాణం (Core Journey)" : "The End-to-End Farmer Journey"}
+            </h2>
+          </div>
+          <span className="text-xs font-mono text-muted border border-borderline px-3 py-1 bg-white">
+            Identify → Understand → Compare → Plan → Coordinate → Record → Track
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {journeySteps.map((step) => {
             const Icon = step.icon;
             return (
               <Link
                 key={step.num}
                 href={step.href}
-                className="group relative bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+                className="card-editorial p-6 flex flex-col justify-between group no-underline text-ink transition-all"
               >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${step.color} text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform`}>
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <span className="text-xs font-bold text-slate-400 group-hover:text-emerald-500 transition-colors">
-                      Phase 0{step.num}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="w-7 h-7 border border-borderline flex items-center justify-center font-bold text-ink group-hover:bg-ink group-hover:text-white transition-colors">
+                      {step.num}
+                    </span>
+                    <span className="text-[10px] text-muted uppercase tracking-wider">
+                      {step.tag}
                     </span>
                   </div>
 
-                  <h3 className="font-bold text-base text-slate-900 dark:text-white mb-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                    {step.title}
-                  </h3>
+                  <div>
+                    <h3 className="text-base font-semibold tracking-tight text-ink group-hover:text-vermilion transition-colors">
+                      {step.title}
+                    </h3>
+                    <span className="text-xs text-muted block mt-0.5">{step.sub}</span>
+                  </div>
 
-                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  <p className="text-xs text-[#52524f] leading-relaxed">
                     {step.desc}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  <span>{language === "te" ? "ప్రారంభించు" : "Explore Step"}</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                <div className="pt-4 mt-6 border-t border-borderline flex items-center justify-between text-xs font-medium text-ink">
+                  <span>{language === "te" ? "ప్రారంభించండి" : "Open Step"}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </div>
               </Link>
             );
@@ -233,37 +344,35 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Role-Specific Quick Entry Cards */}
-      <section className="bg-slate-100 dark:bg-slate-900/60 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Role Perspectives Switcher */}
+      <section className="card-editorial p-6 sm:p-10 border-borderline space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-borderline">
           <div>
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-              {language === "te" ? "పాత్ర ఆధారిత పోర్టల్ (Role Portals)" : "Switch Evaluation Perspectives"}
+            <div className="text-[11px] font-mono uppercase tracking-widest text-muted mb-1">
+              Portal Perspectives
+            </div>
+            <h3 className="text-xl font-medium tracking-tight text-ink">
+              {language === "te" ? "పాత్ర ఆధారిత పోర్టల్" : "Evaluate as Farmer or Industrial Buyer"}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              {language === "te"
-                ? "రైతు లేదా బయోమాస్ కొనుగోలుదారు దృష్టికోణంలో వేదికను పరీక్షించండి."
-                : "Seamlessly test the platform as an agricultural producer or an industrial off-taker."}
-            </p>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveRole("farmer")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              className={`h-9 px-4 text-xs font-medium border transition-colors ${
                 activeRole === "farmer"
-                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30"
-                  : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                  ? "bg-ink text-white border-ink font-semibold"
+                  : "border-borderline bg-white text-ink hover:border-ink"
               }`}
             >
               🌱 Farmer View (రైతు)
             </button>
             <button
               onClick={() => setActiveRole("buyer")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              className={`h-9 px-4 text-xs font-medium border transition-colors ${
                 activeRole === "buyer"
-                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30"
-                  : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                  ? "bg-ink text-white border-ink font-semibold"
+                  : "border-borderline bg-white text-ink hover:border-ink"
               }`}
             >
               🏭 Buyer View (కొనుగోలుదారు)
@@ -271,38 +380,33 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Dynamic Context Card based on Active Role */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-2">
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-              Active: {activeRole === "farmer" ? "రైతు ప్రొఫైల్ (K. Malla Reddy - 5.5 Acres, Siddipet)" : "కొనుగోలుదారు ప్రొఫైల్ (Kakatiya Green Bio-Energy Ltd)"}
-            </span>
-            <h4 className="text-base font-bold text-slate-900 dark:text-white">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div className="md:col-span-8 space-y-2">
+            <div className="inline-flex items-center gap-2 text-xs font-mono text-muted">
+              <span>ACTIVE CONTEXT:</span>
+              <span className="font-semibold text-ink">
+                {activeRole === "farmer"
+                  ? "K. Malla Reddy Farm • 4.5 Acres • Siddipet District"
+                  : "Kakatiya Green Bio-Energy Ltd • 15 MW Generation Facility"}
+              </span>
+            </div>
+            <p className="text-sm text-[#41413f] leading-relaxed">
               {activeRole === "farmer"
-                ? "Ready to assess Paddy Straw (BPT-5204) from Kharif Harvest"
-                : "Accepting Baled Paddy & Cotton Biomass for 15 MW Generation Facility"}
-            </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl">
-              {activeRole === "farmer"
-                ? "Your field has approximately 6.2 tons of workable residue. Run the Value Planner to determine how much to mulch for soil fertility vs sell to the Warangal bio-energy plant."
-                : "You have 1 active RFQ offering ₹1,950/ton ex-farm for dry bales (<18% moisture). View incoming purchase requests and manage truck dispatches."}
+                ? "Your paddy field has ~6.2 tons of workable stubble. Use the Value & Split Planner to test mulching 40% for moisture retention while selling 60% as round bales to the Warangal bio-energy facility."
+                : "Your facility has 1 open procurement RFQ offering ₹1,950/ton ex-farm for baled paddy or cotton biomass (<18% moisture). View incoming farmer offers and assign collection trucks."}
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="md:col-span-4 flex justify-start md:justify-end">
             {activeRole === "farmer" ? (
-              <Link
-                href="/residue/value"
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition-all"
-              >
-                Plan Residue Split
+              <Link href="/residue/value" className="btn-editorial-primary">
+                <span>Plan Residue Split</span>
+                <ArrowRight className="w-4 h-4 ml-1" />
               </Link>
             ) : (
-              <Link
-                href="/marketplace/orders"
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition-all"
-              >
-                Manage Dispatches
+              <Link href="/marketplace/orders" className="btn-editorial-primary">
+                <span>Manage Logistics</span>
+                <ArrowRight className="w-4 h-4 ml-1" />
               </Link>
             )}
           </div>

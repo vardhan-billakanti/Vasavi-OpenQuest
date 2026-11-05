@@ -32,25 +32,21 @@ function ValueAndAllocationContent() {
   const [totalTons, setTotalTons] = useState<number>(initialTons);
   const [fieldAreaAcres, setFieldAreaAcres] = useState<number>(initialAcres);
 
-  // Split allocation percentages (must sum to 100%)
   const [mulchPercent, setMulchPercent] = useState<number>(30);
   const [incorpPercent, setIncorpPercent] = useState<number>(10);
   const [compostPercent, setCompostPercent] = useState<number>(0);
   const [salePercent, setSalePercent] = useState<number>(60);
 
-  // Contract & custom rates
   const [buyerOfferRate, setBuyerOfferRate] = useState<number>(1950);
   const [customBalingRate, setCustomBalingRate] = useState<number>(480);
 
   const spec = CROP_RESIDUE_SPECS[cropKey] || CROP_RESIDUE_SPECS.paddy;
 
-  // Compute tonnages
   const mulchTons = Math.round(((totalTons * mulchPercent) / 100) * 10) / 10;
   const incorpTons = Math.round(((totalTons * incorpPercent) / 100) * 10) / 10;
   const compostTons = Math.round(((totalTons * compostPercent) / 100) * 10) / 10;
   const saleTons = Math.round(((totalTons * salePercent) / 100) * 10) / 10;
 
-  // Run deterministic calculation engine
   const financialResult = calculateResidueFinancialPlan({
     cropKey,
     fieldAreaAcres,
@@ -68,22 +64,22 @@ function ValueAndAllocationContent() {
   });
 
   const handleCreateListingForSale = () => {
-    // Navigate to Marketplace with sale tons prefilled
     router.push(`/marketplace?action=new_listing&crop=${cropKey}&tons=${saleTons}&price=${buyerOfferRate}`);
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
+    <div className="max-w-[1240px] mx-auto space-y-10">
       {/* Header */}
-      <div className="space-y-2">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-          <Sliders className="w-3.5 h-3.5" />
-          <span>Core Journey: Step 4 of 7 — Value Intelligence & Split Allocation</span>
+      <div className="space-y-3 pb-6 border-b border-borderline">
+        <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
+          <span>04. VALUE & SPLIT</span>
+          <span>•</span>
+          <span>Deterministic Financial Planning</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-ink">
           {language === "te" ? "వ్యర్థాల విలువ & విభజన ప్రణాళిక (Value & Split Planner)" : "Residue Value Intelligence & Split Planner"}
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-[#41413f] max-w-2xl leading-relaxed">
           {language === "te"
             ? "కొంత భాగాన్ని పొలంలోనే ఉంచి సేంద్రియ బలాన్ని పొందండి, మిగిలిన భాగాన్ని కొనుగోలుదారులకు అమ్మి నగదు సంపాదించండి."
             : "Deterministic financial modeling comparing in-situ nutrient retention vs ex-situ biomass sale cashflow."}
@@ -91,34 +87,36 @@ function ValueAndAllocationContent() {
       </div>
 
       {/* Engineering Transparency Notice */}
-      <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 flex items-center justify-between gap-4 text-xs text-emerald-900 dark:text-emerald-200">
-        <div className="flex items-center gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>
-            <strong>Deterministic Financial Engine:</strong> All monetary values are pure arithmetic functions based on Telangana agro-market benchmarks. No AI hallucination of profits.
+      <div className="card-editorial p-4 flex items-center justify-between gap-4 text-xs bg-[#fbfbf9]">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-ink flex-shrink-0" />
+          <span className="text-[#41413f]">
+            <strong>Zero AI Hallucination:</strong> All figures are strictly computed by deterministic arithmetic functions using state agricultural benchmarks.
           </span>
         </div>
-        <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-full">
+        <span className="font-mono text-[11px] text-muted border border-borderline px-2 py-0.5 bg-white">
           Currency: INR (₹)
         </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left Column: Interactive Split Sliders */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left Column: Interactive Allocation Sliders */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-5 shadow-sm">
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <span>{language === "te" ? "విభజన కేటాయింపులు (Split Allocations):" : "Split Allocation Percentages:"}</span>
-              <span className="text-xs font-mono font-bold text-slate-500">{totalTons} Tons Total</span>
-            </h3>
+          <div className="card-editorial p-6 sm:p-7 space-y-5">
+            <div className="pb-3 border-b border-borderline flex items-center justify-between">
+              <span className="font-semibold text-xs uppercase tracking-wider text-ink">
+                {language === "te" ? "విభజన కేటాయింపులు:" : "Split Allocation Percentages:"}
+              </span>
+              <span className="text-xs font-mono text-muted">{totalTons} Tons Total</span>
+            </div>
 
             {/* Slider 1: Ex-Situ Sale */}
-            <div className="space-y-1.5 bg-emerald-50/50 dark:bg-emerald-950/20 p-3.5 rounded-2xl border border-emerald-200/60 dark:border-emerald-800/40">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300">
-                  🛒 {language === "te" ? "పరిశ్రమలకు విక్రయం (Sale):" : "Biomass Sale to Buyers:"}
+            <div className="p-4 border border-borderline bg-white space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-ink">
+                  🛒 {language === "te" ? "పరిశ్రమలకు విక్రయం (Sale):" : "Biomass Sale to Off-takers:"}
                 </span>
-                <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                <span className="font-mono font-bold text-ink">
                   {salePercent}% ({saleTons} Tons)
                 </span>
               </div>
@@ -133,20 +131,20 @@ function ValueAndAllocationContent() {
                   setSalePercent(val);
                   setMulchPercent(Math.max(0, 100 - val - incorpPercent - compostPercent));
                 }}
-                className="w-full accent-emerald-600"
+                className="w-full accent-ink"
               />
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
+              <span className="text-[10px] text-muted block">
                 Generates liquid cashflow; exports biomass off-farm
               </span>
             </div>
 
-            {/* Slider 2: In-Situ Surface Mulch */}
-            <div className="space-y-1.5 bg-blue-50/50 dark:bg-blue-950/20 p-3.5 rounded-2xl border border-blue-200/60 dark:border-blue-800/40">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-blue-900 dark:text-blue-300">
+            {/* Slider 2: Surface Mulch */}
+            <div className="p-4 border border-borderline bg-white space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-ink">
                   🌿 {language === "te" ? "నేలపై ఆచ్ఛాదన (Mulch):" : "Surface Retention (Mulch):"}
                 </span>
-                <span className="text-xs font-mono font-bold text-blue-700 dark:text-blue-400">
+                <span className="font-mono font-bold text-ink">
                   {mulchPercent}% ({mulchTons} Tons)
                 </span>
               </div>
@@ -161,20 +159,20 @@ function ValueAndAllocationContent() {
                   setMulchPercent(val);
                   setSalePercent(Math.max(0, 100 - val - incorpPercent - compostPercent));
                 }}
-                className="w-full accent-blue-600"
+                className="w-full accent-ink"
               />
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
-                Saves 2-3 irrigations & stops early weed emergence
+              <span className="text-[10px] text-muted block">
+                Conserves 2-3 irrigations & stops early weed emergence
               </span>
             </div>
 
             {/* Slider 3: Soil Incorporation */}
-            <div className="space-y-1.5 bg-purple-50/50 dark:bg-purple-950/20 p-3.5 rounded-2xl border border-purple-200/60 dark:border-purple-800/40">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-purple-900 dark:text-purple-300">
+            <div className="p-4 border border-borderline bg-white space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-ink">
                   🚜 {language === "te" ? "భూమిలో కలపడం (Incorporation):" : "Rotavator Incorporation:"}
                 </span>
-                <span className="text-xs font-mono font-bold text-purple-700 dark:text-purple-400">
+                <span className="font-mono font-bold text-ink">
                   {incorpPercent}% ({incorpTons} Tons)
                 </span>
               </div>
@@ -189,35 +187,35 @@ function ValueAndAllocationContent() {
                   setIncorpPercent(val);
                   setSalePercent(Math.max(0, 100 - mulchPercent - val - compostPercent));
                 }}
-                className="w-full accent-purple-600"
+                className="w-full accent-ink"
               />
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
-                Builds permanent topsoil organic matter
+              <span className="text-[10px] text-muted block">
+                Enhances active soil organic carbon
               </span>
             </div>
 
-            {/* Custom Rate Overrides */}
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                Contract Pricing & Custom Costs:
+            {/* Custom Costs Overrides */}
+            <div className="pt-3 border-t border-borderline space-y-3">
+              <span className="text-xs font-semibold text-ink uppercase tracking-wider block">
+                Pricing & Hiring Benchmarks:
               </span>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label className="text-[10px] text-slate-500 block">Buyer Offer (₹/ton):</label>
+                  <label className="text-[10px] text-muted block">Buyer Offer (₹/ton):</label>
                   <input
                     type="number"
                     value={buyerOfferRate}
                     onChange={(e) => setBuyerOfferRate(Number(e.target.value))}
-                    className="w-full text-xs font-mono font-semibold p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                    className="w-full p-2 border border-borderline bg-white text-ink font-mono font-medium focus:border-ink focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-500 block">Custom Baling (₹/ton):</label>
+                  <label className="text-[10px] text-muted block">Custom Baling (₹/ton):</label>
                   <input
                     type="number"
                     value={customBalingRate}
                     onChange={(e) => setCustomBalingRate(Number(e.target.value))}
-                    className="w-full text-xs font-mono font-semibold p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                    className="w-full p-2 border border-borderline bg-white text-ink font-mono font-medium focus:border-ink focus:outline-none"
                   />
                 </div>
               </div>
@@ -225,44 +223,44 @@ function ValueAndAllocationContent() {
           </div>
         </div>
 
-        {/* Right Column: Deterministic Net Outcome & Itemized Audit Sheet */}
+        {/* Right Column: Floating Dark Metric Card & Itemized Audit Sheet */}
         <div className="lg:col-span-7 space-y-6">
-          {/* Main Net Outcome Highlight Card */}
-          <div className="bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950 rounded-3xl p-6 sm:p-8 text-white border border-emerald-800/40 shadow-xl space-y-4">
+          {/* Main Net Outcome Dark Metric Card */}
+          <div className="metric-card-dark p-7 sm:p-9 space-y-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+              <span className="text-xs font-mono uppercase tracking-widest text-white/70">
                 Total Comprehensive Value (మొత్తం ప్రయోజనం)
               </span>
-              <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
-                Cashflow + Agronomic Savings
+              <span className="text-[10px] font-mono border border-white/20 px-2 py-0.5 rounded text-white/80">
+                Cashflow + Agronomic Credits
               </span>
             </div>
 
             <div className="flex items-baseline gap-2">
-              <span className="text-4xl sm:text-5xl font-black text-white">
+              <span className="text-5xl sm:text-6xl font-bold font-mono text-white tracking-tight">
                 ₹{financialResult.totalComprehensiveBenefitInr.toLocaleString("en-IN")}
               </span>
-              <span className="text-xs text-slate-400">Net Estimated Benefit</span>
+              <span className="text-xs text-white/60">Net Estimated Benefit</span>
             </div>
 
-            <div className="pt-4 border-t border-slate-800 grid grid-cols-3 gap-3 text-center">
-              <div className="bg-slate-800/50 p-2.5 rounded-xl border border-slate-700/60">
-                <span className="text-[10px] text-slate-400 block">Liquid Cashflow:</span>
-                <span className="text-sm font-bold text-emerald-400 font-mono">
+            <div className="pt-4 border-t border-white/10 grid grid-cols-3 gap-3 text-center">
+              <div className="p-2.5 border border-white/10 bg-white/5">
+                <span className="text-[10px] text-white/60 font-mono block">Liquid Cashflow:</span>
+                <span className="text-base font-bold text-mint font-mono">
                   ₹{financialResult.netLiquidCashFlowInr.toLocaleString("en-IN")}
                 </span>
               </div>
 
-              <div className="bg-slate-800/50 p-2.5 rounded-xl border border-slate-700/60">
-                <span className="text-[10px] text-slate-400 block">Fertilizer Saved:</span>
-                <span className="text-sm font-bold text-cyan-400 font-mono">
+              <div className="p-2.5 border border-white/10 bg-white/5">
+                <span className="text-[10px] text-white/60 font-mono block">Fertilizer Saved:</span>
+                <span className="text-base font-bold text-lavender font-mono">
                   ₹{financialResult.inSituFertilizerNutrientValueInr.toLocaleString("en-IN")}
                 </span>
               </div>
 
-              <div className="bg-slate-800/50 p-2.5 rounded-xl border border-slate-700/60">
-                <span className="text-[10px] text-slate-400 block">Weed/Water Saved:</span>
-                <span className="text-sm font-bold text-amber-400 font-mono">
+              <div className="p-2.5 border border-white/10 bg-white/5">
+                <span className="text-[10px] text-white/60 font-mono block">Weed/Water Saved:</span>
+                <span className="text-base font-bold text-white font-mono">
                   ₹{financialResult.irrigationWeedicideSavingsInr.toLocaleString("en-IN")}
                 </span>
               </div>
@@ -270,16 +268,16 @@ function ValueAndAllocationContent() {
           </div>
 
           {/* Itemized Audit Sheet */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <span className="flex items-center gap-1.5">
-                <Receipt className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>{language === "te" ? "ఖర్చు & ఆదాయాల పూర్తి వివరాలు (Itemized Sheet):" : "Itemized Audit Breakdown:"}</span>
+          <div className="card-editorial p-6 sm:p-7 space-y-4">
+            <div className="pb-3 border-b border-borderline flex items-center justify-between">
+              <span className="font-semibold text-xs uppercase tracking-wider text-ink flex items-center gap-1.5">
+                <Receipt className="w-3.5 h-3.5 text-muted" />
+                <span>{language === "te" ? "ఖర్చు & ఆదాయాల పూర్తి వివరాలు:" : "Itemized Audit Breakdown:"}</span>
               </span>
-              <span className="text-[11px] font-normal text-slate-400">
+              <span className="text-[11px] font-mono text-muted">
                 Unit Economics: ₹{financialResult.netPerTonInr}/ton
               </span>
-            </h4>
+            </div>
 
             <div className="space-y-2">
               {financialResult.itemizedLines.map((line) => {
@@ -287,13 +285,13 @@ function ValueAndAllocationContent() {
                 return (
                   <div
                     key={line.id}
-                    className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 text-xs"
+                    className="flex items-center justify-between p-3 border border-borderline bg-[#fcfcfb] text-xs"
                   >
                     <div className="space-y-0.5 max-w-[70%]">
-                      <span className="font-semibold text-slate-900 dark:text-white block">
+                      <span className="font-medium text-ink block">
                         {language === "te" ? line.teluguLabel : line.label}
                       </span>
-                      <span className="text-[10px] text-slate-400 block">
+                      <span className="text-[10px] text-muted block font-mono">
                         Source: {line.assumptionSource}
                       </span>
                     </div>
@@ -301,7 +299,7 @@ function ValueAndAllocationContent() {
                     <div className="text-right">
                       <span
                         className={`font-mono font-bold text-sm ${
-                          isPositive ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
+                          isPositive ? "text-emerald-700" : "text-vermilion"
                         }`}
                       >
                         {isPositive ? `+₹${line.totalAmountInr.toLocaleString("en-IN")}` : `-₹${Math.abs(line.totalAmountInr).toLocaleString("en-IN")}`}
@@ -317,15 +315,15 @@ function ValueAndAllocationContent() {
           {saleTons > 0 && (
             <button
               onClick={handleCreateListingForSale}
-              className="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-xl shadow-emerald-600/25 transition-all hover:scale-[1.01]"
+              className="btn-editorial-primary w-full h-14"
             >
-              <ShoppingBag className="w-4 h-4" />
+              <ShoppingBag className="w-4 h-4 mr-1" />
               <span>
                 {language === "te"
                   ? `ఈ ${saleTons} టన్నుల కోసం మార్కెట్లో లిస్టింగ్ సృష్టించండి (Create Listing)`
                   : `Proceed to Step 5: List ${saleTons} Tons on Marketplace`}
               </span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 ml-1" />
             </button>
           )}
         </div>
@@ -336,7 +334,7 @@ function ValueAndAllocationContent() {
 
 export default function ValueAndAllocationPage() {
   return (
-    <Suspense fallback={<div className="p-12 text-center text-slate-400">Loading Value & Allocation Planner...</div>}>
+    <Suspense fallback={<div className="p-12 text-center text-muted font-mono text-xs">Loading Value & Allocation Planner...</div>}>
       <ValueAndAllocationContent />
     </Suspense>
   );

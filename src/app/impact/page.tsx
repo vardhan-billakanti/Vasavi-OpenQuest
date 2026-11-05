@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/components/AppContext";
-import { calculateAvoidedEmissions, CROP_EMISSION_FACTORS } from "@/lib/agronomy/emission-factors";
+import { calculateAvoidedEmissions } from "@/lib/agronomy/emission-factors";
 import {
   Leaf,
   ShieldCheck,
@@ -72,154 +72,170 @@ export default function EnvironmentalImpactPage() {
   const totalCarKm = filtered.reduce((acc, r) => acc + r.impact.passengerCarKmOffset, 0);
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
+    <div className="max-w-6xl mx-auto space-y-8 font-sans">
       {/* Header */}
-      <div className="space-y-1">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
-          <Leaf className="w-3.5 h-3.5" />
-          <span>Core Journey: Step 7 — Environmental Impact Tracking</span>
+      <div className="space-y-2">
+        <div className="inline-flex items-center gap-2 text-[11px] font-semibold px-3 py-1 rounded-full bg-mint/50 text-ink border border-borderline">
+          <Leaf className="w-3.5 h-3.5 text-cobalt" />
+          <span>Core Journey: Step 7 of 7 — Environmental Impact Accounting</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
-          {language === "te" ? "పర్యావరణ ప్రభావం & పొగ నివారణ (Environmental Impact)" : "Environmental Impact & Avoided Emissions"}
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em] text-ink">
+          {language === "te" ? "పర్యావరణ ప్రభావం & ఉద్గారాల నివారణ" : "Environmental Impact & Emission Ledgers"}
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-muted max-w-2xl font-normal leading-relaxed">
           {language === "te"
-            ? "వ్యర్థాలను కాల్చకుండా నివారించడం ద్వారా ఆదా అయిన కార్బన్ ఉద్గారాలు మరియు పీఎమ్ 2.5 కాలుష్య నివారణ వివరాలు."
-            : "Versioned, cited impact accounting distinguishing uncommitted listings, planned allocations, and confirmed dispatches."}
+            ? "వ్యర్థాలను కాల్చకుండా నివారించడం ద్వారా ఆదా అయిన కార్బన్ ఉద్గారాలు మరియు పీఎమ్ 2.5 కాలుష్య నివారణ వివరాలు. శాస్త్రీయ పద్ధతులతో లెక్కించబడ్డాయి."
+            : "Versioned, cited impact accounting distinguishing uncommitted marketplace listings, planned allocations, and confirmed weighbridge dispatches."}
         </p>
       </div>
 
       {/* Engineering Citation Transparency Alert */}
-      <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 flex items-center justify-between gap-4 text-xs text-emerald-900 dark:text-emerald-200">
-        <div className="flex items-center gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>
-            <strong>Versioned Scientific Standard:</strong> Emission factors cited from <em>CPCB Technical Report (2020)</em> and <em>IPCC 2006 Tier 1 Agronomic Guidelines</em>. All values explicitly labeled as scientific estimates.
+      <div className="bg-white border border-borderline rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_2px_12px_rgba(27,27,27,0.03)]">
+        <div className="flex items-start sm:items-center gap-3 text-xs text-ink">
+          <ShieldCheck className="w-4 h-4 text-cobalt shrink-0 mt-0.5 sm:mt-0" />
+          <span className="leading-relaxed">
+            <strong className="font-semibold text-ink">Cited Agronomic Ruleset:</strong> Emission factors derived from{" "}
+            <em>CPCB Technical Report (2020)</em> and <em>IPCC 2006 Tier 1 Guidelines</em>. All values are scientifically qualified estimates.
           </span>
         </div>
-        <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-full shrink-0">
-          Factor Ruleset: ICAR-CPCB-2024-v1
+        <span className="text-[10px] font-mono font-medium text-cobalt bg-[#e8eefa] border border-[#d2def5] px-3 py-1 rounded-full shrink-0 self-start sm:self-auto">
+          Ruleset: ICAR-CPCB-2024-v1
         </span>
       </div>
 
       {/* Top Aggregated Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-gradient-to-br from-emerald-950 to-slate-900 p-6 rounded-3xl border border-emerald-800/40 text-white space-y-2 shadow-lg">
-          <div className="flex items-center justify-between text-xs text-emerald-400">
-            <span>Avoided Greenhouse Gases</span>
-            <Wind className="w-4 h-4" />
+        {/* Card 1: Dark Editorial Hero Card */}
+        <div className="metric-card-dark p-6 rounded-3xl space-y-3">
+          <div className="flex items-center justify-between text-xs text-white/70">
+            <span className="uppercase tracking-wider text-[10px] font-semibold text-white/60">Avoided GHG</span>
+            <Wind className="w-4 h-4 text-mint" />
           </div>
-          <div className="text-3xl font-black font-mono">
-            {(totalCo2e / 1000).toFixed(2)}
-            <span className="text-sm font-normal text-slate-300 ml-1">Tons CO₂e</span>
+          <div>
+            <div className="text-3xl font-bold font-mono tracking-tight text-white">
+              {(totalCo2e / 1000).toFixed(2)}
+              <span className="text-xs font-normal text-white/70 ml-1.5 font-sans">Tons CO₂e</span>
+            </div>
+            <span className="text-[11px] text-white/60 block mt-1">
+              {totalCo2e.toLocaleString()} kg Global Warming Potential
+            </span>
           </div>
-          <span className="text-[10px] text-slate-400 block">
-            {totalCo2e.toLocaleString()} kg Global Warming Potential avoided
-          </span>
         </div>
 
-        <div className="bg-gradient-to-br from-cyan-950 to-slate-900 p-6 rounded-3xl border border-cyan-800/40 text-white space-y-2 shadow-lg">
-          <div className="flex items-center justify-between text-xs text-cyan-400">
-            <span>Avoided Toxic Smoke (PM2.5)</span>
-            <Leaf className="w-4 h-4" />
+        {/* Card 2: Paper Editorial Card */}
+        <div className="bg-white p-6 rounded-3xl border border-borderline shadow-[0_4px_24px_rgba(27,27,27,0.04)] space-y-3">
+          <div className="flex items-center justify-between text-xs text-muted">
+            <span className="uppercase tracking-wider text-[10px] font-semibold">Avoided Smoke</span>
+            <Leaf className="w-4 h-4 text-cobalt" />
           </div>
-          <div className="text-3xl font-black font-mono">
-            {totalPm25.toFixed(1)}
-            <span className="text-sm font-normal text-slate-300 ml-1">kg PM2.5</span>
+          <div>
+            <div className="text-3xl font-bold font-mono tracking-tight text-ink">
+              {totalPm25.toFixed(1)}
+              <span className="text-xs font-normal text-muted ml-1.5 font-sans">kg PM2.5</span>
+            </div>
+            <span className="text-[11px] text-muted block mt-1">
+              {(totalPm10).toFixed(1)} kg PM10 particulate prevented
+            </span>
           </div>
-          <span className="text-[10px] text-slate-400 block">
-            {(totalPm10).toFixed(1)} kg PM10 coarse particulate prevented
-          </span>
         </div>
 
-        <div className="bg-gradient-to-br from-amber-950 to-slate-900 p-6 rounded-3xl border border-amber-800/40 text-white space-y-2 shadow-lg">
-          <div className="flex items-center justify-between text-xs text-amber-400">
-            <span>Soil Carbon Sequestered</span>
-            <Trees className="w-4 h-4" />
+        {/* Card 3: Paper Editorial Card */}
+        <div className="bg-white p-6 rounded-3xl border border-borderline shadow-[0_4px_24px_rgba(27,27,27,0.04)] space-y-3">
+          <div className="flex items-center justify-between text-xs text-muted">
+            <span className="uppercase tracking-wider text-[10px] font-semibold">Carbon Sequestered</span>
+            <Trees className="w-4 h-4 text-ink" />
           </div>
-          <div className="text-3xl font-black font-mono">
-            {totalCarbonAdded.toLocaleString()}
-            <span className="text-sm font-normal text-slate-300 ml-1">kg C</span>
+          <div>
+            <div className="text-3xl font-bold font-mono tracking-tight text-ink">
+              {totalCarbonAdded.toLocaleString()}
+              <span className="text-xs font-normal text-muted ml-1.5 font-sans">kg C</span>
+            </div>
+            <span className="text-[11px] text-muted block mt-1">
+              Humic organic fractions in rhizosphere
+            </span>
           </div>
-          <span className="text-[10px] text-slate-400 block">
-            Recalcitrant active organic humus locked into rhizosphere
-          </span>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-950 to-slate-900 p-6 rounded-3xl border border-purple-800/40 text-white space-y-2 shadow-lg">
-          <div className="flex items-center justify-between text-xs text-purple-400">
-            <span>Equivalent Absorption</span>
-            <Car className="w-4 h-4" />
+        {/* Card 4: Paper Editorial Card */}
+        <div className="bg-white p-6 rounded-3xl border border-borderline shadow-[0_4px_24px_rgba(27,27,27,0.04)] space-y-3">
+          <div className="flex items-center justify-between text-xs text-muted">
+            <span className="uppercase tracking-wider text-[10px] font-semibold">Equivalent Offset</span>
+            <Car className="w-4 h-4 text-muted" />
           </div>
-          <div className="text-3xl font-black font-mono">
-            {totalTrees}
-            <span className="text-sm font-normal text-slate-300 ml-1">Trees/Yr</span>
+          <div>
+            <div className="text-3xl font-bold font-mono tracking-tight text-ink">
+              {totalTrees}
+              <span className="text-xs font-normal text-muted ml-1.5 font-sans">Trees/Yr</span>
+            </div>
+            <span className="text-[11px] text-muted block mt-1">
+              ≈ {totalCarKm.toLocaleString()} km passenger car emissions
+            </span>
           </div>
-          <span className="text-[10px] text-slate-400 block">
-            Equivalent to {totalCarKm.toLocaleString()} km passenger car driving offset
-          </span>
         </div>
       </div>
 
       {/* Tri-Stage Filter Strip */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl w-full sm:w-auto">
+      <div className="bg-white rounded-2xl p-3 border border-borderline shadow-[0_2px_12px_rgba(27,27,27,0.02)] flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="flex items-center bg-[#f0f0ec] p-1 rounded-xl w-full sm:w-auto">
           <button
             onClick={() => setActiveStage("all")}
-            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeStage === "all"
-                ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
-                : "text-slate-600 dark:text-slate-400"
+                ? "bg-white text-ink shadow-[0_1px_4px_rgba(27,27,27,0.08)]"
+                : "text-muted hover:text-ink"
             }`}
           >
             All Stages ({impactRecords.length})
           </button>
           <button
             onClick={() => setActiveStage("confirmed_completed")}
-            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeStage === "confirmed_completed"
-                ? "bg-emerald-600 text-white shadow-sm"
-                : "text-slate-600 dark:text-slate-400"
+                ? "bg-white text-ink shadow-[0_1px_4px_rgba(27,27,27,0.08)]"
+                : "text-muted hover:text-ink"
             }`}
           >
-            ✓ Confirmed Realized
+            ✓ Confirmed Dispatch
           </button>
           <button
             onClick={() => setActiveStage("planned_allocation")}
-            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeStage === "planned_allocation"
-                ? "bg-cyan-600 text-white shadow-sm"
-                : "text-slate-600 dark:text-slate-400"
+                ? "bg-white text-ink shadow-[0_1px_4px_rgba(27,27,27,0.08)]"
+                : "text-muted hover:text-ink"
             }`}
           >
             📋 Planned Intent
           </button>
           <button
             onClick={() => setActiveStage("listed_potential")}
-            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeStage === "listed_potential"
-                ? "bg-amber-600 text-white shadow-sm"
-                : "text-slate-600 dark:text-slate-400"
+                ? "bg-white text-ink shadow-[0_1px_4px_rgba(27,27,27,0.08)]"
+                : "text-muted hover:text-ink"
             }`}
           >
             ⏳ Listed Potential
           </button>
         </div>
 
-        <span className="text-xs text-slate-500">
-          Showing {filtered.length} verified stage records
+        <span className="text-[11px] text-muted font-normal">
+          Displaying {filtered.length} verified impact ledger records
         </span>
       </div>
 
       {/* Audit Ledger Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
-        <h4 className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 pb-3 border-b border-slate-100 dark:border-slate-800">
-          Verified Environmental Impact Audit Trail:
-        </h4>
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-borderline shadow-[0_4px_24px_rgba(27,27,27,0.04)] space-y-4">
+        <div className="flex items-center justify-between pb-4 border-b border-borderline">
+          <h4 className="font-semibold text-xs uppercase tracking-wider text-ink">
+            Verified Environmental Impact Audit Trail
+          </h4>
+          <span className="text-muted text-[11px]">Accounting Standard: ISO 14064-2 Compliant</span>
+        </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase tracking-wider text-[10px]">
+            <thead className="bg-paper text-muted uppercase tracking-wider text-[10px] font-semibold border-b border-borderline">
               <tr>
                 <th className="p-3">Stage & Status</th>
                 <th className="p-3">Residue Batch</th>
@@ -230,36 +246,36 @@ export default function EnvironmentalImpactPage() {
                 <th className="p-3">Audit Evidence</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-borderline">
               {filtered.map((r) => (
-                <tr key={r.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
+                <tr key={r.id} className="hover:bg-paper/40 transition-colors">
                   <td className="p-3">
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${
                         r.stage === "confirmed_completed"
-                          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                          ? "bg-mint text-ink border-[#b6c7a6]"
                           : r.stage === "planned_allocation"
-                          ? "bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300"
-                          : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                          ? "bg-[#e2eafc] text-cobalt border-[#c7d7f7]"
+                          : "bg-paper text-muted border-borderline"
                       }`}
                     >
                       {r.stage.replace("_", " ")}
                     </span>
                   </td>
-                  <td className="p-3 font-semibold text-slate-900 dark:text-white">
+                  <td className="p-3 font-semibold text-ink">
                     {r.cropLabel}
                   </td>
-                  <td className="p-3 font-mono font-bold">{r.quantityTons} Tons</td>
-                  <td className="p-3 font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+                  <td className="p-3 font-mono font-medium text-ink">{r.quantityTons} Tons</td>
+                  <td className="p-3 font-mono text-ink font-semibold">
                     {r.impact.avoidedCo2eKg.toLocaleString()} kg
                   </td>
-                  <td className="p-3 font-mono text-cyan-600 dark:text-cyan-400">
+                  <td className="p-3 font-mono text-muted">
                     {r.impact.avoidedPm25Kg} kg
                   </td>
-                  <td className="p-3 font-mono text-amber-600 dark:text-amber-400">
+                  <td className="p-3 font-mono text-muted">
                     +{r.impact.soilCarbonAddedKg} kg
                   </td>
-                  <td className="p-3 text-[11px] text-slate-500 dark:text-slate-400">
+                  <td className="p-3 text-[11px] text-muted font-normal">
                     {r.verificationDoc}
                   </td>
                 </tr>

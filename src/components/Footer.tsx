@@ -2,94 +2,98 @@
 
 import React from "react";
 import { SupportedLanguage } from "@/lib/agronomy/telugu-translations";
-import { ShieldCheck, BookOpen, ExternalLink, Leaf } from "lucide-react";
 
 interface FooterProps {
   language: SupportedLanguage;
 }
 
 export function Footer({ language = "te" }: FooterProps) {
+  const authorities = [
+    { name: "ICAR-CRIDA", label: "Dryland Research", icon: "rings" },
+    { name: "PJTSAU", label: "Telangana State Agronomy", icon: "bars" },
+    { name: "ICAR-IARI", label: "Agricultural Engineering", icon: "disc" },
+    { name: "CPCB India", label: "Clean Air Protocols", icon: "pill" },
+    { name: "NCAP", label: "Zero-Burning Matrix", icon: "chat" },
+  ];
+
   return (
-    <footer className="bg-slate-900 text-slate-400 text-xs border-t border-slate-800 mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-          {/* Brand & Purpose */}
-          <div className="md:col-span-1 space-y-3">
-            <div className="flex items-center gap-2 text-white font-bold text-sm">
-              <Leaf className="w-4 h-4 text-emerald-400" />
-              <span>{language === "te" ? "కృషి సంరక్షణ వేదిక" : "KrishiSanrakshan Platform"}</span>
+    <footer className="w-full bg-paper border-t border-borderline mt-24 text-ink">
+      {/* Scientific Authorities Strip matching the Kexsio partner strip */}
+      <div className="w-full border-b border-borderline py-10 px-4 sm:px-8">
+        <div className="max-w-[1240px] mx-auto">
+          <div className="text-[11px] font-mono uppercase tracking-widest text-muted mb-6 text-center sm:text-left">
+            {language === "te" ? "శాస్త్రీయ పరిశోధనా ప్రమాణాలు (Grounded Authorities)" : "Agronomic Science & Emission Benchmarks"}
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 items-center">
+            {authorities.map((item) => (
+              <div key={item.name} className="flex items-center gap-3 text-muted hover:text-ink transition-colors">
+                <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[9px] font-mono flex-shrink-0">
+                  {item.name[0]}
+                </span>
+                <div>
+                  <span className="block text-sm font-semibold tracking-tight text-ink">{item.name}</span>
+                  <span className="block text-[11px] text-muted">{item.label}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Main Footer Metadata */}
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-8 py-14">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+          <div className="md:col-span-5 space-y-4">
+            <div className="inline-flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-ink" />
+              <span className="font-semibold text-lg tracking-tight">krishisanrakshan.</span>
             </div>
-            <p className="text-slate-400 leading-relaxed text-[11px]">
+            <p className="text-sm text-muted leading-relaxed max-w-sm">
               {language === "te"
-                ? "రైతుల పంట వ్యర్థాల నిర్వహణ, నేల సేంద్రియ కర్బనం పెంపుదల మరియు పర్యావరణహిత బయోమాస్ క్రయవిక్రయాల కోసం రూపొందించబడిన సమగ్ర డిజిటల్ వ్యవస్థ."
-                : "A secure, grounded agricultural technology platform empowering farmers with residue intelligence, soil-aware guidance, transparent value calculations, and verified buyer coordination."}
+                ? "తెలంగాణ మరియు ఆంధ్రప్రదేశ్ రైతుల కోసం రూపొందించబడిన పంట వ్యర్థాల నిర్వహణ, నేల సేంద్రియ కర్బన గణన మరియు పారదర్శక బయోమాస్ విక్రయ వ్యవస్థ."
+                : "A deterministic agronomy operating system empowering farmers to measure dry residue, enrich Soil Organic Carbon, and coordinate transparent biomass trade without open burning."}
             </p>
-            <div className="flex items-center gap-1.5 text-emerald-400 text-[11px]">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Zero-Hallucination Deterministic Engine</span>
+            <div className="text-[11px] font-mono text-muted">
+              Built with Next.js 15, PostgreSQL 17 & Gemini Vision
             </div>
           </div>
 
-          {/* Scientific Citations */}
-          <div className="space-y-2">
-            <h4 className="text-white font-semibold text-xs uppercase tracking-wider flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
-              <span>{language === "te" ? "శాస్త్రీయ ప్రమాణాలు" : "Agronomic Authorities"}</span>
-            </h4>
-            <ul className="space-y-1.5 text-[11px]">
-              <li>
-                <span className="text-slate-300 font-medium">ICAR-CRIDA, Hyderabad:</span> Rainfed Agro-Ecosystems Bulletin 44
-              </li>
-              <li>
-                <span className="text-slate-300 font-medium">PJTSAU, Rajendranagar:</span> Crop Production & Residue Guide
-              </li>
-              <li>
-                <span className="text-slate-300 font-medium">ICAR-IARI, New Delhi:</span> RPR Ratios & Decomposer Protocols
-              </li>
-              <li>
-                <span className="text-slate-300 font-medium">CPCB India:</span> National Clean Air Programme Stubble Matrix
-              </li>
+          <div className="md:col-span-3 space-y-2 text-xs">
+            <span className="font-semibold text-ink uppercase tracking-wider block mb-2">
+              {language === "te" ? "ప్రయాణ దశలు" : "Core Journey"}
+            </span>
+            <ul className="space-y-1.5 text-muted">
+              <li>01. Residue Identification & AI Vision</li>
+              <li>02. Transparent Quantity Calculation (RPR)</li>
+              <li>03. Soil-Aware Agronomic Guidance</li>
+              <li>04. Value & Split Allocation Planner</li>
+              <li>05. Privacy-Gated Marketplace & Logistics</li>
+              <li>06. Longitudinal Soil Test Trends</li>
+              <li>07. Versioned IPCC Avoided Emissions</li>
             </ul>
           </div>
 
-          {/* Engineering Guardrails */}
-          <div className="space-y-2">
-            <h4 className="text-white font-semibold text-xs uppercase tracking-wider">
-              {language === "te" ? "సాంకేతిక నియమాలు" : "Engineering Constraints"}
-            </h4>
-            <ul className="space-y-1 text-[11px] text-slate-400">
-              <li>• Pure deterministic math for money and quantities</li>
-              <li>• Row-level security (RLS) on PostgreSQL 17</li>
-              <li>• Exact farm GPS coordinates masked until order confirmed</li>
-              <li>• Machinery rental completely out of scope</li>
-              <li>• Grounded Telugu assistant with uncertainty awareness</li>
-            </ul>
-          </div>
-
-          {/* Contact & Region */}
-          <div className="space-y-2">
-            <h4 className="text-white font-semibold text-xs uppercase tracking-wider">
-              {language === "te" ? "ప్రాంతం & కవరేజ్" : "Target Region"}
-            </h4>
-            <p className="text-[11px] leading-relaxed">
-              Serving farmers and bio-energy aggregators across Telangana (Siddipet, Warangal, Nalgonda, Karimnagar, Medchal) and Andhra Pradesh.
+          <div className="md:col-span-4 space-y-2 text-xs">
+            <span className="font-semibold text-ink uppercase tracking-wider block mb-2">
+              {language === "te" ? "సాంకేతిక భరోసా" : "System Integrity"}
+            </span>
+            <p className="text-muted leading-relaxed">
+              Monetary values and biomass tonnages are calculated exclusively by deterministic code. Farm survey numbers and contact tokens are protected behind privacy gates until contract execution. Machinery rental is excluded by design.
             </p>
-            <div className="pt-2">
-              <span className="inline-block bg-slate-800 text-slate-300 px-2.5 py-1 rounded text-[10px] font-mono">
-                Platform Build: v1.0.0-PROD
+            <div className="pt-3">
+              <span className="inline-block border border-borderline px-3 py-1 text-[11px] font-mono text-ink bg-white">
+                Region: AP-South-1 (Telangana / AP)
               </span>
             </div>
           </div>
         </div>
 
-        <div className="pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
-          <p>© 2026 KrishiSanrakshan. Built for farmers, agronomists, and clean energy buyers.</p>
-          <div className="flex items-center gap-4">
-            <span>Telangana Agro-Zone 1 & 2</span>
+        <div className="mt-12 pt-6 border-t border-borderline flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+          <span>© 2026 KrishiSanrakshan. Built for farmers and verified bio-energy off-takers.</span>
+          <div className="flex items-center gap-4 text-[11px] font-mono">
+            <span>WCAG 2.1 AA Compliant</span>
             <span>•</span>
-            <span>WCAG 2.1 AA Accessible</span>
-            <span>•</span>
-            <span>Zero-Stubble Burning Mission</span>
+            <span>Zero-Burning Mission</span>
           </div>
         </div>
       </div>

@@ -32,7 +32,6 @@ export default function IdentifyResiduePage() {
   const [stubbleHeight, setStubbleHeight] = useState<number>(8.5);
   const [isSaved, setIsSaved] = useState(false);
 
-  // Sample preset field images for immediate 1-click evaluation
   const samplePresets = [
     {
       name: "Paddy Stubble (Combine Harvested)",
@@ -108,7 +107,6 @@ export default function IdentifyResiduePage() {
   };
 
   const handleProceedToEstimate = () => {
-    // Save selected assessment into localStorage for Step 2
     const assessmentData = {
       cropKey: confirmedCrop,
       form: confirmedForm,
@@ -122,63 +120,64 @@ export default function IdentifyResiduePage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
-      {/* Header & Agronomic Scope Note */}
-      <div className="space-y-2">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-          <Camera className="w-3.5 h-3.5" />
-          <span>Core Journey: Step 1 of 7 — Identify</span>
+    <div className="max-w-[1240px] mx-auto space-y-10">
+      {/* Editorial Header */}
+      <div className="space-y-3 pb-6 border-b border-borderline">
+        <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
+          <span>01. IDENTIFY</span>
+          <span>•</span>
+          <span>Crop Residue Visual Analysis</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-ink">
           {language === "te" ? "పంట వ్యర్థాల గుర్తింపు (Residue Identification)" : "Crop Residue Visual Identification"}
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-[#41413f] max-w-2xl leading-relaxed">
           {language === "te"
             ? "మీ పొలంలోని గడ్డి లేదా కొయ్యల ఫోటోను అప్‌లోడ్ చేయండి. AI మోడల్ పంట రకం మరియు రూపాన్ని విశ్లేషిస్తుంది. మీరు ఫలితాన్ని సరిచూసుకోవచ్చు."
-            : "Upload a field photo. A configured vision service classifies residue categories and physical form. You maintain full control to confirm or correct."}
+            : "Upload field photography. A configured vision service classifies residue categories and physical form. You maintain full control to confirm or correct."}
         </p>
       </div>
 
-      {/* Mandatory Engineering Constraint Alert Banner */}
-      <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex items-start gap-3 text-xs text-amber-900 dark:text-amber-200">
-        <ShieldAlert className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <strong className="font-semibold block">
-            {language === "te" ? "ముఖ్యమైన శాస్త్రీయ నిబంధన:" : "Essential Scientific Boundary:"}
+      {/* Mandatory Engineering Constraint Alert */}
+      <div className="card-editorial p-4 flex items-start gap-3 bg-[#fbfbf9] text-xs text-[#41413f]">
+        <ShieldAlert className="w-4 h-4 text-vermilion shrink-0 mt-0.5" />
+        <div className="space-y-0.5">
+          <strong className="font-semibold text-ink">
+            {language === "te" ? "శాస్త్రీయ నిబంధన:" : "Scientific Precaution:"}
           </strong>
-          <p className="leading-relaxed">
+          <span className="block leading-relaxed">
             {language === "te"
-              ? "ఫోటో ద్వారా కేవలం పంట రకం మరియు భౌతిక రూపాన్ని మాత్రమే గుర్తించవచ్చు. ఫోటో ఆధారంగా ఖచ్చితమైన బరువు (టన్నులు) నిర్ణయించబడదు. పరిమాణం కోసం తదుపరి దశలో మీ పొలం విస్తీర్ణం మరియు దిగుబడి ఆధారంగా ఆర్.పి.ఆర్ (RPR) సూత్రం ద్వారా లెక్కించబడుతుంది."
-              : "Never claim a photo alone provides an exact residue quantity. Image classification identifies visual categories and physical form. Absolute dry biomass requires farmer-provided inputs (field area, crop yield, and stubble height) in Step 2."}
-          </p>
+              ? "ఫోటో ద్వారా కేవలం పంట రకం మరియు భౌతిక రూపాన్ని మాత్రమే గుర్తించవచ్చు. ఖచ్చితమైన బరువు (టన్నులు) కోసం తదుపరి దశలో మీ పొలం విస్తీర్ణం మరియు దిగుబడి నమోదు చేయాలి."
+              : "A photograph alone provides visual identification only; it cannot prove exact field mass. Total workable dry tonnage requires farmer-entered field area and grain yield in Step 2."}
+          </span>
         </div>
       </div>
 
-      {/* Main Upload & Identification Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left Column: Upload Box & Sample Presets */}
+      {/* Main Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left: Upload Container & Test Samples */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition-colors text-center space-y-4">
+          <div className="card-editorial p-6 border-dashed border-2 border-borderline hover:border-ink transition-colors text-center space-y-4">
             {imagePreview ? (
               <div className="space-y-4">
-                <div className="relative w-full h-64 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800">
+                <div className="relative w-full h-72 overflow-hidden bg-mint border border-borderline">
                   <Image
                     src={imagePreview}
-                    alt="Residue preview"
+                    alt="Uploaded field residue"
                     fill
-                    className="object-cover"
+                    className="object-cover mix-blend-multiply filter contrast-[0.98] brightness-[1.08] saturate-[0.8]"
                     unoptimized
                   />
                   {isAnalyzing && (
-                    <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center text-white space-y-2">
-                      <RefreshCw className="w-8 h-8 animate-spin text-emerald-400" />
-                      <span className="text-xs font-semibold">Running Agronomic Vision Inference...</span>
+                    <div className="absolute inset-0 bg-ink/75 backdrop-blur-sm flex flex-col items-center justify-center text-white space-y-2">
+                      <RefreshCw className="w-7 h-7 animate-spin text-mint" />
+                      <span className="text-xs font-mono uppercase tracking-wider">Analyzing Visual Stubble Features...</span>
                     </div>
                   )}
                 </div>
-                <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold cursor-pointer transition-all">
+                <label className="btn-editorial-secondary text-xs h-9 cursor-pointer">
                   <Upload className="w-3.5 h-3.5" />
-                  <span>{language === "te" ? "మరొక ఫోటో ఎంచుకోండి" : "Upload Different Photo"}</span>
+                  <span>{language === "te" ? "మరొక ఫోటో ఎంచుకోండి" : "Upload Different Image"}</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -188,20 +187,20 @@ export default function IdentifyResiduePage() {
                 </label>
               </div>
             ) : (
-              <div className="py-8 space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
-                  <Camera className="w-8 h-8" />
+              <div className="py-10 space-y-4">
+                <div className="w-14 h-14 bg-mint border border-borderline flex items-center justify-center mx-auto text-ink">
+                  <Camera className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-base text-slate-900 dark:text-white">
-                    {language === "te" ? "పొలం ఫోటోను అప్‌లోడ్ చేయండి" : "Upload Crop Residue Image"}
+                  <h3 className="font-semibold text-base text-ink">
+                    {language === "te" ? "పొలం ఫోటోను అప్‌లోడ్ చేయండి" : "Upload Stubble Image"}
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Supports JPEG, PNG, WebP from mobile camera or gallery
+                  <p className="text-xs text-muted mt-1">
+                    JPEG, PNG, WebP from mobile camera or storage
                   </p>
                 </div>
-                <label className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md cursor-pointer transition-all">
-                  <Upload className="w-4 h-4" />
+                <label className="btn-editorial-primary text-xs cursor-pointer inline-flex">
+                  <Upload className="w-3.5 h-3.5 mr-1" />
                   <span>{language === "te" ? "ఫైల్ ఎంచుకోండి" : "Select Image File"}</span>
                   <input
                     type="file"
@@ -214,116 +213,115 @@ export default function IdentifyResiduePage() {
             )}
           </div>
 
-          {/* Preset Samples Strip */}
+          {/* Test Presets */}
           <div className="space-y-3">
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>{language === "te" ? "లేదా నమూనా ఫోటోతో తనిఖీ చేయండి:" : "Or test with real harvest samples:"}</span>
+            <span className="text-xs font-mono uppercase tracking-wider text-muted block">
+              {language === "te" ? "లేదా నమూనా ఫోటోతో తనిఖీ చేయండి:" : "Or select pre-verified field test samples:"}
             </span>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-3">
               {samplePresets.map((preset) => (
                 <button
                   key={preset.name}
                   onClick={() => handleSelectPreset(preset)}
-                  className="p-2 rounded-xl text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 transition-all text-[11px] font-medium text-slate-700 dark:text-slate-300 space-y-1"
+                  className="card-editorial p-2.5 text-left border-borderline hover:border-ink transition-all text-[11px] space-y-1.5"
                 >
-                  <div className="w-full h-14 rounded-lg relative overflow-hidden bg-slate-100">
+                  <div className="w-full h-16 relative overflow-hidden bg-mint border border-borderline">
                     <Image
                       src={preset.url}
                       alt={preset.name}
                       fill
-                      className="object-cover"
+                      className="object-cover mix-blend-multiply filter contrast-[0.96] brightness-[1.08] saturate-[0.8]"
                       unoptimized
                     />
                   </div>
-                  <span className="truncate block font-semibold">{preset.name}</span>
+                  <span className="truncate block font-semibold text-ink">{preset.name}</span>
                 </button>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Right Column: AI Analysis & Mandatory Confirmation Form */}
+        {/* Right: AI Analysis & Farmer Confirmation Controls */}
         <div className="lg:col-span-6 space-y-6">
           {analysisResult ? (
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 space-y-6 shadow-sm">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="card-editorial p-6 sm:p-8 space-y-6">
+              <div className="flex items-center justify-between pb-4 border-b border-borderline">
                 <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                    {analysisResult.isLiveAI ? "Live Gemini Vision" : "Agronomic Heuristics Engine"}
+                  <span className="w-2 h-2 rounded-full bg-vermilion animate-pulse" />
+                  <span className="text-xs font-mono uppercase tracking-wider text-ink">
+                    {analysisResult.isLiveAI ? "Live Gemini Vision Model" : "Agronomic Heuristics Engine"}
                   </span>
                 </div>
-                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                <span className="text-xs font-mono border border-borderline px-2.5 py-0.5 bg-paper font-semibold">
                   Confidence: {Math.round(analysisResult.data.confidence * 100)}%
                 </span>
               </div>
 
-              {/* Inferred Crop Details */}
-              <div className="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-500 dark:text-slate-400">Classified Crop Type:</span>
-                  <span className="text-sm font-bold text-slate-900 dark:text-white capitalize">
+              {/* Detected Visual Features */}
+              <div className="bg-[#fcfcfb] border border-borderline p-4 space-y-3 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-muted">Detected Crop Category:</span>
+                  <span className="font-semibold text-ink capitalize">
                     {CROP_RESIDUE_SPECS[analysisResult.data.classifiedResidueType]?.cropName || analysisResult.data.classifiedResidueType}
                   </span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-500 dark:text-slate-400">Telugu Identification:</span>
-                  <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                <div className="flex justify-between">
+                  <span className="text-muted">Telugu Specification:</span>
+                  <span className="font-semibold text-ink">
                     {CROP_RESIDUE_SPECS[analysisResult.data.classifiedResidueType]?.teluguName}
                   </span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-500 dark:text-slate-400">Detected Form:</span>
-                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+                <div className="flex justify-between">
+                  <span className="text-muted">Visible Physical Form:</span>
+                  <span className="font-mono uppercase text-ink">
                     {analysisResult.data.visibleForm.replace("_", " ")}
                   </span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-500 dark:text-slate-400">Estimated Stubble Height:</span>
-                  <span className="text-xs font-mono font-bold text-slate-900 dark:text-white">
+                <div className="flex justify-between">
+                  <span className="text-muted">Estimated Stubble Height:</span>
+                  <span className="font-mono font-bold text-ink">
                     {analysisResult.data.estimatedStubbleHeightInches} inches
                   </span>
                 </div>
               </div>
 
-              {/* Farmer Correction & Confirmation Controls */}
+              {/* Farmer Confirmation & Correction Form */}
               <div className="space-y-4 pt-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-ink uppercase tracking-wider">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                   <span>
                     {language === "te"
-                      ? "ఫలితాన్ని ధృవీకరించండి లేదా సవరించండి (Farmer Confirmation):"
-                      : "Confirm or Correct the Classification:"}
+                      ? "ఫలితాన్ని ధృవీకరించండి లేదా మార్చండి:"
+                      : "Confirm or Adjust Classification:"}
                   </span>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-3 text-xs">
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                      {language === "te" ? "పంట రకం (Crop):" : "Crop Category:"}
+                    <label className="block text-muted mb-1 font-medium">
+                      {language === "te" ? "నిజమైన పంట రకం (Crop):" : "Actual Crop Category:"}
                     </label>
                     <select
                       value={confirmedCrop}
                       onChange={(e) => setConfirmedCrop(e.target.value)}
-                      className="w-full text-xs font-semibold p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                      className="w-full p-2.5 border border-borderline bg-white text-ink font-medium focus:border-ink focus:outline-none"
                     >
-                      {Object.entries(CROP_RESIDUE_SPECS).map(([key, spec]) => (
+                      {Object.entries(CROP_RESIDUE_SPECS).map(([key, item]) => (
                         <option key={key} value={key}>
-                          {spec.cropName} — {spec.teluguName}
+                          {item.cropName} — {item.teluguName}
                         </option>
                       ))}
                     </select>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                      {language === "te" ? "భౌతిక రూపం (Physical Form):" : "Residue Form in Field:"}
+                    <label className="block text-muted mb-1 font-medium">
+                      {language === "te" ? "గడ్డి రూపం (Field Form):" : "Residue Physical Form:"}
                     </label>
                     <select
                       value={confirmedForm}
                       onChange={(e) => setConfirmedForm(e.target.value)}
-                      className="w-full text-xs font-semibold p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                      className="w-full p-2.5 border border-borderline bg-white text-ink font-medium focus:border-ink focus:outline-none"
                     >
                       <option value="standing_stubble">Standing Stubble (పొలంలో ఉన్న కొయ్యలు)</option>
                       <option value="loose_chopped">Loose Chopped / Windrowed (వదులుగా ఉన్న గడ్డి)</option>
@@ -333,7 +331,7 @@ export default function IdentifyResiduePage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-muted mb-1 font-medium">
                       {language === "te" ? "కొయ్యల ఎత్తు (అంగుళాలు):" : "Stubble Height (Inches):"}
                     </label>
                     <input
@@ -343,43 +341,38 @@ export default function IdentifyResiduePage() {
                       max="30"
                       value={stubbleHeight}
                       onChange={(e) => setStubbleHeight(Number(e.target.value))}
-                      className="w-full text-xs font-mono font-semibold p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                      className="w-full p-2.5 border border-borderline bg-white text-ink font-mono font-medium focus:border-ink focus:outline-none"
                     />
-                    <span className="text-[10px] text-slate-400 mt-1 block">
-                      Combine harvesters typically leave 8-12 inches; manual harvesting leaves 2-4 inches.
-                    </span>
                   </div>
                 </div>
 
-                {/* Forward Action Button */}
+                {/* Forward Button */}
                 <button
                   onClick={handleProceedToEstimate}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/25 transition-all hover:scale-[1.01]"
+                  className="btn-editorial-primary w-full"
                 >
                   <span>
                     {language === "te"
                       ? "ధృవీకరించి దశ 2 (పరిమాణ గణన) కు వెళ్ళండి"
                       : "Confirm & Proceed to Step 2 (Quantity Estimation)"}
                   </span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 ml-1" />
                 </button>
               </div>
             </div>
           ) : (
-            <div className="bg-slate-50 dark:bg-slate-900/40 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 text-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
-                <HelpCircle className="w-6 h-6" />
+            <div className="card-editorial p-10 text-center space-y-3 bg-[#fbfbf9]">
+              <div className="w-10 h-10 border border-borderline flex items-center justify-center mx-auto text-muted">
+                <HelpCircle className="w-5 h-5" />
               </div>
-              <div className="space-y-1">
-                <h4 className="font-bold text-sm text-slate-900 dark:text-white">
-                  {language === "te" ? "విశ్లేషణ కోసం ఫోటోను ఎంచుకోండి" : "Awaiting Photo Upload"}
-                </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                  {language === "te"
-                    ? "ఎడమవైపు ఉన్న బాక్స్‌లో ఫోటోను అప్‌లోడ్ చేయండి లేదా నమూనాను ఎంచుకోండి."
-                    : "Upload your field stubble photo or select one of the test samples to view computer vision inference."}
-                </p>
-              </div>
+              <h4 className="font-semibold text-sm text-ink">
+                {language === "te" ? "విశ్లేషణ కోసం ఫోటోను ఎంచుకోండి" : "Awaiting Photo Selection"}
+              </h4>
+              <p className="text-xs text-muted max-w-sm mx-auto">
+                {language === "te"
+                  ? "ఎడమవైపు బాక్స్‌లో ఫోటోను అప్‌లోడ్ చేయండి లేదా నమూనాను ఎంచుకోండి."
+                  : "Upload a field photo or select one of the test presets on the left to trigger vision classification."}
+              </p>
             </div>
           )}
         </div>
