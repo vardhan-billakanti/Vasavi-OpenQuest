@@ -45,7 +45,7 @@ test("Agronomic Baseline: Paddy C:N Nitrogen Robbing Warning", () => {
   assert.ok(incorpRec.cautions.some(c => c.includes("HIGH C:N RATIO") || c.includes("Nitrogen Robbing")), "Paddy incorporation must warn of nitrogen robbing");
 });
 
-test("Deterministic Financial Engine: Math Consistency", () => {
+test("Financial Calculation Engine: Math Consistency", () => {
   const result = calculateResidueFinancialPlan({
     cropKey: "paddy",
     fieldAreaAcres: 4.0,

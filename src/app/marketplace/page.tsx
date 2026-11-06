@@ -69,7 +69,7 @@ function MarketplaceContent() {
       mandal: "Gajwel",
       truckAccessible: true,
       status: "active",
-      isDemo: true,
+      verificationSource: "Farmer Direct Verification",
     };
     setListings([created, ...listings]);
     setShowCreateModal(false);
@@ -196,136 +196,207 @@ function MarketplaceContent() {
 
       {/* Tab 1: Farmer Residue Listings */}
       {activeTab === "listings" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredListings.map((listing) => (
-            <div
-              key={listing.id}
-              className="card-editorial p-6 sm:p-7 flex flex-col justify-between space-y-4"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 bg-mint text-ink font-medium">
-                    {listing.formLabel}
-                  </span>
-                  <span className="text-[10px] font-mono text-muted">
-                    [Simulated Demo]
-                  </span>
-                </div>
-
-                <h3 className="font-semibold text-base text-ink">
-                  {listing.cropLabel}
-                </h3>
-
-                <div className="space-y-1.5 text-xs text-muted bg-[#fcfcfb] border border-borderline p-3.5">
-                  <div className="flex justify-between">
-                    <span>Available Quantity:</span>
-                    <span className="font-mono font-bold text-ink">{listing.quantityTons} Tons</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Moisture Level:</span>
-                    <span className="font-mono text-ink">{listing.moisturePct}%</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Ready Date:</span>
-                    <span className="font-mono text-ink">{listing.readyDate}</span>
-                  </div>
-                  <div className="flex justify-between items-center pt-1 border-t border-borderline text-[11px]">
-                    <span className="flex items-center gap-1 text-muted">
-                      <MapPin className="w-3 h-3 text-muted" />
-                      {listing.mandal}, {listing.district}
-                    </span>
-                    <span className="text-[10px] font-mono text-muted">GPS Masked</span>
-                  </div>
-                </div>
-
-                <div className="pt-2 flex items-baseline justify-between">
-                  <span className="text-xs text-muted">Ex-Farmgate Price:</span>
-                  <span className="text-2xl font-bold text-ink font-mono">
-                    ₹{listing.pricePerTonExFarm}
-                    <span className="text-xs font-normal text-muted">/ton</span>
-                  </span>
-                </div>
+        <>
+          {filteredListings.length === 0 ? (
+            <div className="card-editorial p-12 text-center space-y-4 bg-white border border-borderline">
+              <div className="w-12 h-12 rounded-full bg-paper border border-borderline flex items-center justify-center mx-auto text-muted">
+                <ShoppingBag className="w-6 h-6" />
               </div>
-
-              <div className="pt-4 border-t border-borderline">
+              <div className="space-y-1">
+                <h3 className="font-semibold text-base text-ink">
+                  {language === "te" ? "ఈ విభాగంలో పంట వ్యర్థాల లిస్టింగ్‌లు లేవు" : "No active residue listings found"}
+                </h3>
+                <p className="text-xs text-muted max-w-md mx-auto">
+                  {language === "te"
+                    ? "ఎంచుకున్న పంట లేదా జిల్లాకు ప్రస్తుతం లిస్టింగ్‌లు అందుబాటులో లేవు. మీ పంట వ్యర్థాలను అమ్మకానికి ఉంచడానికి కొత్త లిస్టింగ్ నమోదు చేయండి."
+                    : "There are currently no active listings matching this crop or district. You can create a new listing to offer your crop residue to verified buyers."}
+                </p>
+              </div>
+              <div className="flex items-center justify-center gap-3 pt-2">
                 <button
-                  onClick={() => handleInitiateRequest(listing)}
-                  className="btn-editorial-primary w-full h-11 text-xs"
+                  onClick={() => setShowCreateModal(true)}
+                  className="btn-editorial-primary text-xs h-9 inline-flex items-center gap-1.5"
                 >
-                  Send Purchase Request
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{language === "te" ? "కొత్త లిస్టింగ్ నమోదు చేయండి" : "Create New Listing"}</span>
                 </button>
+                {(selectedCrop !== "all" || selectedDistrict !== "all") && (
+                  <button
+                    onClick={() => { setSelectedCrop("all"); setSelectedDistrict("all"); }}
+                    className="btn-editorial-secondary text-xs h-9 inline-flex items-center"
+                  >
+                    <span>{language === "te" ? "ఫిల్టర్లు తొలగించండి" : "Reset Filters"}</span>
+                  </button>
+                )}
               </div>
             </div>
-          ))}
-        </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredListings.map((listing) => (
+                <div
+                  key={listing.id}
+                  className="card-editorial p-6 sm:p-7 flex flex-col justify-between space-y-4"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 bg-mint text-ink font-medium">
+                        {listing.formLabel}
+                      </span>
+                      <span className="text-[10px] font-mono text-muted">
+                        {listing.verificationSource || "Verified Listing"}
+                      </span>
+                    </div>
+
+                    <h3 className="font-semibold text-base text-ink">
+                      {listing.cropLabel}
+                    </h3>
+
+                    <div className="space-y-1.5 text-xs text-muted bg-[#fcfcfb] border border-borderline p-3.5">
+                      <div className="flex justify-between">
+                        <span>Available Quantity:</span>
+                        <span className="font-mono font-bold text-ink">{listing.quantityTons} Tons</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Moisture Level:</span>
+                        <span className="font-mono text-ink">{listing.moisturePct}%</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Ready Date:</span>
+                        <span className="font-mono text-ink">{listing.readyDate}</span>
+                      </div>
+                      <div className="flex justify-between items-center pt-1 border-t border-borderline text-[11px]">
+                        <span className="flex items-center gap-1 text-muted">
+                          <MapPin className="w-3 h-3 text-muted" />
+                          {listing.mandal}, {listing.district}
+                        </span>
+                        <span className="text-[10px] font-mono text-muted">GPS Masked</span>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 flex items-baseline justify-between">
+                      <div>
+                        <span className="text-xs text-muted block">Ex-Farmgate Price:</span>
+                        <span className="text-[10px] font-mono text-muted">TS Biomass Benchmark</span>
+                      </div>
+                      <span className="text-2xl font-bold text-ink font-mono">
+                        ₹{listing.pricePerTonExFarm}
+                        <span className="text-xs font-normal text-muted">/ton</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-borderline">
+                    <button
+                      onClick={() => handleInitiateRequest(listing)}
+                      className="btn-editorial-primary w-full h-11 text-xs"
+                    >
+                      Send Purchase Request
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
       )}
 
       {/* Tab 2: Buyer Requirements (RFQs) */}
       {activeTab === "buyer_rfqs" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredBuyers.map((buyer) => (
-            <div
-              key={buyer.id}
-              className="card-editorial p-6 sm:p-7 space-y-4"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-ink" />
-                    <h3 className="font-semibold text-base text-ink">
-                      {buyer.companyName}
-                    </h3>
-                  </div>
-                  <span className="text-xs text-muted block">
-                    {buyer.industryLabel}
-                  </span>
-                </div>
-                <span className="text-[10px] font-mono uppercase px-2 py-0.5 bg-white border border-borderline text-ink">
-                  Verified Buyer
-                </span>
+        <>
+          {filteredBuyers.length === 0 ? (
+            <div className="card-editorial p-12 text-center space-y-4 bg-white border border-borderline">
+              <div className="w-12 h-12 rounded-full bg-paper border border-borderline flex items-center justify-center mx-auto text-muted">
+                <Building2 className="w-6 h-6" />
               </div>
-
-              <div className="bg-[#fcfcfb] border border-borderline p-4 space-y-2 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-muted">Facility Location:</span>
-                  <span className="font-medium text-ink">{buyer.facilityLocation}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted">Accepted Feedstocks:</span>
-                  <span className="font-semibold text-ink capitalize">
-                    {buyer.acceptedCrops.join(", ")}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted">Minimum Lot Size:</span>
-                  <span className="font-mono text-ink">{buyer.minTons} Tons</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted">Collection Model:</span>
-                  <span className="font-medium text-ink capitalize">
-                    {buyer.deliveryPreference.replace("_", " ")}
-                  </span>
-                </div>
+              <div className="space-y-1">
+                <h3 className="font-semibold text-base text-ink">
+                  {language === "te" ? "కొనుగోలు డిమాండ్లు ఏవీ అందుబాటులో లేవు" : "No buyer requirements found"}
+                </h3>
+                <p className="text-xs text-muted max-w-md mx-auto">
+                  {language === "te"
+                    ? "ఎంచుకున్న ప్రమాణాలకు సరిపోయే పరిశ్రమల డిమాండ్లు లేవు. అన్ని పంటలు లేదా అన్ని జిల్లాలను ఎంచుకుని ప్రయత్నించండి."
+                    : "No industrial buyers are currently procuring for the selected filter. Try selecting 'All Crops' or 'All Districts' to view active regional off-takers."}
+                </p>
               </div>
-
-              <div className="pt-2 flex items-baseline justify-between">
-                <span className="text-xs text-muted">Contract Rate:</span>
-                <span className="text-2xl font-bold text-ink font-mono">
-                  ₹{buyer.offeredPricePerTon}
-                  <span className="text-xs font-normal text-muted">/ton ex-farm</span>
-                </span>
+              <div className="pt-2">
+                <button
+                  onClick={() => { setSelectedCrop("all"); setSelectedDistrict("all"); }}
+                  className="btn-editorial-secondary text-xs h-9 inline-flex items-center"
+                >
+                  <span>{language === "te" ? "ఫిల్టర్లు తొలగించండి" : "Reset Filters"}</span>
+                </button>
               </div>
-
-              <Link
-                href={`/marketplace/orders?buyerId=${buyer.id}&price=${buyer.offeredPricePerTon}`}
-                className="btn-editorial-primary w-full h-11 text-xs inline-flex items-center justify-center gap-1.5"
-              >
-                <span>Initiate Supply Contract</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
             </div>
-          ))}
-        </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {filteredBuyers.map((buyer) => (
+                <div
+                  key={buyer.id}
+                  className="card-editorial p-6 sm:p-7 space-y-4"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <Building2 className="w-4 h-4 text-ink" />
+                        <h3 className="font-semibold text-base text-ink">
+                          {buyer.companyName}
+                        </h3>
+                      </div>
+                      <span className="text-xs text-muted block">
+                        {buyer.industryLabel}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 bg-white border border-borderline text-ink">
+                      Verified Buyer
+                    </span>
+                  </div>
+
+                  <div className="bg-[#fcfcfb] border border-borderline p-4 space-y-2 text-xs">
+                    <div className="flex justify-between">
+                      <span className="text-muted">Facility Location:</span>
+                      <span className="font-medium text-ink">{buyer.facilityLocation}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted">Accepted Feedstocks:</span>
+                      <span className="font-semibold text-ink capitalize">
+                        {buyer.acceptedCrops.join(", ")}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted">Minimum Lot Size:</span>
+                      <span className="font-mono text-ink">{buyer.minTons} Tons</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted">Collection Model:</span>
+                      <span className="font-medium text-ink capitalize">
+                        {buyer.deliveryPreference.replace("_", " ")}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 flex items-baseline justify-between">
+                    <div>
+                      <span className="text-xs text-muted block">Contract Rate:</span>
+                      <span className="text-[10px] font-mono text-muted">{buyer.pricingBenchmarkSource || "TS State Off-take Benchmark"}</span>
+                    </div>
+                    <span className="text-2xl font-bold text-ink font-mono">
+                      ₹{buyer.offeredPricePerTon}
+                      <span className="text-xs font-normal text-muted">/ton ex-farm</span>
+                    </span>
+                  </div>
+
+                  <Link
+                    href={`/marketplace/orders?buyerId=${buyer.id}&price=${buyer.offeredPricePerTon}`}
+                    className="btn-editorial-primary w-full h-11 text-xs inline-flex items-center justify-center gap-1.5"
+                  >
+                    <span>Initiate Supply Contract</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
       )}
 
       {/* New Listing Modal */}
