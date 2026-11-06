@@ -17,6 +17,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   ShieldCheck,
+  ShieldAlert,
+  CloudRain,
   CheckCircle2,
   Sparkles,
 } from "lucide-react";
@@ -144,21 +146,28 @@ export default function HomePage() {
                 : "Identify field stubble with verified vision models, calculate dry biomass with transparent RPR formulas, receive soil-aware guidance, and connect directly with verified industrial buyers."}
             </p>
 
-            <div className="flex flex-wrap items-center gap-5 pt-3">
-              <Link href="/residue/identify" className="btn-editorial-primary">
+            <div className="flex flex-wrap items-center gap-3 pt-3">
+              <Link href="/disease" className="btn-editorial-primary inline-flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 text-mint" />
                 <span>
-                  {language === "te" ? "ఫోటోతో ప్రారంభించండి" : "Identify Residue Photo"}
+                  {language === "te" ? "పంట వ్యాధుల గుర్తింపు" : "Diagnose Crop Disease"}
                 </span>
-                <ArrowRight className="w-4 h-4 ml-1" />
+                <ArrowRight className="w-4 h-4 ml-0.5" />
+              </Link>
+
+              <Link href="/residue/identify" className="btn-editorial-secondary inline-flex items-center gap-1.5">
+                <span>
+                  {language === "te" ? "వ్యర్థాల నిర్వహణ" : "Residue Intelligence"}
+                </span>
               </Link>
 
               <Link
                 href="/assistant"
-                className="btn-editorial-secondary inline-flex items-center gap-2"
+                className="btn-editorial-secondary inline-flex items-center gap-1.5"
               >
                 <MessageSquareQuote className="w-4 h-4 text-cobalt" />
                 <span>
-                  {language === "te" ? "రైతు మిత్ర (తెలుగు AI)" : "Ask Rythu Mithra"}
+                  {language === "te" ? "రైతు మిత్ర" : "Rythu Mithra"}
                 </span>
               </Link>
             </div>
@@ -283,6 +292,61 @@ export default function HomePage() {
               ₹16.4 L
             </span>
             <span className="text-xs text-muted mt-1 block">Gross contract revenue & savings</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Primary Capability: Crop Disease & Protection Spotlight */}
+      <section className="bg-white border border-borderline rounded-3xl p-6 sm:p-8 shadow-[0_4px_24px_rgba(27,27,27,0.04)] relative overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="inline-flex items-center gap-2 text-[11px] font-semibold px-3 py-1 rounded-full bg-mint/50 text-ink border border-borderline">
+              <ShieldAlert className="w-3.5 h-3.5 text-cobalt" />
+              <span>{language === "te" ? "కొత్త ప్రధాన సదుపాయం • సస్యరక్షణ" : "Primary Agricultural Capability • Crop Protection"}</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+              {language === "te"
+                ? "పంట వ్యాధుల గుర్తింపు & వాతావరణ ఆధారిత పిచికారీ"
+                : "Crop Disease Identification & Weather-Aware Spraying"}
+            </h2>
+            <p className="text-sm text-muted leading-relaxed">
+              {language === "te"
+                ? "ఆకులపై కనిపించే మచ్చలు, తెగుళ్ల ఫోటో ఆధారంగా వ్యాధిని విశ్లేషించండి. PJTSAU శాస్త్రీయ నివారణ పద్ధతులు, గాలి వేగం & వర్షం ఆధారిత 7 రోజుల పిచికారీ క్యాలెండర్, మరియు సమీప APMC మార్కెట్ యార్డుల సమాచారాన్ని పొందండి."
+                : "Upload affected leaf photographs for preliminary phytopathological screening. Access certified PJTSAU IPM treatment protocols, 7-day weather spraying windows, and local APMC produce mandis."}
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link href="/disease" className="btn-editorial-primary text-xs py-2.5 px-5 flex items-center gap-2">
+                <span>{language === "te" ? "వ్యాధి నిర్ధారణ ప్రారంభించండి" : "Launch Disease Diagnosis"}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link href="/assistant" className="btn-editorial-secondary text-xs py-2.5 px-4 flex items-center gap-1.5">
+                <MessageSquareQuote className="w-3.5 h-3.5 text-cobalt" />
+                <span>{language === "te" ? "రైతు మిత్రతో మాట్లాడండి" : "Ask Rythu Mithra"}</span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 grid grid-cols-2 gap-3 text-xs">
+            <div className="p-4 rounded-2xl bg-paper border border-borderline space-y-1">
+              <span className="text-[10px] font-mono text-muted uppercase">Diagnosis</span>
+              <span className="font-semibold text-ink block">Visual Screening</span>
+              <span className="text-[11px] text-muted block">Blast, sheath blight, curl, FAW</span>
+            </div>
+            <div className="p-4 rounded-2xl bg-paper border border-borderline space-y-1">
+              <span className="text-[10px] font-mono text-muted uppercase">Safety Guard</span>
+              <span className="font-semibold text-ink block">Uncertainty Escalation</span>
+              <span className="text-[11px] text-muted block">Direct MAO & KVK referral</span>
+            </div>
+            <div className="p-4 rounded-2xl bg-paper border border-borderline space-y-1">
+              <span className="text-[10px] font-mono text-muted uppercase">Meteorology</span>
+              <span className="font-semibold text-ink block">7-Day Spray Windows</span>
+              <span className="text-[11px] text-muted block">Wind drift & rain wash-off rules</span>
+            </div>
+            <div className="p-4 rounded-2xl bg-paper border border-borderline space-y-1">
+              <span className="text-[10px] font-mono text-muted uppercase">Markets</span>
+              <span className="font-semibold text-ink block">Nearby APMC Mandis</span>
+              <span className="text-[11px] text-muted block">Modal price benchmarks</span>
+            </div>
           </div>
         </div>
       </section>

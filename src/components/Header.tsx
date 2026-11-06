@@ -23,6 +23,7 @@ export function Header({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
+    { href: "/disease", label: language === "te" ? "పంట వ్యాధులు" : "Crop Disease" },
     { href: "/residue/identify", label: language === "te" ? "గుర్తింపు" : "Identify" },
     { href: "/residue/estimate", label: language === "te" ? "గణన" : "Estimate" },
     { href: "/residue/recommendations", label: language === "te" ? "సలహాలు" : "Guidance" },
@@ -31,7 +32,6 @@ export function Header({
     { href: "/marketplace/orders", label: language === "te" ? "ఆర్డర్లు" : "Orders" },
     { href: "/soil", label: language === "te" ? "నేల ఆరోగ్యం" : "Soil Health" },
     { href: "/impact", label: language === "te" ? "ప్రభావం" : "Impact" },
-    { href: "/assistant", label: language === "te" ? "రైతు మిత్ర" : "Rythu Mithra", highlight: true },
   ];
 
   return (
@@ -63,8 +63,6 @@ export function Header({
                 className={`nav-link-sweep text-[13px] font-medium tracking-tight transition-colors ${
                   isActive
                     ? "is-active text-ink font-semibold"
-                    : link.highlight
-                    ? "text-cobalt font-semibold"
                     : "text-[#3a3a38] hover:text-ink"
                 }`}
               >
@@ -118,9 +116,13 @@ export function Header({
           {/* Assistant Action Button */}
           <Link
             href="/assistant"
-            className="hidden md:inline-flex items-center gap-1.5 h-9 px-3.5 border border-ink bg-ink text-white text-xs font-medium transition-all hover:bg-vermilion hover:border-vermilion"
+            className={`hidden md:inline-flex items-center gap-1.5 h-9 px-3.5 border text-xs font-medium transition-all ${
+              pathname === "/assistant"
+                ? "border-vermilion bg-vermilion text-white shadow-sm"
+                : "border-ink bg-ink text-white hover:bg-vermilion hover:border-vermilion"
+            }`}
           >
-            <span>{language === "te" ? "సలహాదారు" : "Rythu AI"}</span>
+            <span>{language === "te" ? "రైతు మిత్ర" : "Rythu Mithra"}</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
 
@@ -166,6 +168,18 @@ export function Header({
                 {link.label}
               </Link>
             ))}
+            <Link
+              href="/assistant"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`col-span-2 px-3.5 py-2.5 text-xs font-medium border flex items-center justify-between transition-colors ${
+                pathname === "/assistant"
+                  ? "border-vermilion bg-vermilion text-white"
+                  : "border-ink bg-ink text-white"
+              }`}
+            >
+              <span>{language === "te" ? "రైతు మిత్ర" : "Rythu Mithra"}</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
       )}

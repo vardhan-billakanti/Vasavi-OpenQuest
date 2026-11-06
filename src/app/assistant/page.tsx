@@ -184,6 +184,14 @@ export default function RegionalAssistantPage() {
   // Frequently Asked Questions Pills
   const quickPills = [
     {
+      te: "వరిలో అగ్గి తెగులు (Blast) వస్తే ఏ మందు పిచికారీ చేయాలి?",
+      en: "What is the recommended treatment for Paddy Leaf Blast?",
+    },
+    {
+      te: "గాలి వేగం ఎక్కువగా ఉన్నప్పుడు మందు పిచికారీ చేయవచ్చా?",
+      en: "Can I spray pesticide during high winds or rain risk?",
+    },
+    {
       te: "వరి గడ్డిని భూమిలో కలియదున్నితే నత్రజని లోపం వస్తుందా?",
       en: "Does incorporating paddy straw cause nitrogen immobilization?",
     },
@@ -192,12 +200,8 @@ export default function RegionalAssistantPage() {
       en: "Can I leave cotton stalks in field? How to manage pink bollworm risk?",
     },
     {
-      te: "బేల్స్ తయారుచేసేటప్పుడు గడ్డిలో తేమ శాతం ఎంత ఉండాలి?",
-      en: "What is safe moisture percentage for baling straw?",
-    },
-    {
-      te: "నేలలో సేంద్రియ కర్బనం పెంచడానికి ఉత్తమ పద్ధతి ఏది?",
-      en: "What is the best agronomic method to increase Soil Organic Carbon?",
+      te: "గజ్వేల్ మరియు సిద్దిపేట మార్కెట్లలో ప్రస్తుత ధాన్యం ధరలు ఏమిటి?",
+      en: "What are current benchmark prices at Gajwel/Siddipet APMC mandis?",
     },
   ];
 
