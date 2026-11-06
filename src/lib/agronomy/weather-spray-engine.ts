@@ -105,7 +105,7 @@ export async function fetchWeatherSpraySchedule(
         teluguTimeWindow = "వాయిదా వేయండి (గాలి ముప్పు)";
       } else if (windSpeed > 11 || maxTemp >= 35 || rainProb >= 25) {
         status = "marginal";
-        primaryReason = `Marginal conditions (${windSpeed} km/h wind, ${maxTemp}°C peak heat). Spray strictly in early morning calm hours.`;
+        primaryReason = `Moderate / Caution conditions (${windSpeed} km/h wind, ${maxTemp}°C peak heat). Spray strictly in early morning calm hours.`;
         teluguReason = `మితమైన గాలి మరియు ఎండ తీవ్రత. ఉదయం 6:30 - 8:30 మధ్య మాత్రమే జాగ్రత్తగా పిచికారీ చేయండి.`;
         timeWindow = "Strictly Early Morning Only: 6:30 AM – 8:30 AM";
         teluguTimeWindow = "ఉదయం 6:30 – 8:30 మాత్రమే";

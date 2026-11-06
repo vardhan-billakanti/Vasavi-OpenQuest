@@ -285,7 +285,7 @@ export default function EnvironmentalImpactPage() {
 
       {/* Annual Reporting Year Selector Strip */}
       <div className="bg-white rounded-2xl p-4 border border-borderline shadow-[0_2px_12px_rgba(27,27,27,0.02)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted mr-1">
             {language === "te" ? "సంవత్సరం:" : "Year:"}
           </span>
@@ -293,7 +293,7 @@ export default function EnvironmentalImpactPage() {
             <button
               key={yr}
               onClick={() => setSelectedYear(yr)}
-              className={`px-4 py-1.5 rounded-lg text-xs font-mono font-medium transition-all ${
+              className={`px-3 sm:px-4 py-1.5 rounded-lg text-xs font-mono font-medium transition-all ${
                 selectedYear === yr
                   ? "bg-ink text-white shadow-sm font-semibold"
                   : "bg-paper text-muted hover:text-ink hover:bg-neutral-200 border border-borderline"
@@ -469,8 +469,8 @@ export default function EnvironmentalImpactPage() {
           </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
+        <div className="overflow-x-auto -mx-1 sm:mx-0">
+          <table className="w-full min-w-[640px] text-xs text-left">
             <thead className="bg-paper text-muted uppercase tracking-wider text-[10px] font-semibold border-b border-borderline">
               <tr>
                 <th className="p-3">{t("stageAndStatus", language)}</th>

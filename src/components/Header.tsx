@@ -89,51 +89,51 @@ export const Header = React.memo(function Header({
 
   return (
     <header className="relative z-40 w-full border-b border-borderline bg-paper">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 h-20 sm:h-[88px] flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-4">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 h-20 sm:h-[88px] flex items-center justify-between gap-6 lg:gap-8">
         {/* Left: Brand Identity & Dedicated Home Navigation */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 text-ink no-underline group focus-visible:outline-none"
+            className="inline-flex items-center gap-2 sm:gap-2.5 text-ink no-underline group focus-visible:outline-none shrink-0"
             aria-label="HarithaMila Homepage"
           >
-            <div className="relative h-8 sm:h-9 w-auto flex items-center justify-center shrink-0">
+            <div className="relative h-7 sm:h-9 w-auto flex items-center justify-center shrink-0">
               <Image
                 src="/brand/harithamila-logo-trimmed.png"
                 alt="HarithaMila Logo"
                 width={36}
                 height={36}
-                className="h-8 sm:h-9 w-auto object-contain"
+                className="h-7 sm:h-9 w-auto object-contain"
                 priority
               />
             </div>
-            <span className="text-lg sm:text-[19px] font-semibold tracking-tight text-ink">
+            <span className="text-base sm:text-[19px] font-semibold tracking-tight text-ink shrink-0">
               {language === "te" ? "హరితమిల" : "HarithaMila"}
             </span>
           </Link>
           <Link
             href="/"
             aria-label={language === "te" ? "హోమ్ పేజీకి వెళ్లండి" : "Go to Home page"}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium border rounded transition-colors ${
+            className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 text-xs font-medium border rounded transition-colors shrink-0 ${
               pathname === "/"
                 ? "border-ink bg-ink text-white font-semibold"
                 : "border-borderline bg-white text-ink hover:border-ink hover:bg-neutral-50"
             }`}
           >
             <Home className="w-3.5 h-3.5" />
-            <span>{language === "te" ? "హోమ్" : "Home"}</span>
+            <span className="hidden xs:inline">{language === "te" ? "హోమ్" : "Home"}</span>
           </Link>
         </div>
 
-        {/* Center: Underline Sweep Navigation */}
-        <nav className="hidden lg:flex items-center gap-5 xl:gap-7" aria-label="Main navigation">
+        {/* Center: Underline Sweep Navigation Evenly Spaced */}
+        <nav className="hidden lg:flex items-center justify-center gap-8 xl:gap-10 flex-1" aria-label="Main navigation">
           {navLinks.map((link) => {
             const isActive = isLinkActive(link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`nav-link-sweep text-[13px] font-medium tracking-tight transition-colors ${
+                className={`nav-link-sweep text-[14.5px] font-medium tracking-tight transition-colors ${
                   isActive
                     ? "is-active text-ink font-semibold"
                     : "text-[#3a3a38] hover:text-ink"

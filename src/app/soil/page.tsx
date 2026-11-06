@@ -232,7 +232,7 @@ export default function SoilHealthPage() {
       {/* Add Soil Test Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full border border-borderline shadow-[0_20px_60px_rgba(27,27,27,0.15)] space-y-5">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto border border-borderline shadow-[0_20px_60px_rgba(27,27,27,0.15)] space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-borderline">
               <div className="space-y-0.5">
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">Lab Intake</span>

@@ -104,6 +104,46 @@ export default function BuyerPortalPage() {
   const [selectedCrop, setSelectedCrop] = useState<string>("all");
   const [selectedDistrict, setSelectedDistrict] = useState<string>("all");
 
+  // Load shared marketplace listings and orders from API
+  useEffect(() => {
+    fetch("/api/marketplace/listings")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.data)) {
+          setListings(data.data);
+        }
+      })
+      .catch((err) => console.warn("Failed to load listings:", err));
+
+    fetch("/api/marketplace/orders?role=buyer")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.data)) {
+          setRequests(
+            data.data.map((o: any) => ({
+              id: o.id,
+              cropType: o.cropType,
+              cropLabel: o.listingCrop || o.cropLabel,
+              quantityTons: o.quantityTons,
+              offeredPricePerTon: o.agreedPricePerTon,
+              totalAmountInr: o.totalAmountInr,
+              farmerName: o.farmerName,
+              buyerName: o.buyerName,
+              status: o.status,
+              pickupDate: o.pickupDate,
+              district: o.district,
+              vehicleNumber: o.vehicleNumber,
+              driverName: o.driverName,
+              driverPhone: o.driverPhone,
+              weighbridgeName: o.weighbridgeName,
+              certifiedNetWeightTons: o.certifiedNetWeightTons,
+            }))
+          );
+        }
+      })
+      .catch((err) => console.warn("Failed to load orders:", err));
+  }, []);
+
   // Purchase Request Modal State
   const [activeListingForModal, setActiveListingForModal] = useState<DemoListing | null>(null);
   const [orderQuantity, setOrderQuantity] = useState<number>(10.0);
@@ -140,25 +180,77 @@ export default function BuyerPortalPage() {
   }, [requests]);
 
   // Handle Submit Purchase Request
-  const handleSubmitPurchaseRequest = (e: React.FormEvent) => {
+  const handleSubmitPurchaseRequest = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeListingForModal) return;
 
-    const newReq: BuyerRequest = {
-      id: `REQ-${Date.now().toString().slice(-6)}`,
-      cropType: activeListingForModal.cropType,
-      cropLabel: activeListingForModal.cropLabel,
-      quantityTons: orderQuantity,
-      offeredPricePerTon: orderPrice,
-      totalAmountInr: orderQuantity * orderPrice,
-      farmerName: activeListingForModal.farmerName,
-      buyerName: profile.companyName,
-      status: "submitted",
-      pickupDate: orderDate,
-      district: activeListingForModal.district,
-    };
+    try {
+      const res = await fetch("/api/marketplace/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          listingId: activeListingForModal.id,
+          cropType: activeListingForModal.cropType,
+          listingCrop: activeListingForModal.cropLabel,
+          quantityTons: orderQuantity,
+          agreedPricePerTon: orderPrice,
+          farmerName: activeListingForModal.farmerName,
+          buyerName: profile.companyName,
+          pickupDate: orderDate,
+          district: activeListingForModal.district,
+          viewerRole: "buyer",
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.data) {
+        const o = data.data;
+        const newReq: BuyerRequest = {
+          id: o.id,
+          cropType: o.cropType,
+          cropLabel: o.listingCrop || o.cropLabel,
+          quantityTons: o.quantityTons,
+          offeredPricePerTon: o.agreedPricePerTon,
+          totalAmountInr: o.totalAmountInr,
+          farmerName: o.farmerName,
+          buyerName: o.buyerName,
+          status: o.status,
+          pickupDate: o.pickupDate,
+          district: o.district,
+        };
+        setRequests([newReq, ...requests]);
+      } else {
+        const newReq: BuyerRequest = {
+          id: `REQ-${Date.now().toString().slice(-6)}`,
+          cropType: activeListingForModal.cropType,
+          cropLabel: activeListingForModal.cropLabel,
+          quantityTons: orderQuantity,
+          offeredPricePerTon: orderPrice,
+          totalAmountInr: orderQuantity * orderPrice,
+          farmerName: activeListingForModal.farmerName,
+          buyerName: profile.companyName,
+          status: "submitted",
+          pickupDate: orderDate,
+          district: activeListingForModal.district,
+        };
+        setRequests([newReq, ...requests]);
+      }
+    } catch {
+      const newReq: BuyerRequest = {
+        id: `REQ-${Date.now().toString().slice(-6)}`,
+        cropType: activeListingForModal.cropType,
+        cropLabel: activeListingForModal.cropLabel,
+        quantityTons: orderQuantity,
+        offeredPricePerTon: orderPrice,
+        totalAmountInr: orderQuantity * orderPrice,
+        farmerName: activeListingForModal.farmerName,
+        buyerName: profile.companyName,
+        status: "submitted",
+        pickupDate: orderDate,
+        district: activeListingForModal.district,
+      };
+      setRequests([newReq, ...requests]);
+    }
 
-    setRequests([newReq, ...requests]);
     setActiveListingForModal(null);
     setRequestNotice(
       language === "te"
@@ -200,9 +292,27 @@ export default function BuyerPortalPage() {
   };
 
   // Handle Dispatch Vehicle
-  const handleConfirmDispatch = (e: React.FormEvent) => {
+  const handleConfirmDispatch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!dispatchModalOrder) return;
+
+    try {
+      await fetch("/api/marketplace/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: dispatchModalOrder.id,
+          status: "in_transit",
+          actorRole: "buyer",
+          actorName: profile.companyName,
+          vehicleNumber: truckNumber,
+          driverName,
+          driverPhone,
+        }),
+      });
+    } catch (err) {
+      console.warn("Failed to patch dispatch order:", err);
+    }
 
     setRequests((prev) =>
       prev.map((r) =>
@@ -221,9 +331,26 @@ export default function BuyerPortalPage() {
   };
 
   // Handle Record Weight
-  const handleRecordWeight = (e: React.FormEvent) => {
+  const handleRecordWeight = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!weighbridgeModalOrder) return;
+
+    try {
+      await fetch("/api/marketplace/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: weighbridgeModalOrder.id,
+          status: "completed",
+          actorRole: "buyer",
+          actorName: profile.companyName,
+          weighbridgeName: wbName,
+          certifiedNetWeightTons: Number(netWeight),
+        }),
+      });
+    } catch (err) {
+      console.warn("Failed to patch weighbridge order:", err);
+    }
 
     setRequests((prev) =>
       prev.map((r) =>
@@ -732,7 +859,7 @@ export default function BuyerPortalPage() {
       {/* MODAL: Submit Purchase Request */}
       {activeListingForModal && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 border border-borderline shadow-xl space-y-5 animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 border border-borderline shadow-xl space-y-5 animate-in fade-in duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-borderline">
               <h3 className="font-semibold text-base text-ink">
                 {language === "te" ? "కొనుగోలు అభ్యర్థన సమర్పించండి" : "Submit Purchase Request"}
@@ -824,7 +951,7 @@ export default function BuyerPortalPage() {
       {/* MODAL: Assign Transport Vehicle */}
       {dispatchModalOrder && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 border border-borderline shadow-xl space-y-5 animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 border border-borderline shadow-xl space-y-5 animate-in fade-in duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-borderline">
               <h3 className="font-semibold text-base text-ink">
                 {language === "te" ? "రవాణా వాహనాన్ని కేటాయించండి" : "Assign Transport Vehicle"}
@@ -894,7 +1021,7 @@ export default function BuyerPortalPage() {
       {/* MODAL: Record Weighbridge Weight */}
       {weighbridgeModalOrder && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 border border-borderline shadow-xl space-y-5 animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 border border-borderline shadow-xl space-y-5 animate-in fade-in duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-borderline">
               <h3 className="font-semibold text-base text-ink">
                 {language === "te" ? "ధర్మకాంటా నెట్ బరువు నమోదు" : "Record Certified Weighbridge Weight"}

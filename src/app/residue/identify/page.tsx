@@ -35,6 +35,7 @@ export default function IdentifyResiduePage() {
   const [confirmedForm, setConfirmedForm] = useState<string>("standing_stubble");
   const [stubbleHeight, setStubbleHeight] = useState<number>(8.5);
   const [isSaved, setIsSaved] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   const abortCtrlRef = useRef<AbortController | null>(null);
 
@@ -50,50 +51,55 @@ export default function IdentifyResiduePage() {
     {
       name: "Paddy Stubble (Combine Harvested)",
       cropKey: "paddy",
-      url: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",
+      url: "/hero/frame1-paddy-stubble.jpg",
     },
     {
       name: "Bt Cotton Stalks (Post Picking)",
       cropKey: "cotton",
-      url: "https://images.unsplash.com/photo-1595974482597-4b8da8879bc5?auto=format&fit=crop&w=800&q=80",
+      url: "/hero/frame2-cotton-field.jpg",
     },
     {
       name: "Maize Stover & Husks",
       cropKey: "maize",
-      url: "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=800&q=80",
+      url: "/hero/frame1-maize-stover.jpg",
     },
   ];
+
+  const processFile = (file: File) => {
+    if (!file) return;
+    setUploadError(null);
+    if (file.size > 10 * 1024 * 1024) {
+      setUploadError(
+        language === "te"
+          ? "చిత్రం పరిమాణం 10MB కంటే ఎక్కువగా ఉంది. దయచేసి చిన్న ఫోటోను ఎంచుకోండి."
+          : "Image size exceeds 10MB limit. Please choose a smaller photo."
+      );
+      return;
+    }
+    const validTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
+    if (file.type && !validTypes.includes(file.type.toLowerCase())) {
+      setUploadError(
+        language === "te"
+          ? "దయచేసి సరైన ఫోటో ఫార్మాట్‌ను ఎంచుకోండి (JPG, PNG, WebP)."
+          : "Invalid file format. Please upload a JPG, PNG, or WebP photo."
+      );
+      return;
+    }
+
+    setImageFile(file);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64 = reader.result as string;
+      setImagePreview(base64);
+      runClassification(base64, file.type, file.name);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setUploadError(null);
-      if (file.size > 10 * 1024 * 1024) {
-        setUploadError(
-          language === "te"
-            ? "చిత్రం పరిమాణం 10MB కంటే ఎక్కువగా ఉంది. దయచేసి చిన్న ఫోటోను ఎంచుకోండి."
-            : "Image size exceeds 10MB limit. Please choose a smaller photo."
-        );
-        return;
-      }
-      const validTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
-      if (file.type && !validTypes.includes(file.type.toLowerCase())) {
-        setUploadError(
-          language === "te"
-            ? "దయచేసి సరైన ఫోటో ఫార్మాట్‌ను ఎంచుకోండి (JPG, PNG, WebP)."
-            : "Invalid file format. Please upload a JPG, PNG, or WebP photo."
-        );
-        return;
-      }
-
-      setImageFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64 = reader.result as string;
-        setImagePreview(base64);
-        runClassification(base64, file.type, file.name);
-      };
-      reader.readAsDataURL(file);
+      processFile(file);
     }
   };
 
@@ -203,7 +209,30 @@ export default function IdentifyResiduePage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Upload Container & Test Samples */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="card-editorial p-6 border-dashed border-2 border-borderline hover:border-ink transition-colors text-center space-y-4">
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragEnter={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+              if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                processFile(e.dataTransfer.files[0]);
+              }
+            }}
+            className={`card-editorial p-6 border-dashed border-2 transition-all text-center space-y-4 ${
+              isDragging ? "border-ink bg-[#f0f0ec] scale-[1.01]" : "border-borderline hover:border-ink bg-white"
+            }`}
+          >
             {imagePreview ? (
               <div className="space-y-4">
                 <div className="relative w-full h-72 overflow-hidden bg-mint border border-borderline">
@@ -280,14 +309,14 @@ export default function IdentifyResiduePage() {
             <span className="text-xs font-mono uppercase tracking-wider text-muted block">
               {language === "te" ? "లేదా నమూనా ఫోటోతో చూడండి:" : "Or select reference field photos:"}
             </span>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
               {samplePresets.map((preset) => (
                 <button
                   key={preset.name}
                   onClick={() => handleSelectPreset(preset)}
                   className="card-editorial p-2.5 text-left border-borderline hover:border-ink transition-all text-[11px] space-y-1.5"
                 >
-                  <div className="w-full h-16 relative overflow-hidden bg-mint border border-borderline">
+                  <div className="w-full h-20 sm:h-16 relative overflow-hidden bg-mint border border-borderline">
                     <Image
                       src={preset.url}
                       alt={preset.name}
@@ -318,6 +347,27 @@ export default function IdentifyResiduePage() {
                   Confidence: {Math.round(analysisResult.data.confidence * 100)}%
                 </span>
               </div>
+
+              {/* Selected Stubble Image Preview */}
+              {imagePreview && (
+                <div className="flex items-center gap-3.5 p-3 bg-paper rounded-xl border border-borderline">
+                  <div className="relative w-16 h-16 rounded-lg overflow-hidden border border-borderline shrink-0 bg-neutral-900">
+                    <img
+                      src={imagePreview}
+                      alt="Selected stubble photo"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="space-y-0.5 text-xs">
+                    <span className="font-semibold text-ink block">
+                      {language === "te" ? "పరిశీలించిన పంట వ్యర్థాల చిత్రం" : "Selected Residue Specimen"}
+                    </span>
+                    <p className="text-[11px] text-muted">
+                      {CROP_RESIDUE_SPECS[analysisResult.data.classifiedResidueType]?.cropName || "Residue"} • {analysisResult.data.visibleForm.replace("_", " ")}
+                    </p>
+                  </div>
+                </div>
+              )}
 
               {/* Detected Visual Features */}
               <div className="bg-[#fcfcfb] border border-borderline p-4 space-y-3 text-xs">

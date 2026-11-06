@@ -155,7 +155,7 @@ export const DEMO_BUYERS: DemoBuyer[] = [
 export const DEMO_LISTINGS: DemoListing[] = [
   {
     id: "list-101",
-    farmerName: "Gajwel Farmers Producer Co. (PACS Mutrajpally)",
+    farmerName: "Gajwel Farmers Producer Co. (Farmer Group Mutrajpally)",
     cropType: "paddy",
     cropLabel: "Paddy Straw (BPT-5204 Samba Masuri)",
     form: "baled_round",
@@ -185,7 +185,7 @@ export const DEMO_LISTINGS: DemoListing[] = [
     mandal: "Miryalaguda",
     truckAccessible: true,
     status: "active",
-    verificationSource: "PACS Registered Cluster",
+    verificationSource: "Farmer Group Batch",
   },
   {
     id: "list-103",

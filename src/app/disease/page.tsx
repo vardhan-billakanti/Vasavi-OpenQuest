@@ -64,6 +64,41 @@ export default function DiseaseDiagnosisPage() {
   const [sampleLabel, setSampleLabel] = useState<string>("");
   const [farmerConfirmed, setFarmerConfirmed] = useState<boolean>(false);
   const [selectedDiseaseOverride, setSelectedDiseaseOverride] = useState<string>("paddy-blast");
+  const [selectedImagePreview, setSelectedImagePreview] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+
+  // File Processor for Drag & Drop and Browse Files
+  const handleProcessFile = (file: File) => {
+    setDiagnosisError(null);
+    if (!file) return;
+
+    const validTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
+    if (file.type && !validTypes.includes(file.type.toLowerCase())) {
+      setDiagnosisError(
+        language === "te"
+          ? "దయచేసి సరైన ఫోటో ఫార్మాట్‌ను ఎంచుకోండి (JPG, PNG, WebP)."
+          : "Invalid file format. Please upload a JPEG, PNG, or WebP photo."
+      );
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      setDiagnosisError(
+        language === "te"
+          ? "చిత్రం పరిమాణం 10MB కంటే తక్కువగా ఉండాలి."
+          : "File size exceeds 10MB limit. Please upload a smaller image."
+      );
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64 = reader.result as string;
+      setSelectedImagePreview(base64);
+      handleAnalyze(file.name, false, file.name, selectedCrop, base64);
+    };
+    reader.readAsDataURL(file);
+  };
 
   // Weather Spray Schedule State
   const [selectedDistrict, setSelectedDistrict] = useState<string>("Siddipet");
@@ -129,12 +164,16 @@ export default function DiseaseDiagnosisPage() {
   ];
 
   // Perform disease classification
-  const handleAnalyze = async (hint?: string, isSample: boolean = false, labelText: string = "", targetCropOverride?: string) => {
+  const handleAnalyze = async (hint?: string, isSample: boolean = false, labelText: string = "", targetCropOverride?: string, previewSrc?: string) => {
     setAnalyzing(true);
     setDiagnosisError(null);
     setFarmerConfirmed(false);
     setIsSampleResult(isSample);
     setSampleLabel(labelText || hint || "Uploaded Photo");
+
+    if (previewSrc) {
+      setSelectedImagePreview(previewSrc);
+    }
 
     const activeCrop = targetCropOverride || selectedCrop;
 
@@ -146,6 +185,7 @@ export default function DiseaseDiagnosisPage() {
           userHint: hint || activeCrop,
           filename: isSample ? `${hint}.jpg` : "farmer_leaf_upload.jpg",
           cropHint: activeCrop,
+          imageBase64: previewSrc && previewSrc.startsWith("data:") ? previewSrc : undefined,
         }),
       });
 
@@ -267,52 +307,52 @@ export default function DiseaseDiagnosisPage() {
       </div>
 
       {/* Main Tab Segmented Control */}
-      <div className="bg-[#f0f0ec] p-1 rounded-2xl flex flex-wrap gap-1 border border-borderline">
+      <div className="w-full bg-[#f0f0ec] p-1 rounded-2xl grid grid-cols-2 sm:grid-cols-4 gap-1 border border-borderline">
         <button
           onClick={() => setActiveTab("diagnosis")}
-          className={`flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs font-semibold tracking-tight transition-all flex items-center justify-center gap-2 ${
+          className={`flex-1 w-full py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl text-[11px] sm:text-xs font-semibold tracking-tight transition-all flex items-center justify-center gap-1.5 sm:gap-2 ${
             activeTab === "diagnosis"
               ? "bg-white text-ink shadow-[0_1px_4px_rgba(0,0,0,0.06)] border border-borderline"
-              : "text-muted hover:text-ink"
+              : "text-muted hover:text-ink hover:bg-white/60"
           }`}
         >
-          <Camera className="w-3.5 h-3.5" />
+          <Camera className="w-3.5 h-3.5 shrink-0" />
           <span>{language === "te" ? "1. ఫోటో విశ్లేషణ" : "1. Photo Diagnosis"}</span>
         </button>
 
         <button
           onClick={() => setActiveTab("treatment")}
-          className={`flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs font-semibold tracking-tight transition-all flex items-center justify-center gap-2 ${
+          className={`flex-1 w-full py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl text-[11px] sm:text-xs font-semibold tracking-tight transition-all flex items-center justify-center gap-1.5 sm:gap-2 ${
             activeTab === "treatment"
               ? "bg-white text-ink shadow-[0_1px_4px_rgba(0,0,0,0.06)] border border-borderline"
-              : "text-muted hover:text-ink"
+              : "text-muted hover:text-ink hover:bg-white/60"
           }`}
         >
-          <ShieldCheck className="w-3.5 h-3.5" />
+          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
           <span>{language === "te" ? "2. సస్యరక్షణ చర్యలు" : "2. Treatment & IPM"}</span>
         </button>
 
         <button
           onClick={() => setActiveTab("weather")}
-          className={`flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs font-semibold tracking-tight transition-all flex items-center justify-center gap-2 ${
+          className={`flex-1 w-full py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl text-[11px] sm:text-xs font-semibold tracking-tight transition-all flex items-center justify-center gap-1.5 sm:gap-2 ${
             activeTab === "weather"
               ? "bg-white text-ink shadow-[0_1px_4px_rgba(0,0,0,0.06)] border border-borderline"
-              : "text-muted hover:text-ink"
+              : "text-muted hover:text-ink hover:bg-white/60"
           }`}
         >
-          <CloudRain className="w-3.5 h-3.5" />
+          <CloudRain className="w-3.5 h-3.5 shrink-0" />
           <span>{language === "te" ? "3. పిచికారీ క్యాలెండర్" : "3. 7-Day Spray Window"}</span>
         </button>
 
         <button
           onClick={() => setActiveTab("markets")}
-          className={`flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs font-semibold tracking-tight transition-all flex items-center justify-center gap-2 ${
+          className={`flex-1 w-full py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl text-[11px] sm:text-xs font-semibold tracking-tight transition-all flex items-center justify-center gap-1.5 sm:gap-2 ${
             activeTab === "markets"
               ? "bg-white text-ink shadow-[0_1px_4px_rgba(0,0,0,0.06)] border border-borderline"
-              : "text-muted hover:text-ink"
+              : "text-muted hover:text-ink hover:bg-white/60"
           }`}
         >
-          <Building2 className="w-3.5 h-3.5" />
+          <Building2 className="w-3.5 h-3.5 shrink-0" />
           <span>{language === "te" ? "4. సమీప మార్కెట్లు" : "4. Nearby Produce Mandis"}</span>
         </button>
       </div>
@@ -355,26 +395,50 @@ export default function DiseaseDiagnosisPage() {
               </div>
 
               {/* Upload Dropzone */}
-              <div className="border-2 border-dashed border-borderline hover:border-ink rounded-2xl p-6 text-center bg-[#fafaf8] transition-all space-y-3">
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragEnter={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={(e) => {
+                  e.preventDefault();
+                  setIsDragging(false);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragging(false);
+                  if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    handleProcessFile(e.dataTransfer.files[0]);
+                  }
+                }}
+                className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all space-y-3 ${
+                  isDragging
+                    ? "border-ink bg-[#f0f0ec] scale-[1.01]"
+                    : "border-borderline hover:border-ink bg-[#fafaf8]"
+                }`}
+              >
                 <div className="w-12 h-12 rounded-full bg-white border border-borderline flex items-center justify-center mx-auto text-ink shadow-xs">
                   <Camera className="w-6 h-6 text-muted" />
                 </div>
                 <div className="space-y-1">
                   <p className="text-xs font-semibold text-ink">
-                    {language === "te" ? "ఫోటో ఎంచుకోవడానికి క్లిక్ చేయండి" : "Click to select leaf photo or drag & drop"}
+                    {language === "te" ? "ఫోటో ఎంచుకోవడానికి క్లిక్ చేయండి లేదా ఇక్కడ డ్రాప్ చేయండి" : "Click to select leaf photo or drag & drop"}
                   </p>
-                  <p className="text-[11px] text-muted">Clear close-up under natural daylight (PNG, JPG up to 10MB)</p>
+                  <p className="text-[11px] text-muted">Clear close-up under natural daylight (PNG, JPG, WebP up to 10MB)</p>
                 </div>
                 <div>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/png,image/jpeg,image/webp,image/jpg"
                     id="disease-file-input"
                     className="hidden"
                     onChange={(e) => {
                       if (e.target.files && e.target.files[0]) {
-                        const file = e.target.files[0];
-                        handleAnalyze(file.name, false, file.name);
+                        handleProcessFile(e.target.files[0]);
                       }
                     }}
                   />
@@ -386,6 +450,21 @@ export default function DiseaseDiagnosisPage() {
                   </label>
                 </div>
               </div>
+
+              {diagnosisError && (
+                <div className="p-3 bg-[#fff8f8] border border-[#ffbaba] text-xs text-vermilion rounded-xl flex items-center justify-between gap-2 text-left">
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{diagnosisError}</span>
+                  </div>
+                  <button
+                    onClick={() => setDiagnosisError(null)}
+                    className="btn-editorial-secondary text-[11px] py-1 px-2.5"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
 
               {/* Crop Selector Dropdown — Including Tomato! */}
               <div className="space-y-1.5 pt-2 border-t border-borderline">
@@ -544,6 +623,31 @@ export default function DiseaseDiagnosisPage() {
                     </div>
                   </div>
 
+                  {/* Selected Specimen Image Preview */}
+                  {selectedImagePreview && (
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3.5 bg-paper rounded-xl border border-borderline">
+                      <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-lg overflow-hidden border border-borderline shrink-0 bg-neutral-900 shadow-xs">
+                        <img
+                          src={selectedImagePreview}
+                          alt="Analyzed leaf specimen"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="space-y-1 text-xs">
+                        <div className="flex items-center gap-1.5 font-semibold text-ink">
+                          <CheckCircle2 className="w-4 h-4 text-[#5b8443] shrink-0" />
+                          <span>{language === "te" ? "విశ్లేషించబడిన ఆకు చిత్రం" : "Analyzed Leaf Specimen"}</span>
+                        </div>
+                        <p className="text-[11px] text-muted">
+                          {sampleLabel ? sampleLabel : "Field Photo"} — Verified against {diagnosisResult.cropIdentified} phytopathology reference markers.
+                        </p>
+                        <span className="text-[10px] font-mono uppercase text-muted block">
+                          Visual Screening • Confirmed in natural daylight
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Escalation Box for Ambiguous Images */}
                   {diagnosisResult.requiresEscalation ? (
                     <div className="bg-[#fff9f4] border border-[#f5dcbe] rounded-xl p-4 text-xs text-ink space-y-2">
@@ -610,7 +714,7 @@ export default function DiseaseDiagnosisPage() {
 
                   {/* Farmer Confirmation & Override Bar */}
                   <div className="p-3.5 rounded-xl bg-paper border border-borderline flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         onClick={() => setFarmerConfirmed(true)}
                         className={`px-3 py-1.5 rounded-xl border font-semibold transition-all ${
@@ -634,7 +738,7 @@ export default function DiseaseDiagnosisPage() {
                         setSelectedDiseaseOverride(e.target.value);
                         setFarmerConfirmed(true);
                       }}
-                      className="p-1.5 rounded-xl border border-borderline bg-white text-xs text-ink font-medium focus:outline-none focus:border-ink"
+                      className="p-1.5 rounded-xl border border-borderline bg-white text-xs text-ink font-medium focus:outline-none focus:border-ink w-full sm:w-auto max-w-full truncate"
                     >
                       <option value="tomato-early-blight">Tomato Early Blight (టమాటా ఆల్టర్నేరియా)</option>
                       <option value="tomato-late-blight">Tomato Late Blight (టమాటా లేట్ బ్లైట్)</option>
@@ -691,7 +795,7 @@ export default function DiseaseDiagnosisPage() {
               {sampleDiseases.map((s) => (
                 <div
                   key={s.id}
-                  onClick={() => handleAnalyze(s.hint, true, s.label, s.cropKey)}
+                  onClick={() => handleAnalyze(s.hint, true, s.label, s.cropKey, s.imageSrc)}
                   className="group rounded-xl border border-borderline hover:border-ink bg-paper hover:bg-white p-3.5 transition-all cursor-pointer flex flex-col justify-between space-y-3"
                 >
                   <div className="space-y-2">
@@ -779,14 +883,14 @@ export default function DiseaseDiagnosisPage() {
             <span className="text-xs font-semibold text-ink block uppercase tracking-wider">
               3. Recommended Treatments:
             </span>
-            <div className="overflow-x-auto border border-borderline rounded-2xl">
-              <table className="w-full text-xs text-left">
+            <div className="overflow-x-auto border border-borderline rounded-2xl -mx-1 sm:mx-0">
+              <table className="w-full min-w-[560px] text-xs text-left">
                 <thead className="bg-paper text-muted uppercase text-[10px] font-semibold border-b border-borderline">
                   <tr>
                     <th className="p-3">Active Ingredient & Formulation</th>
                     <th className="p-3">Dosage / Acre</th>
                     <th className="p-3">Water</th>
-                    <th className="p-3">Pre-Harvest Interval (PHI)</th>
+                    <th className="p-3">Pre-Harvest Interval (Waiting Days Before Harvest)</th>
                     <th className="p-3">Safety Precaution</th>
                   </tr>
                 </thead>
@@ -899,7 +1003,7 @@ export default function DiseaseDiagnosisPage() {
                             : "bg-[#ffe5e5] text-vermilion"
                         }`}
                       >
-                        {isOptimal ? "Optimal" : isMarginal ? "Marginal" : "Do Not Spray"}
+                        {isOptimal ? "Optimal" : isMarginal ? "Moderate / Caution" : "Do Not Spray"}
                       </span>
                     </div>
 

@@ -60,7 +60,7 @@ export const ResidueTabNav = React.memo(function ResidueTabNav({
   ];
 
   return (
-    <div className="w-full bg-[#f0f0ec] p-1 rounded-2xl flex flex-wrap gap-1 border border-borderline">
+    <div className="w-full bg-[#f0f0ec] p-1 rounded-2xl grid grid-cols-2 sm:grid-cols-4 gap-1 border border-borderline">
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const isActive = currentTab === tab.id;
@@ -68,14 +68,14 @@ export const ResidueTabNav = React.memo(function ResidueTabNav({
           <Link
             key={tab.id}
             href={tab.href}
-            className={`flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs font-semibold tracking-tight transition-all flex items-center justify-center gap-2 no-underline ${
+            className={`flex-1 w-full py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl text-[11px] sm:text-xs font-semibold tracking-tight transition-all flex items-center justify-center gap-1.5 sm:gap-2 no-underline text-center ${
               isActive
                 ? "bg-white text-ink shadow-[0_1px_4px_rgba(0,0,0,0.06)] border border-borderline"
-                : "text-muted hover:text-ink hover:bg-white/50"
+                : "text-muted hover:text-ink hover:bg-white/60"
             }`}
           >
-            <Icon className={`w-3.5 h-3.5 ${isActive ? "text-cobalt" : "text-muted"}`} />
-            <span>{tab.label}</span>
+            <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-cobalt" : "text-muted"}`} />
+            <span className="truncate">{tab.label}</span>
           </Link>
         );
       })}

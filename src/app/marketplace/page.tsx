@@ -41,6 +41,17 @@ function MarketplaceContent() {
   const [listings, setListings] = useState<DemoListing[]>(DEMO_LISTINGS);
   const [purchaseRequestNotice, setPurchaseRequestNotice] = useState<string | null>(null);
 
+  React.useEffect(() => {
+    fetch("/api/marketplace/listings")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.data)) {
+          setListings(data.data);
+        }
+      })
+      .catch((err) => console.warn("Failed to load listings:", err));
+  }, []);
+
   const filteredListings = useMemo(() => {
     return listings.filter((l) => {
       if (selectedCrop !== "all" && l.cropType !== selectedCrop) return false;
@@ -57,31 +68,79 @@ function MarketplaceContent() {
     });
   }, [selectedCrop, selectedDistrict]);
 
-  const handleCreateListing = (e: React.FormEvent) => {
+  const handleCreateListing = async (e: React.FormEvent) => {
     e.preventDefault();
-    const created: DemoListing = {
-      id: `list-${Date.now()}`,
+    const payload = {
       farmerName: "K. Malla Reddy (You)",
       cropType: newCrop,
       cropLabel: `${newCrop.toUpperCase()} Residue (Verified)`,
-      form: newForm as any,
-      formLabel: newForm.replace("_", " ").toUpperCase(),
+      form: newForm,
       quantityTons: Number(newTons),
       moisturePct: 15.0,
       pricePerTonExFarm: Number(newPrice),
       readyDate: new Date(Date.now() + 7 * 86400000).toISOString().split("T")[0],
       district: newDistrict,
       mandal: "Gajwel",
+      village: "Mutrajpally",
+      surveyNumber: "Sy. No. 248/A",
       truckAccessible: true,
-      status: "active",
       verificationSource: "Farmer Direct Verification",
     };
-    setListings([created, ...listings]);
+
+    try {
+      const res = await fetch("/api/marketplace/listings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data.success && data.data) {
+        setListings([data.data, ...listings]);
+      } else {
+        const fallback = {
+          ...payload,
+          id: `list-${Date.now()}`,
+          form: newForm as any,
+          formLabel: newForm.replace("_", " ").toUpperCase(),
+          status: "active" as const,
+        };
+        setListings([fallback, ...listings]);
+      }
+    } catch {
+      const fallback = {
+        ...payload,
+        id: `list-${Date.now()}`,
+        form: newForm as any,
+        formLabel: newForm.replace("_", " ").toUpperCase(),
+        status: "active" as const,
+      };
+      setListings([fallback, ...listings]);
+    }
     setShowCreateModal(false);
   };
 
-  const handleInitiateRequest = (listing: DemoListing) => {
-    setPurchaseRequestNotice(`Purchase request for ${listing.quantityTons} tons of ${listing.cropLabel} submitted to farmer. Awaiting confirmation.`);
+  const handleInitiateRequest = async (listing: DemoListing) => {
+    try {
+      await fetch("/api/marketplace/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          listingId: listing.id,
+          cropType: listing.cropType,
+          listingCrop: listing.cropLabel,
+          quantityTons: listing.quantityTons,
+          agreedPricePerTon: listing.pricePerTonExFarm,
+          farmerName: listing.farmerName,
+          buyerName: "Kakatiya Green Bio-Energy Ltd",
+          district: listing.district,
+        }),
+      });
+    } catch (err) {
+      console.warn("Error creating order:", err);
+    }
+    setPurchaseRequestNotice(
+      `Purchase request for ${listing.quantityTons} tons of ${listing.cropLabel} submitted to farmer. Awaiting confirmation.`
+    );
     setTimeout(() => {
       setPurchaseRequestNotice(null);
     }, 6000);
@@ -423,7 +482,7 @@ function MarketplaceContent() {
       {/* New Listing Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="card-editorial p-6 sm:p-8 max-w-lg w-full shadow-editorial space-y-5">
+          <div className="card-editorial p-6 sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-editorial space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-borderline">
               <h3 className="font-semibold text-base text-ink">
                 Create Residue Sale Listing

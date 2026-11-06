@@ -129,33 +129,103 @@ export default function OrdersAndCollectionPage() {
   const [recordedWeight, setRecordedWeight] = useState<string>("10.25");
   const [isUpdating, setIsUpdating] = useState(false);
 
-  // Status transitions
-  const handleAdvanceStatus = (orderId: string, targetStatus: OrderRecord["status"], note: string) => {
-    setIsUpdating(true);
-    setOrders((prev) =>
-      prev.map((o) => {
-        if (o.id === orderId) {
-          const updatedAudit = [
-            ...o.auditHistory,
-            {
-              status: targetStatus,
-              timestamp: new Date().toLocaleString(),
-              actor: activeRole === "farmer" ? "Farmer" : "Buyer Logistics Desk",
-              note,
-            },
-          ];
-          const updatedOrder: OrderRecord = {
-            ...o,
-            status: targetStatus,
-            auditHistory: updatedAudit,
-          };
-          setSelectedOrder(updatedOrder);
-          return updatedOrder;
+  // Load orders from shared backend
+  React.useEffect(() => {
+    fetch(`/api/marketplace/orders?role=${activeRole}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+          setOrders(data.data);
+          setSelectedOrder(data.data[0]);
         }
-        return o;
       })
-    );
-    setIsUpdating(false);
+      .catch((err) => console.warn("Failed to load orders from API:", err));
+  }, [activeRole]);
+
+  // Status transitions synced with shared database
+  const handleAdvanceStatus = async (
+    orderId: string,
+    targetStatus: OrderRecord["status"],
+    note: string
+  ) => {
+    setIsUpdating(true);
+    try {
+      const res = await fetch("/api/marketplace/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId,
+          status: targetStatus,
+          actorRole: activeRole,
+          actorName: activeRole === "farmer" ? "Farmer (You)" : "Buyer Logistics Desk",
+          note,
+          certifiedNetWeightTons: targetStatus === "completed" ? Number(recordedWeight) : undefined,
+          weighbridgeName:
+            targetStatus === "completed"
+              ? "Certified Government APMC Electronic Weighbridge"
+              : undefined,
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.data) {
+        setOrders((prev) =>
+          prev.map((o) => (o.id === orderId ? data.data : o))
+        );
+        setSelectedOrder(data.data);
+      } else {
+        // Fallback local update
+        setOrders((prev) =>
+          prev.map((o) => {
+            if (o.id === orderId) {
+              const updatedAudit = [
+                ...o.auditHistory,
+                {
+                  status: targetStatus,
+                  timestamp: new Date().toLocaleString(),
+                  actor: activeRole === "farmer" ? "Farmer" : "Buyer Logistics Desk",
+                  note,
+                },
+              ];
+              const updatedOrder: OrderRecord = {
+                ...o,
+                status: targetStatus,
+                auditHistory: updatedAudit,
+              };
+              setSelectedOrder(updatedOrder);
+              return updatedOrder;
+            }
+            return o;
+          })
+        );
+      }
+    } catch {
+      // Fallback
+      setOrders((prev) =>
+        prev.map((o) => {
+          if (o.id === orderId) {
+            const updatedAudit = [
+              ...o.auditHistory,
+              {
+                status: targetStatus,
+                timestamp: new Date().toLocaleString(),
+                actor: activeRole === "farmer" ? "Farmer" : "Buyer Logistics Desk",
+                note,
+              },
+            ];
+            const updatedOrder: OrderRecord = {
+              ...o,
+              status: targetStatus,
+              auditHistory: updatedAudit,
+            };
+            setSelectedOrder(updatedOrder);
+            return updatedOrder;
+          }
+          return o;
+        })
+      );
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   // Privacy rule: Is location unmasked?
