@@ -47,12 +47,13 @@ interface BuyerRequest {
 export default function BuyerPortalPage() {
   const { language, activeRole, setActiveRole } = useApp();
 
-  // Ensure buyer role is active when viewing this portal
+  // Ensure buyer role is active when directly mounting the buyer portal
   useEffect(() => {
     if (activeRole !== "buyer") {
       setActiveRole("buyer");
     }
-  }, [activeRole, setActiveRole]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Buyer Profile State
   const [profile, setProfile] = useState<DemoBuyer>(DEMO_BUYERS[0]);

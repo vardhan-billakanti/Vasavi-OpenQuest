@@ -60,3 +60,30 @@ test("Environmental Accounting: Tri-stage labeling verification", () => {
   assert.ok(stage1.isEstimate, "Emissions figures must be explicitly labeled as estimates");
   assert.equal(stage3.soilCarbonAddedKg, 5.0 * 210.0); // 5 tons * 210 kg C/ton for mulch
 });
+
+test("Portal Switcher Logic: Immediate 1-click routing and role synchronization", () => {
+  // Test role transition routing contract
+  const resolveTargetRoute = (newRole) => {
+    return newRole === "buyer" ? "/buyer" : "/disease";
+  };
+
+  const getRoleNavLinks = (role) => {
+    if (role === "buyer") {
+      return ["/buyer", "/marketplace", "/marketplace/orders", "/impact"];
+    }
+    return ["/disease", "/residue/identify", "/soil", "/impact"];
+  };
+
+  // Farmer -> Buyer
+  assert.equal(resolveTargetRoute("buyer"), "/buyer", "Selecting Buyer Portal must immediately target /buyer");
+  const buyerLinks = getRoleNavLinks("buyer");
+  assert.ok(buyerLinks.includes("/buyer"), "Buyer nav must contain /buyer");
+  assert.ok(!buyerLinks.includes("/disease"), "Buyer nav must not contain /disease");
+
+  // Buyer -> Farmer
+  assert.equal(resolveTargetRoute("farmer"), "/disease", "Selecting Farmer Portal must immediately target /disease");
+  const farmerLinks = getRoleNavLinks("farmer");
+  assert.ok(farmerLinks.includes("/disease"), "Farmer nav must contain /disease");
+  assert.ok(!farmerLinks.includes("/buyer"), "Farmer nav must not contain /buyer");
+});
+

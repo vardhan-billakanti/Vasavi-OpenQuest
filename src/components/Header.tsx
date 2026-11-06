@@ -26,19 +26,11 @@ export const Header = React.memo(function Header({
 
   const handleRoleChange = (newRole: "farmer" | "buyer") => {
     onRoleChange(newRole);
+    setMobileMenuOpen(false);
     if (newRole === "buyer") {
-      if (
-        pathname !== "/buyer" &&
-        pathname !== "/marketplace" &&
-        !pathname.startsWith("/marketplace/orders") &&
-        pathname !== "/impact"
-      ) {
-        router.push("/buyer");
-      }
-    } else if (newRole === "farmer") {
-      if (pathname === "/buyer") {
-        router.push("/residue/identify");
-      }
+      router.push("/buyer");
+    } else {
+      router.push("/disease");
     }
   };
 

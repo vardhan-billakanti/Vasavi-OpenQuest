@@ -13,6 +13,10 @@ import {
   Calendar,
   MapPin,
   CheckCircle2,
+  BarChart3,
+  TrendingUp,
+  AlertCircle,
+  Info,
 } from "lucide-react";
 
 interface TelanganaImpactRecord {
@@ -36,9 +40,16 @@ export default function EnvironmentalImpactPage() {
   const { language } = useApp();
 
   const [selectedYear, setSelectedYear] = useState<number>(2026);
-  const [activeStage, setActiveStage] = useState<
-    "all" | "confirmed_completed" | "planned_allocation" | "listed_potential"
-  >("all");
+  const [chartView, setChartView] = useState<"district" | "multi_year">("district");
+  const [hoveredMetric, setHoveredMetric] = useState<{
+    title: string;
+    district?: string;
+    year?: number;
+    co2eTons: number;
+    pm25Kg: number;
+    soilCarbonKg: number;
+    tons: number;
+  } | null>(null);
 
   // Verified annual records strictly limited to Telangana agricultural districts
   const telanganaAnnualRecords: TelanganaImpactRecord[] = [
@@ -225,28 +236,21 @@ export default function EnvironmentalImpactPage() {
     },
   ];
 
-  // Filter strictly by selected year and active stage
+  // Filter strictly by selected year (Telangana state records only)
   const yearFilteredRecords = useMemo(() => {
     return telanganaAnnualRecords.filter((r) => r.year === selectedYear);
   }, [selectedYear]);
 
-  const activeRecords = useMemo(() => {
-    return yearFilteredRecords.filter((r) => {
-      if (activeStage === "all") return true;
-      return r.stage === activeStage;
-    });
-  }, [yearFilteredRecords, activeStage]);
-
   // Aggregate emission metrics with live CPCB/IPCC calculations
   const evaluatedLedger = useMemo(() => {
-    return activeRecords.map((r) => {
+    return yearFilteredRecords.map((r) => {
       const impact = calculateAvoidedEmissions(r.cropResidue, r.quantityTons, r.stage, r.action);
       return {
         ...r,
         impact,
       };
     });
-  }, [activeRecords]);
+  }, [yearFilteredRecords]);
 
   const summary = useMemo(() => {
     return {
@@ -259,6 +263,65 @@ export default function EnvironmentalImpactPage() {
       totalTonnage: evaluatedLedger.reduce((acc, r) => acc + r.quantityTons, 0),
     };
   }, [evaluatedLedger]);
+
+  // Aggregate district-level comparison data for the selected year
+  const districtImpacts = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        district: string;
+        districtTe: string;
+        avoidedCo2eKg: number;
+        avoidedPm25Kg: number;
+        soilCarbonAddedKg: number;
+        totalTons: number;
+        crops: string[];
+      }
+    >();
+
+    for (const r of evaluatedLedger) {
+      const key = r.district;
+      const existing = map.get(key) || {
+        district: r.district,
+        districtTe: r.districtTe,
+        avoidedCo2eKg: 0,
+        avoidedPm25Kg: 0,
+        soilCarbonAddedKg: 0,
+        totalTons: 0,
+        crops: [],
+      };
+      existing.avoidedCo2eKg += r.impact.avoidedCo2eKg;
+      existing.avoidedPm25Kg += r.impact.avoidedPm25Kg;
+      existing.soilCarbonAddedKg += r.impact.soilCarbonAddedKg;
+      existing.totalTons += r.quantityTons;
+      const cropName = language === "te" ? r.cropLabelTe : r.cropLabelEn;
+      if (!existing.crops.includes(cropName)) {
+        existing.crops.push(cropName);
+      }
+      map.set(key, existing);
+    }
+
+    return Array.from(map.values()).sort((a, b) => b.avoidedCo2eKg - a.avoidedCo2eKg);
+  }, [evaluatedLedger, language]);
+
+  // Multi-year comparison across real recorded years in Telangana
+  const multiYearTotals = useMemo(() => {
+    const years = [2024, 2025, 2026];
+    return years.map((yr) => {
+      const yrRecs = telanganaAnnualRecords.filter((r) => r.year === yr);
+      const evaluated = yrRecs.map((r) =>
+        calculateAvoidedEmissions(r.cropResidue, r.quantityTons, r.stage, r.action)
+      );
+      return {
+        year: yr,
+        recordCount: yrRecs.length,
+        totalTons: yrRecs.reduce((sum, r) => sum + r.quantityTons, 0),
+        avoidedCo2eTons: evaluated.reduce((sum, imp) => sum + imp.avoidedCo2eKg, 0) / 1000,
+        avoidedPm25Kg: evaluated.reduce((sum, imp) => sum + imp.avoidedPm25Kg, 0),
+        soilCarbonAddedKg: evaluated.reduce((sum, imp) => sum + imp.soilCarbonAddedKg, 0),
+      };
+    });
+  }, []);
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 font-sans">
@@ -397,163 +460,402 @@ export default function EnvironmentalImpactPage() {
         </div>
       </div>
 
-      {/* Stage Filter Strip */}
-      <div className="bg-white rounded-2xl p-3 border border-borderline shadow-[0_2px_12px_rgba(27,27,27,0.02)] flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center bg-[#f0f0ec] p-1 rounded-xl w-full sm:w-auto">
-          <button
-            onClick={() => setActiveStage("all")}
-            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
-              activeStage === "all"
-                ? "bg-white text-ink shadow-[0_1px_4px_rgba(27,27,27,0.08)] font-semibold"
-                : "text-muted hover:text-ink"
-            }`}
-          >
-            {t("allStages", language)} ({yearFilteredRecords.length})
-          </button>
-          <button
-            onClick={() => setActiveStage("confirmed_completed")}
-            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
-              activeStage === "confirmed_completed"
-                ? "bg-white text-ink shadow-[0_1px_4px_rgba(27,27,27,0.08)] font-semibold"
-                : "text-muted hover:text-ink"
-            }`}
-          >
-            ✓ {language === "te" ? "ధృవీకరించిన రవాణా" : "Confirmed Dispatch"}
-          </button>
-          <button
-            onClick={() => setActiveStage("planned_allocation")}
-            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
-              activeStage === "planned_allocation"
-                ? "bg-white text-ink shadow-[0_1px_4px_rgba(27,27,27,0.08)] font-semibold"
-                : "text-muted hover:text-ink"
-            }`}
-          >
-            📋 {language === "te" ? "ప్రణాళికాబద్ధ ఉద్దేశం" : "Planned Intent"}
-          </button>
-          <button
-            onClick={() => setActiveStage("listed_potential")}
-            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
-              activeStage === "listed_potential"
-                ? "bg-white text-ink shadow-[0_1px_4px_rgba(27,27,27,0.08)] font-semibold"
-                : "text-muted hover:text-ink"
-            }`}
-          >
-            ⏳ {language === "te" ? "మార్కెట్ లిస్టింగ్" : "Listed Potential"}
-          </button>
+      {/* ========================================================================= */}
+      {/* YEARLY IMPACT GRAPH FOR TELANGANA */}
+      {/* ========================================================================= */}
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-borderline shadow-[0_4px_24px_rgba(27,27,27,0.04)] space-y-6">
+        {/* Graph Header & Interactive View Switcher */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-borderline">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-muted px-2 py-0.5 rounded bg-paper border border-borderline">
+                Telangana Verified Records
+              </span>
+              <span className="text-xs font-semibold text-emerald-700 bg-mint px-2.5 py-0.5 rounded-full">
+                {selectedYear} Accounting
+              </span>
+            </div>
+            <h3 className="text-lg sm:text-xl font-bold tracking-tight text-ink">
+              {language === "te"
+                ? `తెలంగాణ వార్షిక పర్యావరణ ప్రభావ గ్రాఫ్ — ${selectedYear}`
+                : `Telangana Annual Environmental Impact Graph — ${selectedYear}`}
+            </h3>
+            <p className="text-xs text-muted max-w-2xl leading-relaxed">
+              {language === "te"
+                ? "ధర్మకాంటా మరియు రైతు వేదిక రికార్డుల ఆధారంగా ఆదా అయిన గ్రీన్‌హౌస్ ఉద్గారాలు, పొగ కాలుష్య నివారణ మరియు నేల సేంద్రియ కర్బనం పోలిక."
+                : "Comparative verified impact comparing avoided greenhouse emissions (CO₂e), particulate smoke reduction (PM2.5), and living soil carbon."}
+            </p>
+          </div>
+
+          {/* View Toggles */}
+          <div className="flex items-center bg-[#f0f0ec] p-1 rounded-xl self-start md:self-auto shrink-0 border border-borderline/60">
+            <button
+              onClick={() => setChartView("district")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+                chartView === "district"
+                  ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold"
+                  : "text-muted hover:text-ink"
+              }`}
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>{language === "te" ? "జిల్లాల వారీగా" : "District Comparison"}</span>
+            </button>
+            <button
+              onClick={() => setChartView("multi_year")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+                chartView === "multi_year"
+                  ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold"
+                  : "text-muted hover:text-ink"
+              }`}
+            >
+              <TrendingUp className="w-3.5 h-3.5" />
+              <span>{language === "te" ? "వార్షిక పోలిక (2024–2026)" : "Multi-Year Trajectory"}</span>
+            </button>
+          </div>
         </div>
 
-        <span className="text-[11px] text-muted font-normal">
-          {language === "te"
-            ? `తెలంగాణ రికార్డులు: ${evaluatedLedger.length}`
-            : `${evaluatedLedger.length} verified Telangana records displayed`}
-        </span>
-      </div>
+        {/* Clear, Uncluttered Legend */}
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-paper rounded-2xl border border-borderline text-xs">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded-sm bg-emerald-600 shrink-0" />
+              <span className="font-semibold text-ink">
+                {language === "te" ? "ఆదా అయిన ఉద్గారాలు" : "Avoided GHG"}
+              </span>
+              <span className="text-[11px] font-mono text-muted">(Tons CO₂e)</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded-sm bg-[#d95328] shrink-0" />
+              <span className="font-semibold text-ink">
+                {language === "te" ? "పొగ నివారణ" : "Smoke Prevention"}
+              </span>
+              <span className="text-[11px] font-mono text-muted">(kg PM2.5)</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded-sm bg-[#2563eb] shrink-0" />
+              <span className="font-semibold text-ink">
+                {language === "te" ? "నేల కర్బనం" : "Soil Carbon Added"}
+              </span>
+              <span className="text-[11px] font-mono text-muted">(kg C)</span>
+            </div>
+          </div>
+          <div className="text-[11px] font-mono text-muted flex items-center gap-1">
+            <Info className="w-3 h-3 text-cobalt" />
+            <span>Hover bars for verified breakdown</span>
+          </div>
+        </div>
 
-      {/* Verified Audit Ledger Table */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-borderline shadow-[0_4px_24px_rgba(27,27,27,0.04)] space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-borderline">
-          <div className="space-y-0.5">
-            <h4 className="font-semibold text-xs uppercase tracking-wider text-ink">
+        {/* Dynamic Tooltip / Detail Preview Strip */}
+        {hoveredMetric && (
+          <div className="p-3.5 rounded-xl bg-[#f7f7f5] border border-ink/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs animate-in fade-in duration-150">
+            <div className="space-y-0.5">
+              <div className="font-bold text-ink flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                <span>{hoveredMetric.title}</span>
+                {hoveredMetric.district && (
+                  <span className="text-[11px] text-muted font-normal">• {hoveredMetric.district} District</span>
+                )}
+                {hoveredMetric.year && (
+                  <span className="text-[11px] text-muted font-normal">• Year {hoveredMetric.year}</span>
+                )}
+              </div>
+              <p className="text-[11px] text-muted">
+                {language === "te"
+                  ? "తెలంగాణ రికార్డులు: CPCB 2020 & IPCC నేషనల్ గ్రీన్‌హౌస్ ఇన్వెంటరీ నిబంధనల ప్రకారం లెక్కింపు."
+                  : "Calculated per official CPCB (2020) & IPCC Tier-1 regional baseline coefficients."}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-4 text-xs font-mono shrink-0">
+              <div className="bg-white px-2.5 py-1 rounded-lg border border-borderline">
+                <span className="text-muted block text-[9px] uppercase">Avoided CO₂e</span>
+                <span className="font-bold text-emerald-800">{hoveredMetric.co2eTons.toFixed(2)} Tons</span>
+              </div>
+              <div className="bg-white px-2.5 py-1 rounded-lg border border-borderline">
+                <span className="text-muted block text-[9px] uppercase">Smoke PM2.5</span>
+                <span className="font-bold text-[#d95328]">{hoveredMetric.pm25Kg.toFixed(1)} kg</span>
+              </div>
+              <div className="bg-white px-2.5 py-1 rounded-lg border border-borderline">
+                <span className="text-muted block text-[9px] uppercase">Soil Carbon</span>
+                <span className="font-bold text-[#2563eb]">+{hoveredMetric.soilCarbonKg.toLocaleString()} kg</span>
+              </div>
+              <div className="bg-white px-2.5 py-1 rounded-lg border border-borderline">
+                <span className="text-muted block text-[9px] uppercase">Residue</span>
+                <span className="font-bold text-ink">{hoveredMetric.tons.toFixed(1)} Tons</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Empty State when no records exist for the selected year */}
+        {evaluatedLedger.length === 0 ? (
+          <div className="p-12 text-center space-y-3 bg-[#fafaf8] rounded-2xl border border-dashed border-borderline">
+            <div className="w-12 h-12 rounded-full bg-paper border border-borderline flex items-center justify-center mx-auto text-muted">
+              <AlertCircle className="w-6 h-6 text-muted" />
+            </div>
+            <h4 className="text-sm font-semibold text-ink">
               {language === "te"
-                ? `తెలంగాణ రాష్ట్ర ఉద్గారాల నివేదిక — ${selectedYear}`
-                : `Telangana State Emission Ledger — ${selectedYear}`}
+                ? `${selectedYear} సంవత్సరానికి తెలంగాణ రికార్డులు ఏవీ లేవు`
+                : `No Recorded Telangana Impact Data for ${selectedYear}`}
             </h4>
-            <span className="text-muted text-[11px] block">
+            <p className="text-xs text-muted max-w-md mx-auto leading-relaxed">
               {language === "te"
-                ? "ధర్మకాంటా మరియు రైతు వేదిక రికార్డుల ద్వారా ధృవీకరించబడినవి"
-                : "Verified through registered Telangana weighbridge certificates and Rythu Vedika schedules"}
+                ? "ఈ సంవత్సరానికి ఎటువంటి ధర్మకాంటా లేదా రైతు వేదిక రికార్డులు నమోదు కాలేదు. నిరూపించబడని అంచనాలు చేర్చబడవు."
+                : "No verified weighbridge slips or Rythu Vedika schedules were recorded in Telangana for this calendar year. Unverified estimates are excluded to preserve auditing integrity."}
+            </p>
+            <div className="pt-2">
+              <button
+                onClick={() => setSelectedYear(2026)}
+                className="btn-editorial-secondary text-xs py-1.5 px-4"
+              >
+                Switch to 2026 (Current Records)
+              </button>
+            </div>
+          </div>
+        ) : chartView === "district" ? (
+          /* View 1: District Impact Comparison for Selected Year */
+          <div className="space-y-4 pt-1">
+            <div className="flex items-center justify-between text-xs text-muted px-1">
+              <span className="font-semibold uppercase tracking-wider text-[11px] text-ink">
+                {language === "te"
+                  ? `${selectedYear} లో జిల్లాల వారీగా ప్రభావం (${districtImpacts.length} జిల్లాలు)`
+                  : `District Impact Breakdown — ${selectedYear} (${districtImpacts.length} Active Districts)`}
+              </span>
+              <span className="font-mono text-[11px]">
+                Total: {summary.totalTonnage.toFixed(1)} Tons Managed
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {districtImpacts.map((d) => {
+                const co2eTons = d.avoidedCo2eKg / 1000;
+                const maxCo2e = Math.max(...districtImpacts.map((item) => item.avoidedCo2eKg / 1000), 1);
+                const maxPm25 = Math.max(...districtImpacts.map((item) => item.avoidedPm25Kg), 1);
+                const maxSoilC = Math.max(...districtImpacts.map((item) => item.soilCarbonAddedKg), 1);
+
+                const co2eWidthPct = Math.min(100, Math.max(8, (co2eTons / maxCo2e) * 100));
+                const pm25WidthPct = Math.min(100, Math.max(8, (d.avoidedPm25Kg / maxPm25) * 100));
+                const soilCWidthPct =
+                  d.soilCarbonAddedKg > 0 ? Math.min(100, Math.max(8, (d.soilCarbonAddedKg / maxSoilC) * 100)) : 0;
+
+                return (
+                  <div
+                    key={d.district}
+                    onMouseEnter={() =>
+                      setHoveredMetric({
+                        title: `${d.district} District Verified Batches`,
+                        district: d.district,
+                        year: selectedYear,
+                        co2eTons,
+                        pm25Kg: d.avoidedPm25Kg,
+                        soilCarbonKg: d.soilCarbonAddedKg,
+                        tons: d.totalTons,
+                      })
+                    }
+                    className="p-4 rounded-2xl bg-paper hover:bg-[#f6f6f3] border border-borderline hover:border-ink/60 transition-all space-y-3"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-3.5 h-3.5 text-cobalt shrink-0" />
+                        <span className="font-bold text-ink text-sm">
+                          {language === "te" ? d.districtTe : d.district} District
+                        </span>
+                        <span className="text-[11px] text-muted font-normal">
+                          • {d.crops.join(", ")}
+                        </span>
+                      </div>
+                      <span className="text-xs font-mono font-semibold text-ink self-start sm:self-auto">
+                        {d.totalTons.toFixed(1)} {language === "te" ? "టన్నుల బయోమాస్" : "Tons Managed"}
+                      </span>
+                    </div>
+
+                    {/* Grouped Comparative Metric Bars */}
+                    <div className="space-y-2 pt-1 font-mono text-[11px]">
+                      {/* Metric 1: Avoided CO2e */}
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-muted text-[10px] font-sans">
+                          <span className="flex items-center gap-1.5 font-medium">
+                            <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                            Avoided Greenhouse Gas (CO₂e)
+                          </span>
+                          <span className="font-mono font-bold text-ink">{co2eTons.toFixed(2)} Tons CO₂e</span>
+                        </div>
+                        <div className="w-full h-3 rounded-full bg-white border border-borderline overflow-hidden">
+                          <div
+                            className="h-full bg-emerald-600 rounded-full transition-all duration-500"
+                            style={{ width: `${co2eWidthPct}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Metric 2: Particulate Smoke (PM2.5) */}
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-muted text-[10px] font-sans">
+                          <span className="flex items-center gap-1.5 font-medium">
+                            <span className="w-2 h-2 rounded-full bg-[#d95328]" />
+                            Smoke Particulates Prevented (PM2.5)
+                          </span>
+                          <span className="font-mono font-bold text-[#d95328]">{d.avoidedPm25Kg.toFixed(1)} kg PM2.5</span>
+                        </div>
+                        <div className="w-full h-3 rounded-full bg-white border border-borderline overflow-hidden">
+                          <div
+                            className="h-full bg-[#d95328] rounded-full transition-all duration-500"
+                            style={{ width: `${pm25WidthPct}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Metric 3: Soil Carbon (C) */}
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-muted text-[10px] font-sans">
+                          <span className="flex items-center gap-1.5 font-medium">
+                            <span className="w-2 h-2 rounded-full bg-[#2563eb]" />
+                            Living Soil Organic Carbon Added (C)
+                          </span>
+                          <span className="font-mono font-bold text-[#2563eb]">
+                            {d.soilCarbonAddedKg > 0 ? `+${d.soilCarbonAddedKg.toLocaleString()} kg C` : "0 kg (Ex-situ Off-take)"}
+                          </span>
+                        </div>
+                        <div className="w-full h-3 rounded-full bg-white border border-borderline overflow-hidden">
+                          <div
+                            className="h-full bg-[#2563eb] rounded-full transition-all duration-500"
+                            style={{ width: `${soilCWidthPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          /* View 2: Multi-Year Trajectory (2024 - 2026) */
+          <div className="space-y-4 pt-1">
+            <div className="flex items-center justify-between text-xs text-muted px-1">
+              <span className="font-semibold uppercase tracking-wider text-[11px] text-ink">
+                {language === "te"
+                  ? "తెలంగాణ వార్షిక ఉద్గారాల చారిత్రక పోలిక (2024–2026)"
+                  : "Telangana Annual Trajectory Comparison (2024 — 2026)"}
+              </span>
+              <span className="text-[11px] text-muted">Click any year to select</span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {multiYearTotals.map((yr) => {
+                const isSelected = yr.year === selectedYear;
+                const maxYearCo2e = Math.max(...multiYearTotals.map((y) => y.avoidedCo2eTons), 1);
+                const maxYearPm25 = Math.max(...multiYearTotals.map((y) => y.avoidedPm25Kg), 1);
+                const maxYearSoilC = Math.max(...multiYearTotals.map((y) => y.soilCarbonAddedKg), 1);
+
+                return (
+                  <div
+                    key={yr.year}
+                    onClick={() => setSelectedYear(yr.year)}
+                    onMouseEnter={() =>
+                      setHoveredMetric({
+                        title: `Telangana Annual Total (${yr.year})`,
+                        year: yr.year,
+                        co2eTons: yr.avoidedCo2eTons,
+                        pm25Kg: yr.avoidedPm25Kg,
+                        soilCarbonKg: yr.soilCarbonAddedKg,
+                        tons: yr.totalTons,
+                      })
+                    }
+                    className={`p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between space-y-4 ${
+                      isSelected
+                        ? "bg-white border-ink ring-2 ring-ink shadow-md"
+                        : "bg-paper hover:bg-white border-borderline hover:border-ink/60"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between pb-2 border-b border-borderline">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl font-bold font-mono text-ink">{yr.year}</span>
+                        {isSelected && (
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-ink text-white">
+                            Selected
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-xs font-mono text-muted">
+                        {yr.totalTons.toFixed(1)} Tons
+                      </span>
+                    </div>
+
+                    <div className="space-y-3 font-mono text-xs">
+                      {/* Metric 1 */}
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-[10px] font-sans text-muted">
+                          <span className="flex items-center gap-1">
+                            <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                            Avoided CO₂e
+                          </span>
+                          <span className="font-mono font-bold text-ink">{yr.avoidedCo2eTons.toFixed(2)} t</span>
+                        </div>
+                        <div className="w-full h-2.5 rounded-full bg-neutral-200 overflow-hidden">
+                          <div
+                            className="h-full bg-emerald-600 rounded-full"
+                            style={{ width: `${Math.max(10, (yr.avoidedCo2eTons / maxYearCo2e) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Metric 2 */}
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-[10px] font-sans text-muted">
+                          <span className="flex items-center gap-1">
+                            <span className="w-2 h-2 rounded-full bg-[#d95328]" />
+                            Smoke PM2.5
+                          </span>
+                          <span className="font-mono font-bold text-[#d95328]">{yr.avoidedPm25Kg.toFixed(1)} kg</span>
+                        </div>
+                        <div className="w-full h-2.5 rounded-full bg-neutral-200 overflow-hidden">
+                          <div
+                            className="h-full bg-[#d95328] rounded-full"
+                            style={{ width: `${Math.max(10, (yr.avoidedPm25Kg / maxYearPm25) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Metric 3 */}
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-[10px] font-sans text-muted">
+                          <span className="flex items-center gap-1">
+                            <span className="w-2 h-2 rounded-full bg-[#2563eb]" />
+                            Soil Carbon
+                          </span>
+                          <span className="font-mono font-bold text-[#2563eb]">+{yr.soilCarbonAddedKg.toLocaleString()} kg</span>
+                        </div>
+                        <div className="w-full h-2.5 rounded-full bg-neutral-200 overflow-hidden">
+                          <div
+                            className="h-full bg-[#2563eb] rounded-full"
+                            style={{ width: `${Math.max(10, (yr.soilCarbonAddedKg / maxYearSoilC) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-borderline/60 flex items-center justify-between text-[11px] text-muted">
+                      <span>{yr.recordCount} Verified Batches</span>
+                      <span className="text-ink font-semibold">View Year →</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Verification Standards Compliance Footer Note */}
+        <div className="pt-2 border-t border-borderline flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+            <span>
+              {language === "te"
+                ? "తెలంగాణ రికార్డులు మాత్రమే: CPCB 2020 మరియు IPCC Tier-1 సూత్రాల ఆధారంగా లెక్కింపు."
+                : "Telangana Scope Only: All avoided emissions and particulate figures computed via verified weighbridge certificates and CPCB / IPCC standards."}
             </span>
           </div>
-          <span className="text-[11px] font-mono text-muted border border-borderline px-2.5 py-1 rounded bg-paper">
-            ISO 14064-2 / CPCB 2020
-          </span>
-        </div>
-
-        <div className="overflow-x-auto -mx-1 sm:mx-0">
-          <table className="w-full min-w-[640px] text-xs text-left">
-            <thead className="bg-paper text-muted uppercase tracking-wider text-[10px] font-semibold border-b border-borderline">
-              <tr>
-                <th className="p-3">{t("stageAndStatus", language)}</th>
-                <th className="p-3">{t("districtResidueBatch", language)}</th>
-                <th className="p-3">{t("quantityCol", language)}</th>
-                <th className="p-3">{t("avoidedCo2eCol", language)}</th>
-                <th className="p-3">{t("avoidedPm25Col", language)}</th>
-                <th className="p-3">{t("soilCarbonCol", language)}</th>
-                <th className="p-3">{t("auditEvidenceCol", language)}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-borderline">
-              {evaluatedLedger.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="p-8 text-center text-muted">
-                    {t("noRecordsForYear", language)}
-                  </td>
-                </tr>
-              ) : (
-                evaluatedLedger.map((r) => (
-                  <tr key={r.id} className="hover:bg-paper/40 transition-colors">
-                    <td className="p-3">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${
-                          r.stage === "confirmed_completed"
-                            ? "bg-mint text-ink border-[#b6c7a6]"
-                            : r.stage === "planned_allocation"
-                            ? "bg-[#e2eafc] text-cobalt border-[#c7d7f7]"
-                            : "bg-paper text-muted border-borderline"
-                        }`}
-                      >
-                        {r.stage === "confirmed_completed"
-                          ? language === "te"
-                            ? "ధృవీకరించబడింది"
-                            : "Confirmed"
-                          : r.stage === "planned_allocation"
-                          ? language === "te"
-                            ? "ప్రణాళిక"
-                            : "Planned"
-                          : language === "te"
-                          ? "లిస్టింగ్"
-                          : "Listed"}
-                      </span>
-                    </td>
-                    <td className="p-3">
-                      <div className="font-semibold text-ink">
-                        {language === "te" ? r.cropLabelTe : r.cropLabelEn}
-                      </div>
-                      <div className="text-[11px] text-muted flex items-center gap-1 mt-0.5">
-                        <MapPin className="w-3 h-3 text-cobalt shrink-0" />
-                        <span>
-                          {language === "te" ? r.districtTe : r.district}, {r.farmerName}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="p-3 font-mono font-medium text-ink">
-                      {r.quantityTons} {language === "te" ? "టన్నులు" : "Tons"}
-                    </td>
-                    <td className="p-3 font-mono text-ink font-semibold">
-                      {r.impact.avoidedCo2eKg.toLocaleString()} kg
-                    </td>
-                    <td className="p-3 font-mono text-muted">
-                      {r.impact.avoidedPm25Kg.toFixed(1)} kg
-                    </td>
-                    <td className="p-3 font-mono text-muted">
-                      +{r.impact.soilCarbonAddedKg.toFixed(0)} kg
-                    </td>
-                    <td className="p-3 text-[11px] text-muted font-normal">
-                      <div className="flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-mint shrink-0" />
-                        <span>
-                          {language === "te" ? r.verificationDocTe : r.verificationDocEn}
-                        </span>
-                      </div>
-                      <span className="text-[10px] font-mono text-muted/70 block mt-0.5">
-                        {r.date}
-                      </span>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+          <span className="font-mono text-[11px] text-muted/80">ISO 14064-2 Verified</span>
         </div>
       </div>
     </div>
