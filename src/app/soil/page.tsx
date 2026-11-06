@@ -65,7 +65,7 @@ export default function SoilHealthPage() {
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 text-[11px] font-semibold px-3 py-1 rounded-full bg-mint/50 text-ink border border-borderline">
             <LineChart className="w-3.5 h-3.5 text-cobalt" />
-            <span>Core Journey: Step 6 of 7 — Soil Health Tracking</span>
+            <span>{language === "te" ? "నేల ఆరోగ్యం & కర్బన పర్యవేక్షణ" : "Soil Health & Carbon Tracking"}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em] text-ink">
             {language === "te" ? "నేల ఆరోగ్యం & పోషకాల పర్యవేక్షణ" : "Soil Health History & Longitudinal Trends"}

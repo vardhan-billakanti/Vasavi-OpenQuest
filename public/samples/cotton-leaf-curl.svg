@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="100%" height="100%">
+  <defs>
+    <linearGradient id="cottonBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7f9f7"/>
+      <stop offset="100%" stop-color="#ecf2eb"/>
+    </linearGradient>
+    <linearGradient id="cottonLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f8c37"/>
+      <stop offset="60%" stop-color="#3d7328"/>
+      <stop offset="100%" stop-color="#2d591b"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" rx="16" fill="url(#cottonBg)"/>
+
+  <!-- Palmate Lobed Cotton Leaf with Upward Cupping -->
+  <path d="M 200 250 C 170 210, 130 190, 80 195 C 100 150, 110 110, 140 80 C 170 120, 185 100, 200 50 C 215 100, 230 120, 260 80 C 290 110, 300 150, 320 195 C 270 190, 230 210, 200 250 Z" fill="url(#cottonLeaf)"/>
+
+  <!-- Thickened Main Palmate Veins (Enation symptom) -->
+  <path d="M 200 250 Q 200 150 200 50" stroke="#a3e08b" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M 200 200 Q 165 145 140 80" stroke="#a3e08b" stroke-width="4.5" fill="none"/>
+  <path d="M 200 200 Q 235 145 260 80" stroke="#a3e08b" stroke-width="4.5" fill="none"/>
+  <path d="M 185 220 Q 130 205 80 195" stroke="#a3e08b" stroke-width="4" fill="none"/>
+  <path d="M 215 220 Q 270 205 320 195" stroke="#a3e08b" stroke-width="4" fill="none"/>
+
+  <!-- Cupped margin highlights indicating curl distortion -->
+  <path d="M 80 195 C 100 170, 120 140, 140 80" stroke="#d5f5c4" stroke-width="2.5" stroke-dasharray="4,3" fill="none"/>
+  <path d="M 320 195 C 300 170, 280 140, 260 80" stroke="#d5f5c4" stroke-width="2.5" stroke-dasharray="4,3" fill="none"/>
+
+  <!-- Badge Label -->
+  <rect x="20" y="20" width="160" height="28" rx="6" fill="#141414" opacity="0.88"/>
+  <text x="32" y="38" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#ffffff">Cotton • Leaf Curl</text>
+</svg>

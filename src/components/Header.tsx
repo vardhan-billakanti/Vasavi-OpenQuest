@@ -4,7 +4,7 @@ import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SupportedLanguage, t } from "@/lib/agronomy/telugu-translations";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X, ArrowUpRight, Home } from "lucide-react";
 
 interface HeaderProps {
   language: SupportedLanguage;
@@ -40,20 +40,31 @@ export const Header = React.memo(function Header({
   return (
     <header className="relative z-40 w-full border-b border-borderline bg-paper">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 h-20 sm:h-[88px] flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-4">
-        {/* Left: Kexsio-style Architectural Logo */}
-        <Link href="/" className="inline-flex items-center gap-2.5 text-ink no-underline group">
-          <div className="relative w-5 h-5 flex-shrink-0" aria-hidden="true">
-            <span className="absolute left-0 top-0.5 w-2 h-2 rounded-full bg-ink" />
-            <span className="absolute right-0 bottom-0.5 w-2 h-2 rounded-full bg-vermilion" />
-            <span className="absolute left-1.5 top-2 w-2 h-0.5 rounded-full bg-ink rotate-45 origin-center" />
-          </div>
-          <span className="text-lg sm:text-[19px] font-medium tracking-tight text-ink">
-            {language === "te" ? "కృషి సంరక్షణ." : "krishisanrakshan."}
-          </span>
-          <span className="hidden xl:inline-block text-[10px] font-mono uppercase tracking-widest text-muted border border-borderline px-1.5 py-0.5 rounded">
-            agri-os
-          </span>
-        </Link>
+        {/* Left: Brand Identity & Dedicated Home Navigation */}
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <Link href="/" className="inline-flex items-center gap-2 text-ink no-underline group" aria-label="HarithaMila Homepage">
+            <div className="relative w-5 h-5 flex-shrink-0" aria-hidden="true">
+              <span className="absolute left-0 top-0.5 w-2 h-2 rounded-full bg-ink" />
+              <span className="absolute right-0 bottom-0.5 w-2 h-2 rounded-full bg-vermilion" />
+              <span className="absolute left-1.5 top-2 w-2 h-0.5 rounded-full bg-ink rotate-45 origin-center" />
+            </div>
+            <span className="text-lg sm:text-[19px] font-medium tracking-tight text-ink">
+              {language === "te" ? "హరితమిల." : "harithamila."}
+            </span>
+          </Link>
+          <Link
+            href="/"
+            aria-label={language === "te" ? "హోమ్ పేజీకి వెళ్లండి" : "Go to Home page"}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium border rounded transition-colors ${
+              pathname === "/"
+                ? "border-ink bg-ink text-white font-semibold"
+                : "border-borderline bg-white text-ink hover:border-ink hover:bg-neutral-50"
+            }`}
+          >
+            <Home className="w-3.5 h-3.5" />
+            <span>{language === "te" ? "హోమ్" : "Home"}</span>
+          </Link>
+        </div>
 
         {/* Center: Underline Sweep Navigation */}
         <nav className="hidden lg:flex items-center gap-5 xl:gap-7" aria-label="Main navigation">

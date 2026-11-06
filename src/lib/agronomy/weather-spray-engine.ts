@@ -1,5 +1,5 @@
 /**
- * KrishiSanrakshan — Weather-Aware Spray Schedule Engine
+ * HarithaMila — Weather-Aware Spray Schedule Engine
  * 
  * Rules based on ICAR-CRIDA & PJTSAU Agricultural Meteorology Standards:
  * 1. Rain Wash-off Hazard: If rain probability > 40% or rain > 1.0mm expected within 4-6 hours, foliar spray is washed off.

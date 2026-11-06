@@ -11,10 +11,11 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "KrishiSanrakshan — Crop Residue Management & Soil Health Platform",
+  title: "HarithaMila — Crop Residue Management & Soil Health Platform",
   description:
-    "An editorial agritech platform for farmers and biomass buyers in Telangana & Andhra Pradesh: Identify residue, calculate dry tonnage, receive soil-aware guidance, trade surplus biomass, coordinate dispatches, and track soil carbon progression.",
+    "An editorial agritech platform for farmers and biomass buyers in Telangana: Identify residue, calculate dry tonnage, receive soil-aware guidance, trade surplus biomass, coordinate dispatches, and track soil carbon progression.",
   keywords: [
+    "HarithaMila",
     "crop residue management",
     "soil organic carbon",
     "stubble burning alternative",

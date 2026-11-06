@@ -5,22 +5,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { useApp } from "@/components/AppContext";
 import {
-  Camera,
-  Scale,
-  BrainCircuit,
-  Sliders,
-  ShoppingBag,
-  Truck,
-  LineChart,
-  Leaf,
   MessageSquareQuote,
   ArrowRight,
-  ArrowUpRight,
-  ShieldCheck,
   ShieldAlert,
-  CloudRain,
-  CheckCircle2,
-  Sparkles,
 } from "lucide-react";
 
 export default function HomePage() {
@@ -66,72 +53,6 @@ export default function HomePage() {
       }
     };
   }, []);
-
-  const journeySteps = useMemo(() => [
-    {
-      num: "01",
-      title: language === "te" ? "గుర్తించు" : "Identify Residue",
-      sub: language === "te" ? "ఫోటో విశ్లేషణ" : "AI Vision & Manual Correction",
-      desc: language === "te" ? "పొలం ఫోటో తీసి పంట రకం, కొయ్యల ఎత్తు మరియు గడ్డి రూపాన్ని గుర్తించండి." : "Upload field photography to classify crop stubble categories and physical form with confidence scoring.",
-      href: "/residue/identify",
-      icon: Camera,
-      tag: "Vision Service",
-    },
-    {
-      num: "02",
-      title: language === "te" ? "గణించు" : "Quantity Estimator",
-      sub: language === "te" ? "ఆర్.పి.ఆర్ సూత్రం" : "RPR Formula & Uncertainty",
-      desc: language === "te" ? "విస్తీర్ణం, ధాన్యం దిగుబడి ఆధారంగా టన్నుల్లో పొడి జీవద్రవ్యాన్ని లెక్కించండి." : "Biomass calculation based on farmer-entered acres, grain yield, and ICAR stubble retention ratios.",
-      href: "/residue/estimate",
-      icon: Scale,
-      tag: "ICAR RPR Formula",
-    },
-    {
-      num: "03",
-      title: language === "te" ? "సరిపోల్చు" : "Soil Recommendations",
-      sub: language === "te" ? "శాస్త్రీయ సలహాలు" : "Soil-Aware Decision Engine",
-      desc: language === "te" ? "మల్చింగ్, దుక్కి, కంపోస్టింగ్, బయోచార్ మరియు విక్రయ మార్గాల పోలిక." : "Evaluates in-situ mulch, rotavator incorporation, microbial composting, biochar, and surplus sale with C:N warnings.",
-      href: "/residue/recommendations",
-      icon: BrainCircuit,
-      tag: "ICAR-CRIDA Rules",
-    },
-    {
-      num: "04",
-      title: language === "te" ? "విలువ & విభజన" : "Value & Split Planner",
-      sub: language === "te" ? "నికర ఆదాయం" : "Multi-Option Allocation",
-      desc: language === "te" ? "కొంత నేలకు ఉంచి, మిగిలినది మార్కెట్లో విక్రయించేలా నికర లాభాన్ని ప్లాన్ చేయండి." : "Plan proportional split allocations (e.g. 40% mulch + 60% sale) with itemized CHC baling costs and nutrient credits.",
-      href: "/residue/value",
-      icon: Sliders,
-      tag: "State Benchmarks",
-    },
-    {
-      num: "05",
-      title: language === "te" ? "మార్కెట్ & రవాణా" : "Market & Logistics",
-      sub: language === "te" ? "కొనుగోలుదారులు" : "Privacy-Gated Trading",
-      desc: language === "te" ? "ధృవీకరించిన బయో-ఎనర్జీ కొనుగోలుదారులతో కనెక్ట్ అవ్వండి; వే బ్రిడ్జ్ స్లిప్పులతో సమన్వయం చేయండి." : "Connect with verified industrial off-takers; precise farm survey coordinates unlock only upon contract confirmation.",
-      href: "/marketplace",
-      icon: ShoppingBag,
-      tag: "Privacy Protected",
-    },
-    {
-      num: "06",
-      title: language === "te" ? "నేల ఆరోగ్యం" : "Soil Health History",
-      sub: language === "te" ? "ల్యాబ్ రికార్డులు" : "Comparable Trend Tracking",
-      desc: language === "te" ? "సేంద్రియ కర్బనం (OC%), ఎన్.పి.కె ల్యాబ్ కార్డులను నిల్వ చేసి కాలక్రమేణా ట్రాక్ చేయండి." : "Store certified soil test cards and visualize multi-season organic carbon trends across comparable field plots.",
-      href: "/soil",
-      icon: LineChart,
-      tag: "Certified Labs",
-    },
-    {
-      num: "07",
-      title: language === "te" ? "పర్యావరణ ప్రభావం" : "Impact & Assistant",
-      sub: language === "te" ? "పొగ నివారణ" : "IPCC Ledger & Rythu AI",
-      desc: language === "te" ? "ఆదా అయిన కార్బన్ ఉద్గారాలను లెక్కించండి; తెలుగు AI సలహాదారు 'రైతు మిత్ర' సహాయం పొందండి." : "Audit avoided PM2.5 and CO2e emissions with cited CPCB factors, and consult Rythu Mithra in Telugu or English.",
-      href: "/impact",
-      icon: Leaf,
-      tag: "IPCC Tier 1",
-    },
-  ], [language]);
 
   return (
     <div className="space-y-20">
@@ -376,62 +297,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Core Journey 7-Phase Section */}
-      <section className="space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-borderline">
-          <div>
-            <div className="text-[11px] font-mono uppercase tracking-widest text-muted mb-1">
-              Standardized Operating Flow
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-ink">
-              {language === "te" ? "రైతు సమగ్ర ప్రయాణం (Core Journey)" : "The End-to-End Farmer Journey"}
-            </h2>
-          </div>
-          <span className="text-xs font-mono text-muted border border-borderline px-3 py-1 bg-white">
-            Identify → Understand → Compare → Plan → Coordinate → Record → Track
-          </span>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-          {journeySteps.map((step) => {
-            const Icon = step.icon;
-            return (
-              <Link
-                key={step.num}
-                href={step.href}
-                className="card-editorial p-6 flex flex-col justify-between group no-underline text-ink transition-all"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="w-7 h-7 border border-borderline flex items-center justify-center font-bold text-ink group-hover:bg-ink group-hover:text-white transition-colors">
-                      {step.num}
-                    </span>
-                    <span className="text-[10px] text-muted uppercase tracking-wider">
-                      {step.tag}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-base font-semibold tracking-tight text-ink group-hover:text-vermilion transition-colors">
-                      {step.title}
-                    </h3>
-                    <span className="text-xs text-muted block mt-0.5">{step.sub}</span>
-                  </div>
-
-                  <p className="text-xs text-[#52524f] leading-relaxed">
-                    {step.desc}
-                  </p>
-                </div>
-
-                <div className="pt-4 mt-6 border-t border-borderline flex items-center justify-between text-xs font-medium text-ink">
-                  <span>{language === "te" ? "ప్రారంభించండి" : "Open Step"}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
 
       {/* Role Perspectives Switcher */}
       <section className="card-editorial p-6 sm:p-10 border-borderline space-y-6">

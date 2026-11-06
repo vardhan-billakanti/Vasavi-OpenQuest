@@ -1,5 +1,5 @@
 /**
- * KrishiSanrakshan — Scientific Crop Disease & Integrated Pest Management (IPM) Knowledge Base
+ * HarithaMila — Scientific Crop Disease & Integrated Pest Management (IPM) Knowledge Base
  * 
  * Standards & Grounding Authorities:
  * - Professor Jayashankar Telangana State Agricultural University (PJTSAU) Package of Practices
@@ -406,6 +406,176 @@ export const CROP_DISEASES_DB: Record<string, CropDiseaseRecord> = {
         "Synchronized community planting within 10-15 days in an agricultural cluster.",
       ],
       authoritiesCitation: "ICAR-Indian Institute of Maize Research (IIMR) & PJTSAU FAW Taskforce",
+    },
+  },
+
+  "tomato-early-blight": {
+    id: "tomato-early-blight",
+    cropId: "tomato",
+    cropName: "Tomato",
+    cropNameTelugu: "టమాటా",
+    diseaseName: "Early Blight (Alternaria Leaf Spot)",
+    diseaseNameTelugu: "టమాటా ఆల్టర్నేరియా ఆకుమచ్చ తెగులు (ఎర్లీ బ్లైట్)",
+    pathogenType: "fungal",
+    causalOrganism: "Alternaria solani",
+    primarySymptoms: [
+      "Dark brown to black necrotic spots with characteristic concentric rings (target-board appearance) on older lower leaves",
+      "Yellow chlorotic halo surrounding lesions coalescing into extensive foliar blighting and defoliation",
+      "Dark sunken leathery rot lesions at the stem end of green and ripe fruit",
+    ],
+    teluguSymptoms: [
+      "కింది ముదిరిన ఆకులపై లక్ష్యపు పలక (టార్గెట్ బోర్డు) మాదిరి వలయాకారపు గోధుమ రంగు మచ్చలు ఏర్పడటం",
+      "మచ్చల చుట్టూ పసుపు రంగు వలయం ఏర్పడి ఆకులు పసుపుబారి రాలిపోవడం",
+      "కాయల తొడిమ వద్ద నల్లటి తోలు వంటి గుండ్రని మచ్చలు ఏర్పడి కాయలు కుళ్ళిపోవడం",
+    ],
+    favorableWeatherConditions: {
+      tempMinC: 22,
+      tempMaxC: 30,
+      minHumidityPct: 80,
+      rainSensitivity: "high",
+    },
+    treatment: {
+      culturalControls: [
+        "Adopt crop rotation with non-solanaceous crops (avoid planting after chilli, brinjal, or potato).",
+        "Remove and safely destroy infected lower leaves (defoliation) to reduce soil splash and spore inoculum.",
+        "Provide bamboo staking and silver-black polyethylene mulching to prevent rain splash of fungal spores from soil.",
+      ],
+      biologicalControls: [
+        "Foliar spray of Trichoderma harzianum @ 5g/L water or Pseudomonas fluorescens @ 10g/L at 15-day intervals.",
+        "Spray Neem Seed Kernel Extract (NSKE 5%) to suppress initial foliar spore germination.",
+      ],
+      approvedChemicalControls: [
+        {
+          activeIngredient: "Mancozeb",
+          formulation: "75% WP",
+          recommendedDosagePerAcre: "600 - 800 grams",
+          waterVolumePerAcreLiters: 200,
+          phiDays: 15,
+          cautions: "Spray upon first detection of lower leaf concentric spots. Ensure thorough coverage of both leaf surfaces. PPQS 15-day PHI.",
+        },
+        {
+          activeIngredient: "Azoxystrobin + Difenoconazole",
+          formulation: "18.2% + 11.4% SC",
+          recommendedDosagePerAcre: "200 ml",
+          waterVolumePerAcreLiters: 200,
+          phiDays: 5,
+          cautions: "Systemic translaminar fungicide with excellent rainfastness. Apply when persistent leaf wetness occurs. PPQS 5-day PHI.",
+        },
+      ],
+      preventionTips: [
+        "Use certified disease-free seed treated with Thiram or Captan @ 3g/kg seed before nursery raising.",
+      ],
+      authoritiesCitation: "PJTSAU Horticulture Protection Package & ICAR-Indian Institute of Vegetable Research (IIVR)",
+    },
+  },
+
+  "tomato-late-blight": {
+    id: "tomato-late-blight",
+    cropId: "tomato",
+    cropName: "Tomato",
+    cropNameTelugu: "టమాటా",
+    diseaseName: "Late Blight / Fruit Rot",
+    diseaseNameTelugu: "టమాటా లేట్ బ్లైట్ / మాడ తెగులు",
+    pathogenType: "fungal",
+    causalOrganism: "Phytophthora infestans",
+    primarySymptoms: [
+      "Irregular water-soaked pale lesions appearing rapidly at leaf margins and tips during cool wet weather",
+      "Delicate white downy fungal sporulation visible on the underside of infected leaves in high humidity (>90%)",
+      "Large greasy brown firm rot patches spreading rapidly across green and ripening fruit",
+    ],
+    teluguSymptoms: [
+      "చల్లని తేమ వాతావరణంలో ఆకుల అంచులపై నీటిమచ్చలు ఏర్పడి త్వరగా గోధుమ రంగులోకి మారడం",
+      "అధిక తేమ ఉన్నప్పుడు ఆకుల కింది భాగంలో తెల్లటి బూజు వంటి శిలీంధ్ర పెరుగుదల కనిపించడం",
+      "పచ్చికాయలపై జిడ్డుగల గోధుమ రంగు మచ్చలు వేగంగా విస్తరించి కాయలు కుళ్ళిపోవడం",
+    ],
+    favorableWeatherConditions: {
+      tempMinC: 12,
+      tempMaxC: 22,
+      minHumidityPct: 90,
+      rainSensitivity: "high",
+    },
+    treatment: {
+      culturalControls: [
+        "Avoid overhead sprinkler irrigation; employ drip irrigation to keep tomato foliage dry.",
+        "Prune dense lower foliage to promote air circulation within the plant canopy.",
+        "Uproot and deeply bury severely blighted plants away from the tomato field.",
+      ],
+      biologicalControls: [
+        "Prophylactic foliar spray of Bacillus subtilis @ 5g/L water at early vegetative stage.",
+      ],
+      approvedChemicalControls: [
+        {
+          activeIngredient: "Metalaxyl + Mancozeb",
+          formulation: "8% + 64% WP",
+          recommendedDosagePerAcre: "500 grams",
+          waterVolumePerAcreLiters: 200,
+          phiDays: 7,
+          cautions: "Curative systemic and contact action. Apply immediately when night fog and low temperature coincide. PPQS 7-day PHI.",
+        },
+      ],
+      preventionTips: [
+        "Plant on raised beds with proper drainage to avoid water stagnation around root zones.",
+      ],
+      authoritiesCitation: "PJTSAU Horticultural University & ICAR-IIVR Varanasi",
+    },
+  },
+
+  "tomato-leaf-curl": {
+    id: "tomato-leaf-curl",
+    cropId: "tomato",
+    cropName: "Tomato",
+    cropNameTelugu: "టమాటా",
+    diseaseName: "Tomato Leaf Curl Virus (ToLCV)",
+    diseaseNameTelugu: "టమాటా ఆకు ముడుత వైరస్ తెగులు",
+    pathogenType: "viral",
+    causalOrganism: "Tomato Leaf Curl New Delhi Virus (transmitted by Whitefly Bemisia tabaci)",
+    primarySymptoms: [
+      "Upward and downward curling of leaflets with prominent vein thickening and puckering",
+      "Severe stunting of plants with shortened internodes giving a bushy, bunched rosette appearance",
+      "Drastic reduction in flower set and failure to set commercial grade fruit",
+    ],
+    teluguSymptoms: [
+      "ఆకులు పైకి మరియు కిందికి ముడుచుకుని ఈనెలు మందంగా మారి పాలిపోవడం",
+      "మొక్క గిడసబారిపోయి కొమ్మలు గుబురుగా మారడం (బుషీ అప్పియరెన్స్)",
+      "పూత పిందె రాలిపోయి కాయలు దిగుబడి పూర్తిగా తగ్గిపోవడం",
+    ],
+    favorableWeatherConditions: {
+      tempMinC: 25,
+      tempMaxC: 38,
+      minHumidityPct: 40,
+      rainSensitivity: "low",
+    },
+    treatment: {
+      culturalControls: [
+        "Install yellow sticky traps @ 15 to 20 traps/acre to monitor and trap whitefly vectors.",
+        "Erect nylon net (40-mesh) nurseries to protect seedlings from whitefly vectors before transplanting.",
+        "Rogue out and destroy viral infected plants during early vegetative stages.",
+      ],
+      biologicalControls: [
+        "Spray Neem oil 1500 ppm @ 3 ml/L or Beauveria bassiana @ 5 g/L water against whitefly nymphs.",
+      ],
+      approvedChemicalControls: [
+        {
+          activeIngredient: "Diafenthiuron",
+          formulation: "50% WP",
+          recommendedDosagePerAcre: "250 grams",
+          waterVolumePerAcreLiters: 200,
+          phiDays: 7,
+          cautions: "Whitefly vector management. Spray underside of leaves where nymphs congregate. PPQS 7-day PHI.",
+        },
+        {
+          activeIngredient: "Acetamiprid",
+          formulation: "20% SP",
+          recommendedDosagePerAcre: "40 grams",
+          waterVolumePerAcreLiters: 200,
+          phiDays: 7,
+          cautions: "Systemic neonicotinoid targeting whitefly adults. Rotate with Diafenthiuron to prevent resistance.",
+        },
+      ],
+      preventionTips: [
+        "Grow border crops of maize or sorghum (3-4 rows) as physical barrier to prevent whitefly migration.",
+      ],
+      authoritiesCitation: "PJTSAU Horticultural Extension & ICAR-IIVR Tomato IPM Protocol",
     },
   },
 };

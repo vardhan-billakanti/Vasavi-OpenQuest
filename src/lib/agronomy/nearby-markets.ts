@@ -1,5 +1,5 @@
 /**
- * KrishiSanrakshan — Nearby Produce Markets (APMC Mandis & Rythu Bazaars)
+ * HarithaMila — Nearby Produce Markets (APMC Mandis & Rythu Bazaars)
  * 
  * Invariants:
  * - Help farmers discover suitable verified physical market yards for selling harvest produce.

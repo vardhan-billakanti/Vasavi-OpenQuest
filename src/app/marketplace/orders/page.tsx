@@ -168,7 +168,7 @@ export default function OrdersAndCollectionPage() {
       <div className="space-y-2">
         <div className="inline-flex items-center gap-2 text-[11px] font-semibold px-3 py-1 rounded-full bg-mint/50 text-ink border border-borderline">
           <Truck className="w-3.5 h-3.5 text-cobalt" />
-          <span>Core Journey: Step 5 of 7 — Collection & Weighbridge Logistics</span>
+          <span>{language === "te" ? "సేకరణ & వే బ్రిడ్జ్ లాజిస్టిక్స్" : "Collection & Weighbridge Logistics"}</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em] text-ink">
           {language === "te" ? "ఆర్డర్లు & సేకరణ సమన్వయం" : "Order Lifecycle & Collection Logistics"}

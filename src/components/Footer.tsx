@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { SupportedLanguage } from "@/lib/agronomy/telugu-translations";
 
 interface FooterProps {
@@ -46,27 +47,50 @@ export const Footer = React.memo(function Footer({ language = "te" }: FooterProp
           <div className="md:col-span-5 space-y-4">
             <div className="inline-flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-ink" />
-              <span className="font-semibold text-lg tracking-tight">krishisanrakshan.</span>
+              <span className="font-semibold text-lg tracking-tight">harithamila.</span>
             </div>
             <p className="text-sm text-muted leading-relaxed max-w-sm">
               {language === "te"
-                ? "తెలంగాణ మరియు ఆంధ్రప్రదేశ్ రైతుల కోసం రూపొందించబడిన పంట వ్యర్థాల నిర్వహణ, నేల సేంద్రియ కర్బన గణన మరియు పారదర్శక బయోమాస్ విక్రయ వ్యవస్థ."
-                : "An agronomy platform empowering farmers to measure dry residue, enrich Soil Organic Carbon, and coordinate transparent biomass trade without open burning."}
+                ? "తెలంగాణ రైతుల కోసం రూపొందించబడిన పంట వ్యర్థాల నిర్వహణ, నేల సేంద్రియ కర్బన గణన మరియు పారదర్శక బయోమాస్ విక్రయ వ్యవస్థ."
+                : "An agronomy platform empowering Telangana farmers to measure dry residue, enrich Soil Organic Carbon, and coordinate transparent biomass trade without open burning."}
             </p>
           </div>
 
           <div className="md:col-span-3 space-y-2 text-xs">
             <span className="font-semibold text-ink uppercase tracking-wider block mb-2">
-              {language === "te" ? "ప్రయాణ దశలు" : "Core Journey"}
+              {language === "te" ? "ముఖ్య విభాగాలు" : "Platform Modules"}
             </span>
             <ul className="space-y-1.5 text-muted">
-              <li>01. Residue Identification & AI Vision</li>
-              <li>02. Transparent Quantity Calculation (RPR)</li>
-              <li>03. Soil-Aware Agronomic Guidance</li>
-              <li>04. Value & Split Allocation Planner</li>
-              <li>05. Privacy-Gated Marketplace & Logistics</li>
-              <li>06. Longitudinal Soil Test Trends</li>
-              <li>07. Versioned IPCC Avoided Emissions</li>
+              <li>
+                <Link href="/disease" className="hover:text-ink transition-colors">
+                  {language === "te" ? "పంట తెగుళ్లు & సస్యరక్షణ" : "Crop Disease & Protection"}
+                </Link>
+              </li>
+              <li>
+                <Link href="/residue/identify" className="hover:text-ink transition-colors">
+                  {language === "te" ? "పంట వ్యర్థాల గుర్తింపు" : "Residue Identification"}
+                </Link>
+              </li>
+              <li>
+                <Link href="/residue/recommendations" className="hover:text-ink transition-colors">
+                  {language === "te" ? "నేల ఆధారిత సలహాలు" : "Soil-Aware Guidance"}
+                </Link>
+              </li>
+              <li>
+                <Link href="/marketplace" className="hover:text-ink transition-colors">
+                  {language === "te" ? "బయోమాస్ మార్కెట్" : "Biomass Marketplace"}
+                </Link>
+              </li>
+              <li>
+                <Link href="/soil" className="hover:text-ink transition-colors">
+                  {language === "te" ? "నేల ఆరోగ్యం & కర్బనం" : "Soil Health & Carbon"}
+                </Link>
+              </li>
+              <li>
+                <Link href="/impact" className="hover:text-ink transition-colors">
+                  {language === "te" ? "తెలంగాణ ఉద్గారాల నివేదిక" : "Telangana Emissions Ledger"}
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -81,14 +105,14 @@ export const Footer = React.memo(function Footer({ language = "te" }: FooterProp
             </p>
             <div className="pt-3">
               <span className="inline-block border border-borderline px-3 py-1 text-[11px] font-mono text-ink bg-white">
-                Region: AP-South-1 (Telangana / AP)
+                Region: Telangana State (TS)
               </span>
             </div>
           </div>
         </div>
 
         <div className="mt-12 pt-6 border-t border-borderline flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
-          <span>© 2026 KrishiSanrakshan. Built for farmers and verified bio-energy off-takers.</span>
+          <span>© 2026 HarithaMila. Built for farmers and verified bio-energy off-takers.</span>
           <div className="flex items-center gap-4 text-[11px] font-mono">
             <span>WCAG 2.1 AA Compliant</span>
             <span>•</span>

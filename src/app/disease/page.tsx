@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useApp } from "@/components/AppContext";
 import {
@@ -25,13 +26,19 @@ import {
   FileText,
   RotateCcw,
   Sparkles,
+  HelpCircle,
+  Check,
 } from "lucide-react";
-import { CROP_DISEASES_DB, LOCAL_AGRI_OFFICER_RESOURCES } from "@/lib/agronomy/disease-database";
+import { CROP_DISEASES_DB, LOCAL_AGRI_OFFICER_RESOURCES, CropDiseaseRecord } from "@/lib/agronomy/disease-database";
 import { DISTRICT_COORDINATES } from "@/lib/agronomy/weather-spray-engine";
 
 interface DiagnosisData {
   cropIdentified: string;
   cropKey?: string;
+  cropTelugu?: string;
+  cropMismatch?: boolean;
+  mismatchWarning?: string | null;
+  teluguMismatchWarning?: string | null;
   diseaseIdentified: string;
   diseaseKey: string;
   confidencePct: number;
@@ -42,34 +49,19 @@ interface DiagnosisData {
   isPlantOrLeaf?: boolean;
 }
 
-const DEFAULT_INITIAL_DIAGNOSIS: DiagnosisData = {
-  cropIdentified: "Paddy (Rice)",
-  cropKey: "paddy",
-  diseaseIdentified: "Rice Blast (Leaf & Neck Blast)",
-  diseaseKey: "paddy-blast",
-  confidencePct: 96,
-  requiresEscalation: false,
-  symptomsObserved: [
-    "Spindle-shaped or eye-shaped lesions with grayish-white centers and dark brown margins on leaf blades",
-    "Lesions coalesce causing complete leaf blighting and drying resembling fire burns",
-    "Blackening of neck node during panicle emergence causing chaffy grains (Neck Blast)",
-  ],
-  reasoning:
-    "PJTSAU validated diagnostic marker: Spindle-shaped lesions with ashen-gray centers and brown borders on paddy foliage indicate Pyricularia oryzae (Magnaporthe oryzae).",
-  severity: "moderate",
-};
-
 export default function DiseaseDiagnosisPage() {
   const { language } = useApp();
 
   // Active view tab: "diagnosis" | "treatment" | "weather" | "markets"
   const [activeTab, setActiveTab] = useState<"diagnosis" | "treatment" | "weather" | "markets">("diagnosis");
 
-  // Diagnosis State
+  // Diagnosis State: initial diagnosis is null (do NOT show diagnosis before user upload / selection)
   const [selectedCrop, setSelectedCrop] = useState<string>("paddy");
   const [analyzing, setAnalyzing] = useState<boolean>(false);
   const [diagnosisError, setDiagnosisError] = useState<string | null>(null);
-  const [diagnosisResult, setDiagnosisResult] = useState<DiagnosisData>(DEFAULT_INITIAL_DIAGNOSIS);
+  const [diagnosisResult, setDiagnosisResult] = useState<DiagnosisData | null>(null);
+  const [isSampleResult, setIsSampleResult] = useState<boolean>(false);
+  const [sampleLabel, setSampleLabel] = useState<string>("");
   const [farmerConfirmed, setFarmerConfirmed] = useState<boolean>(false);
   const [selectedDiseaseOverride, setSelectedDiseaseOverride] = useState<string>("paddy-blast");
 
@@ -84,64 +76,72 @@ export default function DiseaseDiagnosisPage() {
   const [loadingMarkets, setLoadingMarkets] = useState<boolean>(false);
   const [marketsError, setMarketsError] = useState<string | null>(null);
 
-  // Regional Benchmark Sample Options
+  // 4 Disease Sample Images for Instant Demonstration
   const sampleDiseases = [
     {
+      id: "sample-tomato",
+      label: language === "te" ? "టమాటా ఆల్టర్నేరియా ఆకుమచ్చ (ఎర్లీ బ్లైట్)" : "Tomato Early Blight",
+      cropName: "Tomato",
+      cropTelugu: "టమాటా",
+      cropKey: "tomato",
+      diseaseKey: "tomato-early-blight",
+      hint: "tomato early blight alternaria",
+      imageSrc: "/samples/tomato-early-blight.svg",
+      description: language === "te" ? "వలయాకారపు టార్గెట్ బోర్డు మచ్చలు" : "Concentric target-board rings on leaves",
+    },
+    {
       id: "sample-blast",
-      label: language === "te" ? "వరి అగ్గి తెగులు" : "Paddy Leaf Blast",
-      crop: "Paddy (Rice)",
+      label: language === "te" ? "వరి అగ్గి తెగులు (బ్లాస్ట్)" : "Paddy Leaf Blast",
+      cropName: "Paddy (Rice)",
+      cropTelugu: "వరి",
       cropKey: "paddy",
       diseaseKey: "paddy-blast",
       hint: "paddy leaf blast",
-    },
-    {
-      id: "sample-sheath",
-      label: language === "te" ? "వరి పాము పొడ" : "Paddy Sheath Blight",
-      crop: "Paddy (Rice)",
-      cropKey: "paddy",
-      diseaseKey: "paddy-sheath-blight",
-      hint: "sheath blight",
+      imageSrc: "/samples/paddy-leaf-blast.svg",
+      description: language === "te" ? "నూలుకండె ఆకారపు బూడిద మచ్చలు" : "Spindle-shaped elliptical lesions with gray center",
     },
     {
       id: "sample-curl",
-      label: language === "te" ? "పత్తి ఆకు ముడుత" : "Cotton Leaf Curl",
-      crop: "Cotton",
+      label: language === "te" ? "పత్తి ఆకు ముడుత వైరస్" : "Cotton Leaf Curl Virus",
+      cropName: "Cotton",
+      cropTelugu: "పత్తి",
       cropKey: "cotton",
       diseaseKey: "cotton-leaf-curl",
       hint: "cotton leaf curl",
+      imageSrc: "/samples/cotton-leaf-curl.svg",
+      description: language === "te" ? "పైకి ముడుచుకున్న ఈనెలు" : "Upward curling with vein thickening",
     },
     {
       id: "sample-anthracnose",
-      label: language === "te" ? "మిరప కాయ కుళ్లు" : "Chilli Anthracnose",
-      crop: "Chilli",
+      label: language === "te" ? "మిర్చి కాయ కుళ్లు (ఆంత్రాక్నోస్)" : "Chilli Anthracnose / Fruit Rot",
+      cropName: "Chilli",
+      cropTelugu: "మిర్చి",
       cropKey: "chilli",
       diseaseKey: "chilli-anthracnose",
       hint: "chilli anthracnose",
-    },
-    {
-      id: "sample-unclear",
-      label: language === "te" ? "అస్పష్ట ఫోటో" : "Unclear Photo (Ambiguous)",
-      crop: "Unknown",
-      cropKey: "paddy",
-      diseaseKey: "unknown",
-      hint: "unclear blurry",
+      imageSrc: "/samples/chilli-anthracnose.svg",
+      description: language === "te" ? "గుండ్రని లోతు మచ్చలు" : "Circular sunken necrotic rot lesions",
     },
   ];
 
   // Perform disease classification
-  const handleAnalyze = async (hint?: string, isSample: boolean = false) => {
+  const handleAnalyze = async (hint?: string, isSample: boolean = false, labelText: string = "", targetCropOverride?: string) => {
     setAnalyzing(true);
     setDiagnosisError(null);
     setFarmerConfirmed(false);
+    setIsSampleResult(isSample);
+    setSampleLabel(labelText || hint || "Uploaded Photo");
+
+    const activeCrop = targetCropOverride || selectedCrop;
 
     try {
       const res = await fetch("/api/disease/classify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userHint: hint || selectedCrop,
+          userHint: hint || activeCrop,
           filename: isSample ? `${hint}.jpg` : "farmer_leaf_upload.jpg",
-          cropHint: selectedCrop,
+          cropHint: activeCrop,
         }),
       });
 
@@ -152,7 +152,12 @@ export default function DiseaseDiagnosisPage() {
       const json = await res.json();
       if (json.success && json.data) {
         setDiagnosisResult(json.data);
-        setSelectedDiseaseOverride(json.data.diseaseKey || "paddy-blast");
+        if (json.data.diseaseKey && json.data.diseaseKey !== "unknown") {
+          setSelectedDiseaseOverride(json.data.diseaseKey);
+        }
+        if (targetCropOverride) {
+          setSelectedCrop(targetCropOverride);
+        }
       } else {
         throw new Error(json.error || "Unable to determine symptoms from image");
       }
@@ -244,12 +249,12 @@ export default function DiseaseDiagnosisPage() {
         </div>
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-ink">
           {language === "te"
-            ? "పంట వ్యాధుల గుర్తింపు & వాతావరణ పిచికారీ మార్గదర్శకాలు"
+            ? "పంట తెగుళ్ల గుర్తింపు & శాస్త్రీయ నివారణ"
             : "Crop Disease Diagnosis & Weather-Aware Guidance"}
         </h1>
         <p className="text-xs sm:text-sm text-muted max-w-2xl font-normal leading-relaxed">
           {language === "te"
-            ? "ఆకులు మరియు పంట భాగాల ఫోటో ఆధారంగా ప్రాథమిక వ్యాధి గుర్తింపు. PJTSAU శాస్త్రీయ నివారణ పద్ధతులు, 7 రోజుల వాతావరణ పిచికారీ క్యాలెండర్ మరియు సమీప మార్కెట్ల సమాచారం."
+            ? "ఆకులు మరియు పంట భాగాల ఫోటో ఆధారంగా శాస్త్రీయ వ్యాధి గుర్తింపు. PJTSAU నివారణ పద్ధతులు, 7 రోజుల వాతావరణ పిచికారీ క్యాలెండర్ మరియు సమీప మార్కెట్ల సమాచారం."
             : "Scientifically grounded visual screening for leaf and crop symptoms under PJTSAU standards. Includes weather-safe spraying windows and verifiable local APMC produce mandis."}
         </p>
       </div>
@@ -306,7 +311,7 @@ export default function DiseaseDiagnosisPage() {
       </div>
 
       {/* ========================================================================= */}
-      {/* TAB 1: PHOTO DIAGNOSIS — Crisp 2-Column Desktop Architecture */}
+      {/* TAB 1: PHOTO DIAGNOSIS — Clean 2-Column Desktop Architecture */}
       {/* ========================================================================= */}
       {activeTab === "diagnosis" && (
         <div className="space-y-6">
@@ -327,7 +332,7 @@ export default function DiseaseDiagnosisPage() {
             </div>
           )}
 
-          {/* 2-Column Layout: Left = Upload & Crop Selection, Right = Diagnostic Result */}
+          {/* 2-Column Layout */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Column: Upload Intake Card */}
             <div className="lg:col-span-5 bg-white rounded-2xl p-6 border border-borderline shadow-[0_1px_4px_rgba(0,0,0,0.04)] space-y-5">
@@ -362,7 +367,7 @@ export default function DiseaseDiagnosisPage() {
                     onChange={(e) => {
                       if (e.target.files && e.target.files[0]) {
                         const file = e.target.files[0];
-                        handleAnalyze(file.name, false);
+                        handleAnalyze(file.name, false, file.name);
                       }
                     }}
                   />
@@ -375,7 +380,7 @@ export default function DiseaseDiagnosisPage() {
                 </div>
               </div>
 
-              {/* Crop Selector */}
+              {/* Crop Selector Dropdown — Including Tomato! */}
               <div className="space-y-1.5 pt-2 border-t border-borderline">
                 <label className="text-xs font-semibold text-ink uppercase tracking-wider block">
                   {language === "te" ? "లక్ష్య పంటను ఎంచుకోండి:" : "Select Target Crop:"}
@@ -386,19 +391,19 @@ export default function DiseaseDiagnosisPage() {
                     const c = e.target.value;
                     setSelectedCrop(c);
                     loadMarkets(c, selectedDistrict);
-                    handleAnalyze(c, true);
                   }}
                   className="w-full text-xs p-2.5 rounded-xl border border-borderline bg-white text-ink font-medium focus:outline-none focus:border-ink"
                 >
-                  <option value="paddy">Paddy / Rice (వరి)</option>
-                  <option value="cotton">Cotton (పత్తి)</option>
-                  <option value="chilli">Chilli (మిర్చి)</option>
-                  <option value="maize">Maize (మొక్కజొన్న)</option>
+                  <option value="paddy">{language === "te" ? "వరి (Paddy / Rice)" : "Paddy / Rice"}</option>
+                  <option value="tomato">{language === "te" ? "టమాటా (Tomato)" : "Tomato"}</option>
+                  <option value="cotton">{language === "te" ? "పత్తి (Cotton)" : "Cotton"}</option>
+                  <option value="chilli">{language === "te" ? "మిర్చి (Chilli)" : "Chilli"}</option>
+                  <option value="maize">{language === "te" ? "మొక్కజొన్న (Maize)" : "Maize (Corn)"}</option>
                 </select>
               </div>
             </div>
 
-            {/* Right Column: Diagnostic Result Card */}
+            {/* Right Column: Diagnostic Result Card or Initial Prompt */}
             <div className="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-7 border border-borderline shadow-[0_1px_4px_rgba(0,0,0,0.04)] space-y-5">
               {analyzing ? (
                 <div className="py-16 text-center space-y-3">
@@ -410,13 +415,71 @@ export default function DiseaseDiagnosisPage() {
                     Comparing visual markers against PJTSAU and CIB&RC diagnostic standards.
                   </p>
                 </div>
+              ) : !diagnosisResult ? (
+                /* Initial State: Prompt to upload or select sample (do NOT show diagnosis before user action) */
+                <div className="py-12 px-4 text-center space-y-4">
+                  <div className="w-14 h-14 rounded-full bg-[#f4f4f0] border border-borderline flex items-center justify-center mx-auto text-muted">
+                    <Sparkles className="w-7 h-7 text-ink" />
+                  </div>
+                  <div className="max-w-md mx-auto space-y-1.5">
+                    <h3 className="text-base font-bold text-ink">
+                      {language === "te" ? "ఇంకా వ్యాధి విశ్లేషణ ప్రారంభం కాలేదు" : "Awaiting Crop Leaf Photo"}
+                    </h3>
+                    <p className="text-xs text-muted leading-relaxed">
+                      {language === "te"
+                        ? "ఎడమవైపు మీ పంట ఆకు ఫోటోను అప్‌లోడ్ చేయండి లేదా క్రింది 4 నమూనా చిత్రాలలో ఒకదాన్ని ఎంచుకోండి."
+                        : "Upload a photo on the left or select one of the representative sample images below to view diagnostic analysis, IPM treatment, and weather spray guidance."}
+                    </p>
+                  </div>
+                  <div className="pt-2">
+                    <button
+                      onClick={() => handleAnalyze("tomato early blight", true, "Tomato Early Blight", "tomato")}
+                      className="btn-editorial-primary text-xs py-2 px-4 inline-flex items-center gap-1.5"
+                    >
+                      <span>{language === "te" ? "టమాటా నమూనాను పరీక్షించండి" : "Try Tomato Sample"}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
               ) : (
+                /* Diagnostic Result Loaded */
                 <>
+                  {/* Crop Inconsistency Warning Card if photo and selected crop differ */}
+                  {diagnosisResult.cropMismatch && (
+                    <div className="bg-[#fffdf2] border border-[#ebd6af] rounded-xl p-4 text-xs text-ink space-y-2">
+                      <div className="flex items-center gap-2 font-semibold text-[#8a6800]">
+                        <AlertCircle className="w-4 h-4 shrink-0 text-[#8a6800]" />
+                        <span>
+                          {language === "te" ? "పంట వైరుధ్యం గుర్తించబడింది (Crop Inconsistency)" : "Crop Inconsistency Detected"}
+                        </span>
+                      </div>
+                      <p className="text-muted leading-relaxed">
+                        {language === "te"
+                          ? diagnosisResult.teluguMismatchWarning
+                          : diagnosisResult.mismatchWarning}
+                      </p>
+                      <div className="flex items-center gap-2 pt-1">
+                        <button
+                          onClick={() => {
+                            if (diagnosisResult.cropKey) {
+                              setSelectedCrop(diagnosisResult.cropKey);
+                            }
+                          }}
+                          className="btn-editorial-secondary text-xs py-1 px-3"
+                        >
+                          {language === "te"
+                            ? `లక్ష్య పంటను "${diagnosisResult.cropTelugu}" గా మార్చండి`
+                            : `Switch Crop to ${diagnosisResult.cropIdentified}`}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Top Result Strip: Crop Tag + Badge + Confidence */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-borderline">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-mono font-semibold text-muted bg-[#f4f4f0] px-2 py-0.5 rounded border border-borderline">
-                        {diagnosisResult.cropIdentified}
+                        {language === "te" && diagnosisResult.cropTelugu ? diagnosisResult.cropTelugu : diagnosisResult.cropIdentified}
                       </span>
                       <span
                         className={`text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full border ${
@@ -433,6 +496,11 @@ export default function DiseaseDiagnosisPage() {
                           ? "Confirmed Diagnosis"
                           : "Preliminary Screening (Farmer Confirmation Required)"}
                       </span>
+                      {isSampleResult && (
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#f0f0ec] text-muted border border-borderline">
+                          {language === "te" ? "నమూనా (Sample)" : "Sample Demonstration"}
+                        </span>
+                      )}
                     </div>
 
                     <div className="text-left sm:text-right">
@@ -469,15 +537,19 @@ export default function DiseaseDiagnosisPage() {
                     </div>
                   </div>
 
-                  {/* Escalation Box for Unclear Images */}
+                  {/* Escalation Box for Ambiguous Images */}
                   {diagnosisResult.requiresEscalation ? (
                     <div className="bg-[#fff9f4] border border-[#f5dcbe] rounded-xl p-4 text-xs text-ink space-y-2">
                       <div className="flex items-center gap-2 font-semibold text-vermilion">
                         <ShieldAlert className="w-4 h-4 shrink-0" />
-                        <span>Unclear or Ambiguous Symptoms</span>
+                        <span>
+                          {language === "te" ? "అస్పష్ట లేదా తక్కువ నమ్మకమైన లక్షణాలు" : "Unclear or Ambiguous Symptoms"}
+                        </span>
                       </div>
                       <p className="text-muted leading-relaxed">
-                        Visual symptoms are blurry or ambiguous. Do not spray chemicals without confirmed diagnosis. Please upload a sharper close-up of leaf lesions or consult your local agriculture officer.
+                        {language === "te"
+                          ? "లక్షణాలు అస్పష్టంగా ఉన్నాయి. సరైన నిర్ధారణ లేకుండా ఎటువంటి రసాయన మందులు కొనుగోలు చేయవద్దు. మరింత స్పష్టమైన ఫోటో తీయండి లేదా కిసాన్ కాల్ సెంటర్‌ను సంప్రదించండి."
+                          : "Visual symptoms are blurry or ambiguous. Do not spray chemicals without confirmed diagnosis. Please upload a sharper close-up of leaf lesions or consult your local agriculture officer."}
                       </p>
                       <div className="pt-1">
                         <a
@@ -493,7 +565,7 @@ export default function DiseaseDiagnosisPage() {
                     /* Observed Botanical Symptoms */
                     <div className="space-y-2">
                       <span className="text-[11px] font-bold text-ink uppercase tracking-wider block">
-                        Observed Botanical Symptoms:
+                        {language === "te" ? "గుర్తించిన వృక్షశాస్త్ర లక్షణాలు:" : "Observed Botanical Symptoms:"}
                       </span>
                       <ul className="space-y-1.5 text-xs text-ink">
                         {diagnosisResult.symptomsObserved?.map((s: string, idx: number) => (
@@ -557,11 +629,14 @@ export default function DiseaseDiagnosisPage() {
                       }}
                       className="p-1.5 rounded-xl border border-borderline bg-white text-xs text-ink font-medium focus:outline-none focus:border-ink"
                     >
+                      <option value="tomato-early-blight">Tomato Early Blight (టమాటా ఆల్టర్నేరియా)</option>
+                      <option value="tomato-late-blight">Tomato Late Blight (టమాటా లేట్ బ్లైట్)</option>
+                      <option value="tomato-leaf-curl">Tomato Leaf Curl (టమాటా ఆకు ముడుత)</option>
                       <option value="paddy-blast">Paddy Blast (వరి అగ్గి తెగులు)</option>
                       <option value="paddy-sheath-blight">Paddy Sheath Blight (పాము పొడ)</option>
-                      <option value="cotton-leaf-curl">Cotton Leaf Curl (ఆకు ముడుత)</option>
+                      <option value="cotton-leaf-curl">Cotton Leaf Curl (పత్తి ఆకు ముడుత)</option>
                       <option value="cotton-pink-bollworm">Cotton Pink Bollworm (గులాబీ పురుగు)</option>
-                      <option value="chilli-anthracnose">Chilli Anthracnose (కాయ కుళ్లు)</option>
+                      <option value="chilli-anthracnose">Chilli Anthracnose (మిర్చి కాయ కుళ్లు)</option>
                       <option value="maize-fall-armyworm">Maize Fall Armyworm (కత్తెర పురుగు)</option>
                     </select>
                   </div>
@@ -590,33 +665,53 @@ export default function DiseaseDiagnosisPage() {
             </div>
           </div>
 
-          {/* Bottom Strip: Test Another Crop or Sample */}
-          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-borderline shadow-[0_1px_4px_rgba(0,0,0,0.04)] space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <span className="text-xs font-bold text-ink uppercase tracking-wider block">
-                  {language === "te" ? "పరీక్షించడానికి ఇతర నమూనాలు:" : "Test Another Crop or Photo:"}
-                </span>
-                <p className="text-[11px] text-muted">
-                  {language === "te"
-                    ? "ప్రాంతీయ ప్రామాణిక నమూనాలను పరీక్షించి ఫలితాలను పరిశీలించండి."
-                    : "Upload a fresh leaf photo or select from regional benchmarks below."}
-                </p>
-              </div>
+          {/* Bottom Strip: 4 Clearly Labeled Disease Sample Images */}
+          <div className="bg-white rounded-2xl p-6 border border-borderline shadow-[0_1px_4px_rgba(0,0,0,0.04)] space-y-4">
+            <div>
+              <span className="text-xs font-bold text-ink uppercase tracking-wider block">
+                {language === "te" ? "పరీక్షించడానికి నమూనా చిత్రాలు:" : "Demonstration Disease Sample Images:"}
+              </span>
+              <p className="text-[11px] text-muted">
+                {language === "te"
+                  ? "క్రింది ప్రామాణిక నమూనాలలో ఒకదాన్ని ఎంచుకుని ఫోటో విశ్లేషణ, నివారణ సూచనలు మరియు పిచికారీ క్యాలెండర్ పరిశీలించండి."
+                  : "Select any representative botanical sample below to test the full analysis pipeline, IPM treatment plan, and weather spray calendar."}
+              </p>
             </div>
 
-            <div className="flex flex-wrap gap-2 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
               {sampleDiseases.map((s) => (
-                <button
+                <div
                   key={s.id}
-                  onClick={() => {
-                    setSelectedCrop(s.cropKey);
-                    handleAnalyze(s.hint, true);
-                  }}
-                  className="text-xs py-1.5 px-3.5 rounded-full border border-borderline bg-paper hover:border-ink text-ink font-medium transition-colors"
+                  onClick={() => handleAnalyze(s.hint, true, s.label, s.cropKey)}
+                  className="group rounded-xl border border-borderline hover:border-ink bg-paper hover:bg-white p-3.5 transition-all cursor-pointer flex flex-col justify-between space-y-3"
                 >
-                  {s.label}
-                </button>
+                  <div className="space-y-2">
+                    <div className="relative w-full h-32 rounded-lg overflow-hidden border border-borderline/80 bg-white">
+                      <img
+                        src={s.imageSrc}
+                        alt={s.label}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <span className="absolute bottom-1.5 left-1.5 text-[9px] font-mono uppercase bg-[#141414] text-white px-1.5 py-0.5 rounded">
+                        {s.cropName}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h4 className="text-xs font-bold text-ink group-hover:text-vermilion transition-colors line-clamp-1">
+                        {s.label}
+                      </h4>
+                      <p className="text-[11px] text-muted line-clamp-1 mt-0.5">
+                        {s.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-borderline/60 flex items-center justify-between text-[11px] font-semibold text-ink">
+                    <span>{language === "te" ? "నమూనా విశ్లేషించు" : "Test Sample"}</span>
+                    <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </div>
               ))}
             </div>
           </div>

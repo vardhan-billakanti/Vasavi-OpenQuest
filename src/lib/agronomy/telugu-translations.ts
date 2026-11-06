@@ -8,8 +8,8 @@ export type SupportedLanguage = "te" | "en";
 export const DICTIONARY: Record<string, { te: string; en: string }> = {
   // App Core
   appName: {
-    te: "కృషి సంరక్షణ (KrishiSanrakshan)",
-    en: "KrishiSanrakshan",
+    te: "హరితమిల (HarithaMila)",
+    en: "HarithaMila",
   },
   appTagline: {
     te: "పంట వ్యర్థాల సమగ్ర నిర్వహణ & నేల ఆరోగ్య వేదిక",
@@ -18,6 +18,8 @@ export const DICTIONARY: Record<string, { te: string; en: string }> = {
 
   // Navigation
   navHome: { te: "ప్రధాన పేజీ", en: "Home" },
+  homeButton: { te: "హోమ్", en: "Home" },
+  navDisease: { te: "పంట తెగుళ్లు", en: "Crop Disease" },
   navIdentify: { te: "వ్యర్థాల గుర్తింపు", en: "Identify Residue" },
   navEstimate: { te: "పరిమాణం & గణన", en: "Quantity Estimate" },
   navRecommendations: { te: "నేల ఆధారిత సలహాలు", en: "Soil Recommendations" },
@@ -29,8 +31,8 @@ export const DICTIONARY: Record<string, { te: string; en: string }> = {
   navAssistant: { te: "రైతు మిత్ర (AI సలహాదారు)", en: "Rythu Mithra (AI Assistant)" },
 
   // User Roles
-  roleFarmer: { te: "రైతు", en: "Farmer" },
-  roleBuyer: { te: "కొనుగోలుదారు / పరిశ్రమ", en: "Buyer / Industry" },
+  roleFarmer: { te: "రైతు పోర్టల్", en: "Farmer Portal" },
+  roleBuyer: { te: "కొనుగోలుదారు పోర్టల్", en: "Buyer Portal" },
   roleAgronomist: { te: "వ్యవసాయ శాస్త్రవేత్త", en: "Agronomist / Expert" },
 
   // Core Journey Steps
@@ -42,13 +44,15 @@ export const DICTIONARY: Record<string, { te: string; en: string }> = {
   stepRecord: { te: "6. నమోదు", en: "6. Record" },
   stepTrack: { te: "7. పర్యవేక్షించు", en: "7. Track" },
 
-  // Residue Types
+  // Residue & Crop Types
   cropPaddy: { te: "వరి (వరి గడ్డి / కొయ్యలు)", en: "Paddy (Rice Straw/Stubble)" },
   cropCotton: { te: "పత్తి (పత్తి కట్టె / మోళ్లు)", en: "Cotton (Stalks/Residue)" },
   cropMaize: { te: "మొక్కజొన్న (చొప్ప / పిప్పి)", en: "Maize (Corn Stover)" },
   cropWheat: { te: "గోధుమ (గోధుమ గడ్డి)", en: "Wheat (Straw)" },
   cropSugarcane: { te: "చెరకు (ఆకు / తలపులు)", en: "Sugarcane (Trash)" },
   cropPulses: { te: "కందులు / పప్పుధాన్యాలు", en: "Pulses / Pigeonpea Haulms" },
+  cropTomato: { te: "టమాటా (ఆకులు / కాయలు)", en: "Tomato (Leaves / Fruit)" },
+  cropChilli: { te: "మిర్చి (మిరప కాయలు / మొక్కలు)", en: "Chilli (Fruit / Plants)" },
 
   // Residue Actions
   actionMulch: { te: "నేలపై ఆచ్ఛాదన (మల్చింగ్)", en: "In-Situ Surface Mulch" },
@@ -70,6 +74,57 @@ export const DICTIONARY: Record<string, { te: string; en: string }> = {
   paramP: { te: "లభ్య భాస్వరం (Available Phosphorus)", en: "Available Phosphorus (P kg/ha)" },
   paramK: { te: "లభ్య పొటాష్ (Available Potassium)", en: "Available Potassium (K kg/ha)" },
   paramEc: { te: "విద్యుత్ వాహకత (EC - లవణీయత)", en: "Electrical Conductivity (EC dS/m)" },
+
+  // Disease Module Terms
+  diseaseHeading: { te: "పంట తెగుళ్ల గుర్తింపు & శాస్త్రీయ నివారణ", en: "Crop Disease Diagnosis & Weather-Aware Guidance" },
+  diseaseSubheading: {
+    te: "ఆకులు మరియు పంట భాగాల ఫోటో ఆధారంగా శాస్త్రీయ వ్యాధి గుర్తింపు. PJTSAU నివారణ పద్ధతులు మరియు వాతావరణ పిచికారీ సూచనలు.",
+    en: "Scientifically grounded visual screening for leaf and crop symptoms under PJTSAU standards. Includes weather-safe spraying windows."
+  },
+  tabDiagnosis: { te: "1. ఫోటో విశ్లేషణ", en: "1. Photo Diagnosis" },
+  tabTreatment: { te: "2. సస్యరక్షణ చర్యలు", en: "2. Treatment & IPM" },
+  tabWeather: { te: "3. పిచికారీ క్యాలెండర్", en: "3. 7-Day Spray Window" },
+  tabMarkets: { te: "4. సమీప మార్కెట్లు", en: "4. Nearby Produce Mandis" },
+  uploadCardTitle: { te: "పంట లేదా ఆకు ఫోటోను అప్‌లోడ్ చేయండి", en: "Upload Affected Crop or Leaf Photo" },
+  browseFilesBtn: { te: "ఫోటోను ఎంచుకోండి", en: "Browse Files" },
+  selectCropLabel: { te: "లక్ష్య పంటను ఎంచుకోండి:", en: "Select Target Crop:" },
+  viewTreatmentBtn: { te: "నివారణ ప్రణాళిక చూడండి", en: "View Treatment Plan" },
+  sprayWeatherBtn: { te: "పిచికారీ వాతావరణం", en: "Spray Weather" },
+  confirmDiagnosisBtn: { te: "లక్షణాలను నిర్ధారించండి", en: "Confirm Diagnosis" },
+  confirmedBadge: { te: "నిర్ధారించబడింది ✓", en: "Confirmed ✓" },
+  preliminaryBadge: { te: "ప్రాథమిక పరిశీలన (రైతు నిర్ధారణ అవసరం)", en: "Preliminary Screening (Farmer Confirmation Required)" },
+  testSampleTitle: { te: "పరీక్షించడానికి నమూనా ఫోటోలు:", en: "Test Sample Photos:" },
+  testSampleBtn: { te: "నమూనా పరీక్షించండి", en: "Test Sample" },
+  noDiagnosisPrompt: {
+    te: "ఇంకా ఫోటో విశ్లేషించలేదు. మీ పంట ఆకు ఫోటోను అప్‌లోడ్ చేయండి లేదా క్రింది నమూనాను ఎంచుకోండి.",
+    en: "No diagnosis yet. Upload a leaf photo or pick a sample below to diagnose."
+  },
+
+  // Environmental Impact Terms
+  impactHeading: { te: "తెలంగాణ వార్షిక ఉద్గారాల నివేదిక", en: "Telangana Annual Environmental Accounting" },
+  impactSubheading: {
+    te: "తెలంగాణ జిల్లాల వారీగా పంట వ్యర్థాలను కాల్చకుండా నివారించడం ద్వారా ఆదా అయిన గ్రీన్‌హౌస్ వాయువులు మరియు పీఎమ్ 2.5 వివరాలు.",
+    en: "District-level annual avoided greenhouse gas emissions and PM2.5 smoke reductions across Telangana agricultural hubs."
+  },
+  selectedYearLabel: { te: "నివేదిక సంవత్సరం:", en: "Reporting Year:" },
+  stateScopeBadge: { te: "పరిధి: తెలంగాణ రాష్ట్రం మాత్రమే", en: "Scope: Telangana State Only" },
+  allStages: { te: "అన్ని దశలు", en: "All Stages" },
+  confirmedDispatch: { te: "ధృవీకరించిన రవాణా (Weighbridge Verified)", en: "Confirmed Dispatch" },
+  plannedIntent: { te: "ప్రణాళికాబద్ధ ఉద్దేశం (Rythu Vedika Schedule)", en: "Planned Intent" },
+  listedPotential: { te: "అందుబాటులో ఉన్న బయోమాస్ (Marketplace)", en: "Listed Potential" },
+  stageAndStatus: { te: "దశ & స్థితి", en: "Stage & Status" },
+  districtResidueBatch: { te: "తెలంగాణ జిల్లా & బ్యాచ్", en: "Telangana District & Batch" },
+  quantityCol: { te: "పరిమాణం", en: "Quantity" },
+  avoidedCo2eCol: { te: "ఆదా అయిన CO₂e", en: "Avoided CO₂e" },
+  avoidedPm25Col: { te: "ఆదా అయిన PM2.5", en: "Avoided PM2.5" },
+  soilCarbonCol: { te: "నేల కర్బనం", en: "Soil Carbon" },
+  auditEvidenceCol: { te: "ఆడిట్ ఆధారం", en: "Audit Evidence" },
+  avoidedGhgCard: { te: "ఆదా అయిన ఉద్గారాలు", en: "Avoided GHG" },
+  avoidedSmokeCard: { te: "కాలుష్య నివారణ", en: "Avoided Smoke" },
+  carbonSequesteredCard: { te: "నేలలో స్థిరీకరించిన కర్బనం", en: "Carbon Sequestered" },
+  equivalentOffsetCard: { te: "సరిసమాన ప్రభావం", en: "Equivalent Offset" },
+  displayingLedgers: { te: "తెలంగాణ రాష్ట్ర ధృవీకృత రికార్డులు ప్రదర్శించబడుతున్నాయి", en: "Displaying verified Telangana state impact ledger records" },
+  noRecordsForYear: { te: "ఎంచుకున్న సంవత్సరానికి తెలంగాణ రికార్డులు ఏవీ లేవు.", en: "No verified Telangana records found for this year and stage filter." },
 
   // Privacy & Safety
   privacyNotice: {
