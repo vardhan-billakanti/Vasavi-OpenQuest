@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { SupportedLanguage, t } from "@/lib/agronomy/telugu-translations";
 import { Menu, X, ArrowUpRight, Home } from "lucide-react";
@@ -42,14 +43,23 @@ export const Header = React.memo(function Header({
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 h-20 sm:h-[88px] flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-4">
         {/* Left: Brand Identity & Dedicated Home Navigation */}
         <div className="flex items-center gap-2.5 sm:gap-3">
-          <Link href="/" className="inline-flex items-center gap-2 text-ink no-underline group" aria-label="HarithaMila Homepage">
-            <div className="relative w-5 h-5 flex-shrink-0" aria-hidden="true">
-              <span className="absolute left-0 top-0.5 w-2 h-2 rounded-full bg-ink" />
-              <span className="absolute right-0 bottom-0.5 w-2 h-2 rounded-full bg-vermilion" />
-              <span className="absolute left-1.5 top-2 w-2 h-0.5 rounded-full bg-ink rotate-45 origin-center" />
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2.5 text-ink no-underline group focus-visible:outline-none"
+            aria-label="HarithaMila Homepage"
+          >
+            <div className="relative h-8 sm:h-9 w-auto flex items-center justify-center shrink-0">
+              <Image
+                src="/brand/harithamila-logo-trimmed.png"
+                alt="HarithaMila Logo"
+                width={36}
+                height={36}
+                className="h-8 sm:h-9 w-auto object-contain"
+                priority
+              />
             </div>
-            <span className="text-lg sm:text-[19px] font-medium tracking-tight text-ink">
-              {language === "te" ? "హరితమిల." : "harithamila."}
+            <span className="text-lg sm:text-[19px] font-semibold tracking-tight text-ink">
+              {language === "te" ? "హరితమిల" : "HarithaMila"}
             </span>
           </Link>
           <Link

@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { SupportedLanguage } from "@/lib/agronomy/telugu-translations";
 
 interface FooterProps {
@@ -45,9 +46,15 @@ export const Footer = React.memo(function Footer({ language = "te" }: FooterProp
       <div className="max-w-[1240px] mx-auto px-4 sm:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
           <div className="md:col-span-5 space-y-4">
-            <div className="inline-flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-ink" />
-              <span className="font-semibold text-lg tracking-tight">harithamila.</span>
+            <div className="inline-flex items-center gap-2.5">
+              <Image
+                src="/brand/harithamila-logo-trimmed.png"
+                alt="HarithaMila Logo"
+                width={32}
+                height={32}
+                className="h-8 w-auto object-contain"
+              />
+              <span className="font-semibold text-lg tracking-tight">HarithaMila</span>
             </div>
             <p className="text-sm text-muted leading-relaxed max-w-sm">
               {language === "te"
