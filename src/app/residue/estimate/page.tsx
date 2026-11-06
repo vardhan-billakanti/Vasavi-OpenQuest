@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useApp } from "@/components/AppContext";
+import { ResidueTabNav } from "@/components/ResidueTabNav";
 import { CROP_RESIDUE_SPECS } from "@/lib/agronomy/rpr-constants";
 import {
   Scale,
@@ -91,22 +92,25 @@ function QuantityEstimateContent() {
 
   return (
     <div className="max-w-[1240px] mx-auto space-y-10">
-      {/* Header */}
+      {/* Simplified Header */}
       <div className="space-y-3 pb-6 border-b border-borderline">
-        <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
-          <span>02. QUANTITY ESTIMATOR</span>
+        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
+          <span>02. CROP RESIDUE</span>
           <span>•</span>
-          <span>Traceable RPR Formulas</span>
+          <span>Step 2 of 4: Quantity Estimation</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-ink">
-          {language === "te" ? "పంట వ్యర్థాల పరిమాణ గణన (Quantity Estimation)" : "Transparent Quantity & Biomass Estimator"}
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
+          {language === "te" ? "పంట వ్యర్థాల పరిమాణ గణన" : "Quantity & Biomass Estimator"}
         </h1>
-        <p className="text-sm text-[#41413f] max-w-2xl leading-relaxed">
+        <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
           {language === "te"
-            ? "చిత్రం కాకుండా, మీ పొలం విస్తీర్ణం మరియు ధాన్యం దిగుబడి ఆధారంగా ఆర్.పి.ఆర్ సూత్రం ద్వారా వ్యర్థాల బరువును లెక్కించండి."
-            : "Calculated based on farmer-provided field area, grain yield, and certified Residue-to-Product Ratios (RPR)."}
+            ? "పొలం విస్తీర్ణం మరియు దిగుబడి ఆధారంగా టన్నుల్లో పొడి వ్యర్థాల బరువును వెంటనే లెక్కించండి."
+            : "Enter your field area and grain yield to calculate dry biomass tonnage based on university formulas."}
         </p>
       </div>
+
+      {/* Unified Residue Navigation Tabs */}
+      <ResidueTabNav language={language} activeTab="estimate" />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Input Parameters Panel */}

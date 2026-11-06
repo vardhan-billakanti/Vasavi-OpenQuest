@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useApp } from "@/components/AppContext";
+import { ResidueTabNav } from "@/components/ResidueTabNav";
 import {
   BrainCircuit,
   SlidersHorizontal,
@@ -90,21 +91,19 @@ function SoilRecommendationsContent() {
   };
 
   return (
-    <div className="max-w-[1240px] mx-auto space-y-10">
+    <div className="max-w-[1240px] mx-auto space-y-8">
+      {/* 4-Step Crop Residue Tab Bar */}
+      <ResidueTabNav activeTab="value" />
+
       {/* Header */}
       <div className="space-y-3 pb-6 border-b border-borderline">
-        <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
-          <span>03. GUIDANCE</span>
-          <span>•</span>
-          <span>Soil-Aware Agronomic Engine</span>
-        </div>
         <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-ink">
-          {language === "te" ? "నేల ఆధారిత వ్యవసాయ సలహాలు (Soil Recommendations)" : "Soil-Aware Agronomic Guidance"}
+          {language === "te" ? "నేల ఆధారిత వ్యవసాయ సలహాలు" : "Soil-Aware Residue Guidance"}
         </h1>
         <p className="text-sm text-[#41413f] max-w-2xl leading-relaxed">
           {language === "te"
-            ? "మీ నేలలోని సేంద్రియ కర్బనం (OC%), తదుపరి పంటకు ఉన్న సమయం మరియు పంట లక్షణాల ఆధారంగా శాస్త్రీయ మార్గాలను సరిపోల్చండి."
-            : "Compares mulch, incorporation, composting, biochar, and sale based on Soil Organic Carbon, pH, turnaround window, and ICAR protocols."}
+            ? "మీ నేల సేంద్రియ కర్బనం మరియు సమయం ఆధారంగా అనువైన యాజమాన్య పద్ధతులను ఎంచుకోండి."
+            : "Compare mulching, incorporation, composting, and off-farm sale matched to your soil carbon and crop calendar."}
         </p>
       </div>
 

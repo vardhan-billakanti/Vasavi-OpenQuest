@@ -4,6 +4,7 @@ import React, { useState, Suspense, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useApp } from "@/components/AppContext";
+import { ResidueTabNav } from "@/components/ResidueTabNav";
 import { DEMO_LISTINGS, DEMO_BUYERS, DemoListing, DemoBuyer } from "@/lib/demo-data";
 import {
   ShoppingBag,
@@ -87,34 +88,43 @@ function MarketplaceContent() {
   };
 
   return (
-    <div className="max-w-[1240px] mx-auto space-y-10">
+    <div className="max-w-[1240px] mx-auto space-y-8 font-sans">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-borderline">
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
-            <span>05. MARKETPLACE</span>
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
+            <span>{activeRole === "buyer" ? "BUYER PROCUREMENT" : "04. CROP RESIDUE"}</span>
             <span>•</span>
-            <span>Verified Biomass Exchange</span>
+            <span>{activeRole === "buyer" ? "Verified Farm Residue Feed" : "Step 4 of 4: Marketplace"}</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-ink">
-            {language === "te" ? "వ్యర్థాల క్రయవిక్రయ మార్కెట్ (Marketplace)" : "Residue Exchange & Buyer Matching"}
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
+            {language === "te" ? "వ్యర్థాల క్రయవిక్రయ మార్కెట్" : "Biomass Exchange & Off-taker Matching"}
           </h1>
-          <p className="text-sm text-[#41413f] max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
             {language === "te"
-              ? "ధృవీకరించిన కొనుగోలుదారులతో కనెక్ట్ అవ్వండి. గోప్యతా రక్షణతో ఖచ్చితమైన స్థానం సురక్షితంగా ఉంటుంది."
-              : "Direct connection between verified biomass buyers and farmers. Farm survey locations are privacy-masked until orders are confirmed."}
+              ? "ధృవీకరించిన కొనుగోలుదారులతో కనెక్ట్ అవ్వండి. ఒప్పందం ఖరారయ్యే వరకు పొలం సర్వే వివరాలు గోప్యంగా ఉంటాయి."
+              : "Direct, transparent connection between verified biomass off-takers and farmers. Farm survey locations remain privacy-masked until orders are confirmed."}
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="btn-editorial-primary text-xs h-10"
-          >
-            <Plus className="w-4 h-4 mr-1" />
-            <span>{language === "te" ? "కొత్త లిస్టింగ్" : "Create Listing"}</span>
-          </button>
-
+          {activeRole === "buyer" ? (
+            <Link
+              href="/buyer"
+              className="btn-editorial-primary text-xs h-10 inline-flex items-center gap-2"
+            >
+              <Building2 className="w-4 h-4" />
+              <span>{language === "te" ? "కొనుగోలుదారు పోర్టల్" : "Buyer Dashboard"}</span>
+            </Link>
+          ) : (
+            <button
+              onClick={() => setShowCreateModal(true)}
+              className="btn-editorial-primary text-xs h-10 inline-flex items-center gap-1.5"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{language === "te" ? "కొత్త లిస్టింగ్" : "Create Listing"}</span>
+            </button>
+          )}
           <Link
             href="/marketplace/orders"
             className="btn-editorial-secondary text-xs h-10 inline-flex items-center gap-1.5"
@@ -124,6 +134,11 @@ function MarketplaceContent() {
           </Link>
         </div>
       </div>
+
+      {/* Show ResidueTabNav for Farmer Role */}
+      {activeRole !== "buyer" && (
+        <ResidueTabNav language={language} activeTab="marketplace" />
+      )}
 
       {/* Privacy Guarantee Note */}
       <div className="card-editorial p-3.5 flex items-center justify-between gap-4 text-xs bg-[#fbfbf9]">

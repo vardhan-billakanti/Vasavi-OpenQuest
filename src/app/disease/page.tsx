@@ -76,7 +76,7 @@ export default function DiseaseDiagnosisPage() {
   const [loadingMarkets, setLoadingMarkets] = useState<boolean>(false);
   const [marketsError, setMarketsError] = useState<string | null>(null);
 
-  // 4 Disease Sample Images for Instant Demonstration
+  // 4 Disease Sample Images for Instant Demonstration with Real Field Photography
   const sampleDiseases = [
     {
       id: "sample-tomato",
@@ -86,8 +86,9 @@ export default function DiseaseDiagnosisPage() {
       cropKey: "tomato",
       diseaseKey: "tomato-early-blight",
       hint: "tomato early blight alternaria",
-      imageSrc: "/samples/tomato-early-blight.svg",
+      imageSrc: "/samples/tomato-early-blight.jpg",
       description: language === "te" ? "వలయాకారపు టార్గెట్ బోర్డు మచ్చలు" : "Concentric target-board rings on leaves",
+      attribution: "Clemson Univ. / USDA Extension (CC BY 3.0)",
     },
     {
       id: "sample-blast",
@@ -97,8 +98,9 @@ export default function DiseaseDiagnosisPage() {
       cropKey: "paddy",
       diseaseKey: "paddy-blast",
       hint: "paddy leaf blast",
-      imageSrc: "/samples/paddy-leaf-blast.svg",
+      imageSrc: "/samples/paddy-leaf-blast.jpg",
       description: language === "te" ? "నూలుకండె ఆకారపు బూడిద మచ్చలు" : "Spindle-shaped elliptical lesions with gray center",
+      attribution: "Yulin Jia / USDA-ARS (Public Domain)",
     },
     {
       id: "sample-curl",
@@ -108,8 +110,9 @@ export default function DiseaseDiagnosisPage() {
       cropKey: "cotton",
       diseaseKey: "cotton-leaf-curl",
       hint: "cotton leaf curl",
-      imageSrc: "/samples/cotton-leaf-curl.svg",
+      imageSrc: "/samples/cotton-leaf-curl.jpg",
       description: language === "te" ? "పైకి ముడుచుకున్న ఈనెలు" : "Upward curling with vein thickening",
+      attribution: "G. Holmes / Bugwood Network (#1572354)",
     },
     {
       id: "sample-anthracnose",
@@ -119,8 +122,9 @@ export default function DiseaseDiagnosisPage() {
       cropKey: "chilli",
       diseaseKey: "chilli-anthracnose",
       hint: "chilli anthracnose",
-      imageSrc: "/samples/chilli-anthracnose.svg",
+      imageSrc: "/samples/chilli-anthracnose.jpg",
       description: language === "te" ? "గుండ్రని లోతు మచ్చలు" : "Circular sunken necrotic rot lesions",
+      attribution: "Buea Agro Survey (CC BY-SA 4.0)",
     },
   ];
 
@@ -241,22 +245,50 @@ export default function DiseaseDiagnosisPage() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-7 font-sans">
-      {/* Editorial Header */}
-      <div className="space-y-2">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-mint text-ink border border-[#b6c7a6]">
-          <ShieldAlert className="w-3.5 h-3.5 text-cobalt" />
-          <span>Integrated Pest Management (IPM) & Crop Protection • సస్యరక్షణ</span>
+      {/* Simplified, Clear Header */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-mint text-ink border border-[#b6c7a6]">
+            <ShieldAlert className="w-3.5 h-3.5 text-cobalt" />
+            <span>{language === "te" ? "సస్యరక్షణ & తెగుళ్ల నివారణ" : "Crop Disease & Protection"}</span>
+          </span>
+          <span className="text-[11px] font-mono text-muted border border-borderline px-2.5 py-0.5 rounded-full bg-white">
+            PJTSAU / CIB&RC Standards
+          </span>
         </div>
+
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-ink">
           {language === "te"
-            ? "పంట తెగుళ్ల గుర్తింపు & శాస్త్రీయ నివారణ"
-            : "Crop Disease Diagnosis & Weather-Aware Guidance"}
+            ? "పంట తెగుళ్ల గుర్తింపు & నివారణ"
+            : "Crop Disease & Protection Guidance"}
         </h1>
         <p className="text-xs sm:text-sm text-muted max-w-2xl font-normal leading-relaxed">
           {language === "te"
-            ? "ఆకులు మరియు పంట భాగాల ఫోటో ఆధారంగా శాస్త్రీయ వ్యాధి గుర్తింపు. PJTSAU నివారణ పద్ధతులు, 7 రోజుల వాతావరణ పిచికారీ క్యాలెండర్ మరియు సమీప మార్కెట్ల సమాచారం."
-            : "Scientifically grounded visual screening for leaf and crop symptoms under PJTSAU standards. Includes weather-safe spraying windows and verifiable local APMC produce mandis."}
+            ? "లక్షణాలు ఉన్న ఆకు ఫోటోను అప్‌లోడ్ చేయండి లేదా క్రింది నమూనాను ఎంచుకోండి. వ్యాధి గుర్తింపు, సురక్షిత పిచికారీ సమయం మరియు మందుల వివరాలు వెంటనే చూడండి."
+            : "Upload an affected leaf photo or pick a sample below to identify diseases, check safe spray timings, and view approved treatments."}
         </p>
+
+        {/* Optional Scientific Methodology Details */}
+        <details className="bg-white border border-borderline rounded-2xl p-3.5 text-xs text-muted shadow-xs cursor-pointer">
+          <summary className="font-medium text-ink select-none flex items-center justify-between">
+            <span className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-cobalt" />
+              <span>
+                {language === "te"
+                  ? "శాస్త్రీయ ప్రమాణాలు & మూలాలు (వివరాలు చూడండి)"
+                  : "Scientific Standards & Methodology Sources (Click to expand)"}
+              </span>
+            </span>
+            <span className="text-[10px] font-mono text-muted">▼ Details</span>
+          </summary>
+          <div className="mt-3 pt-3 border-t border-borderline space-y-2 leading-relaxed">
+            <p>
+              {language === "te"
+                ? "ఈ సలహాలు ప్రొఫెసర్ జయశంకర్ తెలంగాణ రాష్ట్ర వ్యవసాయ విశ్వవిద్యాలయం (PJTSAU) మరియు కేంద్ర పురుగుమందుల బోర్డు (CIB&RC) మార్గదర్శకాల ప్రకారం రూపొందించబడ్డాయి. రసాయన మందుల వాడకంలో తప్పనిసరిగా సూచించిన మోతాదు, రక్షణ పరికరాలు (PPE) మరియు నిరీక్షణ సమయం (PHI) పాటించాలి."
+                : "Diagnostics and treatments adhere strictly to Professor Jayashankar Telangana State Agricultural University (PJTSAU) agronomy packages and Central Insecticides Board & Registration Committee (CIB&RC) safe label claims. Pre-Harvest Intervals (PHI) and drift/rain safety rules are enforced."}
+            </p>
+          </div>
+        </details>
       </div>
 
       {/* Main Tab Segmented Control */}
@@ -665,17 +697,24 @@ export default function DiseaseDiagnosisPage() {
             </div>
           </div>
 
-          {/* Bottom Strip: 4 Clearly Labeled Disease Sample Images */}
+          {/* Bottom Strip: 4 Authentic Disease Sample Photos */}
           <div className="bg-white rounded-2xl p-6 border border-borderline shadow-[0_1px_4px_rgba(0,0,0,0.04)] space-y-4">
-            <div>
-              <span className="text-xs font-bold text-ink uppercase tracking-wider block">
-                {language === "te" ? "పరీక్షించడానికి నమూనా చిత్రాలు:" : "Demonstration Disease Sample Images:"}
-              </span>
-              <p className="text-[11px] text-muted">
-                {language === "te"
-                  ? "క్రింది ప్రామాణిక నమూనాలలో ఒకదాన్ని ఎంచుకుని ఫోటో విశ్లేషణ, నివారణ సూచనలు మరియు పిచికారీ క్యాలెండర్ పరిశీలించండి."
-                  : "Select any representative botanical sample below to test the full analysis pipeline, IPM treatment plan, and weather spray calendar."}
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-ink uppercase tracking-wider block">
+                    {language === "te" ? "ప్రామాణిక వ్యాధి నమూనా ఫోటోలు (నమూనా పరీక్ష):" : "Authentic Disease Reference Photos (Click to test):"}
+                  </span>
+                  <span className="text-[10px] font-mono text-cobalt bg-[#eef4ff] px-2 py-0.5 rounded border border-[#d0e1fd]">
+                    Validated Field Photography
+                  </span>
+                </div>
+                <p className="text-[11px] text-muted mt-0.5">
+                  {language === "te"
+                    ? "విశ్వసనీయ వ్యవసాయ పరిశోధనా సంస్థల నుండి సేకరించిన నిజమైన ఫోటోలు. విశ్లేషణ మరియు నివారణ సూచనలను పరిశీలించడానికి క్లిక్ చేయండి."
+                    : "Authentic photographs from verified agricultural pathology archives. Test the full screening pipeline, IPM treatment plan, and weather spray calendar."}
+                </p>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
@@ -686,14 +725,17 @@ export default function DiseaseDiagnosisPage() {
                   className="group rounded-xl border border-borderline hover:border-ink bg-paper hover:bg-white p-3.5 transition-all cursor-pointer flex flex-col justify-between space-y-3"
                 >
                   <div className="space-y-2">
-                    <div className="relative w-full h-32 rounded-lg overflow-hidden border border-borderline/80 bg-white">
+                    <div className="relative w-full h-36 rounded-lg overflow-hidden border border-borderline/80 bg-neutral-900">
                       <img
                         src={s.imageSrc}
-                        alt={s.label}
+                        alt={`Authentic photo of ${s.label}`}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
-                      <span className="absolute bottom-1.5 left-1.5 text-[9px] font-mono uppercase bg-[#141414] text-white px-1.5 py-0.5 rounded">
+                      <span className="absolute bottom-1.5 left-1.5 text-[9px] font-mono uppercase bg-[#141414]/90 text-white px-1.5 py-0.5 rounded backdrop-blur-xs">
                         {s.cropName}
+                      </span>
+                      <span className="absolute top-1.5 right-1.5 text-[8.5px] font-sans font-medium bg-white/90 text-ink px-1.5 py-0.5 rounded shadow-xs">
+                        {language === "te" ? "నిజమైన ఫోటో" : "Authentic Photo"}
                       </span>
                     </div>
 
@@ -704,6 +746,9 @@ export default function DiseaseDiagnosisPage() {
                       <p className="text-[11px] text-muted line-clamp-1 mt-0.5">
                         {s.description}
                       </p>
+                      <span className="text-[9.5px] text-muted/80 block mt-1 line-clamp-1 font-mono">
+                        Src: {s.attribution}
+                      </span>
                     </div>
                   </div>
 

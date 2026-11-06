@@ -12,7 +12,18 @@ export async function POST(req: NextRequest) {
       vehicleDetails,
       weighbridgeData,
       counterPrice,
+      role = "farmer",
     } = body;
+
+    const userRole = req.headers.get("x-user-role") || role;
+
+    // Backend Role Enforcement
+    if (action === "assign_vehicle" && userRole === "farmer") {
+      return NextResponse.json(
+        { success: false, error: "Access denied: Only buyers or logistics coordinators can assign transport vehicles." },
+        { status: 403 }
+      );
+    }
 
     const supabase = await createServerSupabaseClient();
 

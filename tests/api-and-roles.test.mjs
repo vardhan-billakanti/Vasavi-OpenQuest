@@ -33,6 +33,15 @@ test("Localization: Telugu and English dictionary completeness", () => {
   assert.equal(t("navHome", "en"), "Home");
 });
 
+test("Buyer Portal & Residue Navigation: Dictionary and Role Keys", () => {
+  assert.equal(t("navResidue", "te"), "పంట వ్యర్థాలు");
+  assert.equal(t("navResidue", "en"), "Crop Residue");
+  assert.equal(t("navBuyer", "te"), "కొనుగోలుదారు పోర్టల్");
+  assert.equal(t("navBuyer", "en"), "Buyer Portal");
+  assert.equal(t("roleBuyer", "en"), "Buyer Portal");
+  assert.equal(t("roleFarmer", "en"), "Farmer Portal");
+});
+
 test("Agronomic Baseline: Pulses / Red Gram low C:N decomposition", () => {
   const pulses = CROP_RESIDUE_SPECS.pulses;
   assert.ok(pulses.carbonNitrogenRatio < 35, "Pulses should have low C:N ratio (<35:1) allowing rapid natural breakdown");

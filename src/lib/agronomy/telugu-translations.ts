@@ -19,7 +19,9 @@ export const DICTIONARY: Record<string, { te: string; en: string }> = {
   // Navigation
   navHome: { te: "ప్రధాన పేజీ", en: "Home" },
   homeButton: { te: "హోమ్", en: "Home" },
-  navDisease: { te: "పంట తెగుళ్లు", en: "Crop Disease" },
+  navDisease: { te: "పంట రక్షణ", en: "Crop Disease" },
+  navResidue: { te: "పంట వ్యర్థాలు", en: "Crop Residue" },
+  navBuyer: { te: "కొనుగోలుదారు పోర్టల్", en: "Buyer Portal" },
   navIdentify: { te: "వ్యర్థాల గుర్తింపు", en: "Identify Residue" },
   navEstimate: { te: "పరిమాణం & గణన", en: "Quantity Estimate" },
   navRecommendations: { te: "నేల ఆధారిత సలహాలు", en: "Soil Recommendations" },

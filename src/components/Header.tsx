@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { SupportedLanguage, t } from "@/lib/agronomy/telugu-translations";
 import { Menu, X, ArrowUpRight, Home } from "lucide-react";
 
@@ -21,22 +21,68 @@ export const Header = React.memo(function Header({
   onRoleChange,
 }: HeaderProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navLinks = useMemo(
-    () => [
-      { href: "/disease", label: language === "te" ? "పంట వ్యాధులు" : "Crop Disease" },
-      { href: "/residue/identify", label: language === "te" ? "గుర్తింపు" : "Identify" },
-      { href: "/residue/estimate", label: language === "te" ? "గణన" : "Estimate" },
-      { href: "/residue/recommendations", label: language === "te" ? "సలహాలు" : "Guidance" },
-      { href: "/residue/value", label: language === "te" ? "విలువ" : "Value" },
-      { href: "/marketplace", label: language === "te" ? "మార్కెట్" : "Marketplace" },
-      { href: "/marketplace/orders", label: language === "te" ? "ఆర్డర్లు" : "Orders" },
+  const handleRoleChange = (newRole: "farmer" | "buyer" | "agronomist") => {
+    onRoleChange(newRole);
+    if (newRole === "buyer") {
+      if (
+        pathname !== "/buyer" &&
+        pathname !== "/marketplace" &&
+        !pathname.startsWith("/marketplace/orders") &&
+        pathname !== "/impact"
+      ) {
+        router.push("/buyer");
+      }
+    } else if (newRole === "farmer") {
+      if (pathname === "/buyer") {
+        router.push("/residue");
+      }
+    }
+  };
+
+  const navLinks = useMemo(() => {
+    if (activeRole === "buyer") {
+      return [
+        { href: "/buyer", label: language === "te" ? "కొనుగోలుదారు పోర్టల్" : "Buyer Portal" },
+        { href: "/marketplace", label: language === "te" ? "వ్యర్థాల కొనుగోలు" : "Browse Residue" },
+        { href: "/marketplace/orders", label: language === "te" ? "ఆర్డర్లు & రవాణా" : "Orders & Logistics" },
+        { href: "/impact", label: language === "te" ? "ఉద్గారాల నివేదిక" : "Impact" },
+      ];
+    }
+    return [
+      { href: "/disease", label: language === "te" ? "పంట రక్షణ" : "Crop Disease" },
+      { href: "/residue", label: language === "te" ? "పంట వ్యర్థాలు" : "Crop Residue" },
       { href: "/soil", label: language === "te" ? "నేల ఆరోగ్యం" : "Soil Health" },
       { href: "/impact", label: language === "te" ? "ప్రభావం" : "Impact" },
-    ],
-    [language]
-  );
+    ];
+  }, [language, activeRole]);
+
+  const isLinkActive = (href: string) => {
+    if (href === "/residue") {
+      return pathname === "/residue" || pathname.startsWith("/residue/") || (activeRole !== "buyer" && pathname.startsWith("/marketplace"));
+    }
+    if (href === "/disease") {
+      return pathname.startsWith("/disease");
+    }
+    if (href === "/soil") {
+      return pathname.startsWith("/soil");
+    }
+    if (href === "/impact") {
+      return pathname.startsWith("/impact");
+    }
+    if (href === "/buyer") {
+      return pathname === "/buyer";
+    }
+    if (href === "/marketplace") {
+      return pathname === "/marketplace";
+    }
+    if (href === "/marketplace/orders") {
+      return pathname.startsWith("/marketplace/orders");
+    }
+    return pathname === href;
+  };
 
   return (
     <header className="relative z-40 w-full border-b border-borderline bg-paper">
@@ -79,7 +125,7 @@ export const Header = React.memo(function Header({
         {/* Center: Underline Sweep Navigation */}
         <nav className="hidden lg:flex items-center gap-5 xl:gap-7" aria-label="Main navigation">
           {navLinks.map((link) => {
-            const isActive = pathname === link.href;
+            const isActive = isLinkActive(link.href);
             return (
               <Link
                 key={link.href}
@@ -122,7 +168,7 @@ export const Header = React.memo(function Header({
           <div className="hidden sm:inline-flex items-center">
             <select
               value={activeRole}
-              onChange={(e) => onRoleChange(e.target.value as any)}
+              onChange={(e) => handleRoleChange(e.target.value as any)}
               className="h-9 px-3 border border-ink text-xs font-medium bg-transparent text-ink cursor-pointer focus:outline-none"
             >
               <option value="farmer">
@@ -168,12 +214,12 @@ export const Header = React.memo(function Header({
             <span className="text-muted">{language === "te" ? "పాత్ర ఎంపిక:" : "Active Role:"}</span>
             <select
               value={activeRole}
-              onChange={(e) => onRoleChange(e.target.value as any)}
+              onChange={(e) => handleRoleChange(e.target.value as any)}
               className="border border-borderline px-2 py-1 text-xs bg-white text-ink"
             >
-              <option value="farmer">రైతు (Farmer)</option>
-              <option value="buyer">కొనుగోలుదారు (Buyer)</option>
-              <option value="agronomist">నిపుణుడు (Agronomist)</option>
+              <option value="farmer">{language === "te" ? "రైతు (Farmer)" : "Farmer Portal"}</option>
+              <option value="buyer">{language === "te" ? "కొనుగోలుదారు (Buyer)" : "Buyer Portal"}</option>
+              <option value="agronomist">{language === "te" ? "నిపుణుడు (Agronomist)" : "Agronomist"}</option>
             </select>
           </div>
 
@@ -184,7 +230,7 @@ export const Header = React.memo(function Header({
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
                 className={`px-3 py-2 text-xs font-medium border ${
-                  pathname === link.href
+                  isLinkActive(link.href)
                     ? "border-ink bg-ink text-white"
                     : "border-borderline bg-white text-ink hover:border-ink"
                 }`}

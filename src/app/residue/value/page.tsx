@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useApp } from "@/components/AppContext";
+import { ResidueTabNav } from "@/components/ResidueTabNav";
 import { calculateResidueFinancialPlan, BENCHMARK_RATES } from "@/lib/agronomy/financial-models";
 import { CROP_RESIDUE_SPECS } from "@/lib/agronomy/rpr-constants";
 import {
@@ -73,22 +74,25 @@ function ValueAndAllocationContent() {
 
   return (
     <div className="max-w-[1240px] mx-auto space-y-10">
-      {/* Header */}
+      {/* Simplified Header */}
       <div className="space-y-3 pb-6 border-b border-borderline">
-        <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
-          <span>04. VALUE & SPLIT</span>
+        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
+          <span>03. CROP RESIDUE</span>
           <span>•</span>
-          <span>Economic Planning Model</span>
+          <span>Step 3 of 4: Value & Allocation</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-ink">
-          {language === "te" ? "వ్యర్థాల విలువ & విభజన ప్రణాళిక (Value & Split Planner)" : "Residue Value Intelligence & Split Planner"}
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
+          {language === "te" ? "వ్యర్థాల విలువ & విభజన ప్రణాళిక" : "Residue Value & Allocation Planner"}
         </h1>
-        <p className="text-sm text-[#41413f] max-w-2xl leading-relaxed">
+        <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
           {language === "te"
             ? "కొంత భాగాన్ని పొలంలోనే ఉంచి సేంద్రియ బలాన్ని పొందండి, మిగిలిన భాగాన్ని కొనుగోలుదారులకు అమ్మి నగదు సంపాదించండి."
-            : "Financial modeling comparing in-situ nutrient retention vs ex-situ biomass sale cashflow."}
+            : "Plan how much residue to retain in field for soil health versus selling to verified biomass off-takers."}
         </p>
       </div>
+
+      {/* Unified Residue Navigation Tabs */}
+      <ResidueTabNav language={language} activeTab="value" />
 
       {/* Valuation Methodology Notice */}
       <details className="card-editorial p-3.5 bg-[#fbfbf9] text-xs text-[#41413f] cursor-pointer">

@@ -68,12 +68,12 @@ export default function SoilHealthPage() {
             <span>{language === "te" ? "నేల ఆరోగ్యం & కర్బన పర్యవేక్షణ" : "Soil Health & Carbon Tracking"}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em] text-ink">
-            {language === "te" ? "నేల ఆరోగ్యం & పోషకాల పర్యవేక్షణ" : "Soil Health History & Longitudinal Trends"}
+            {language === "te" ? "నేల ఆరోగ్యం & కర్బన పర్యవేక్షణ" : "Soil Health & Carbon Tracking"}
           </h1>
           <p className="text-sm text-muted max-w-2xl font-normal leading-relaxed">
             {language === "te"
-              ? "ధృవీకరించిన నేల పరీక్షల రికార్డులను నిల్వ చేయండి. ఒకే పొలానికి చెందిన కాలక్రమ ధోరణులను పరిశీలించండి."
-              : "Store certified lab reports and track longitudinal soil organic carbon & NPK trends across strictly comparable testing cycles."}
+              ? "ధృవీకరించిన నేల పరీక్షల రికార్డులను మరియు సేంద్రియ కర్బనం (SOC), పోషకాల మార్పులను పర్యవేక్షించండి."
+              : "Track soil organic carbon (SOC) and nutrient changes across verified testing cycles."}
           </p>
         </div>
 

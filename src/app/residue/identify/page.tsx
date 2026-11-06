@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/AppContext";
+import { ResidueTabNav } from "@/components/ResidueTabNav";
 import { CROP_RESIDUE_SPECS } from "@/lib/agronomy/rpr-constants";
 import {
   Camera,
@@ -167,22 +168,25 @@ export default function IdentifyResiduePage() {
 
   return (
     <div className="max-w-[1240px] mx-auto space-y-10">
-      {/* Editorial Header */}
+      {/* Simplified Header */}
       <div className="space-y-3 pb-6 border-b border-borderline">
-        <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
-          <span>01. IDENTIFY</span>
+        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
+          <span>01. CROP RESIDUE</span>
           <span>•</span>
-          <span>Crop Residue Visual Analysis</span>
+          <span>Step 1 of 4: Identification</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-ink">
-          {language === "te" ? "పంట వ్యర్థాల గుర్తింపు (Residue Identification)" : "Crop Residue Visual Identification"}
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
+          {language === "te" ? "పంట వ్యర్థాల గుర్తింపు" : "Crop Residue Identification"}
         </h1>
-        <p className="text-sm text-[#41413f] max-w-2xl leading-relaxed">
+        <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
           {language === "te"
-            ? "మీ పొలంలోని గడ్డి లేదా కొయ్యల ఫోటోను అప్‌లోడ్ చేయండి. AI మోడల్ పంట రకం మరియు రూపాన్ని విశ్లేషిస్తుంది. మీరు ఫలితాన్ని సరిచూసుకోవచ్చు."
-            : "Upload field photography. A configured vision service classifies residue categories and physical form. You maintain full control to confirm or correct."}
+            ? "పొలం ఫోటోను అప్‌లోడ్ చేయండి లేదా నమూనాను ఎంచుకుని పంట రకం, కొయ్యల ఎత్తు మరియు రూపాన్ని వెంటనే గుర్తించండి."
+            : "Upload field photo or select a benchmark to identify crop type, stubble height, and form."}
         </p>
       </div>
+
+      {/* Unified Residue Navigation Tabs */}
+      <ResidueTabNav language={language} activeTab="identify" />
 
       {/* Mandatory Engineering Constraint Alert */}
       <div className="card-editorial p-4 flex items-start gap-3 bg-[#fbfbf9] text-xs text-[#41413f]">
