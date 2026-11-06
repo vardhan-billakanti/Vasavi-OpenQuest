@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AppProvider, useApp } from "./AppContext";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
+import { RythuMithraChat } from "./RythuMithraChat";
 
 function ShellContent({ children }: { children: React.ReactNode }) {
   const { language, setLanguage, activeRole, setActiveRole } = useApp();
@@ -29,6 +30,8 @@ function ShellContent({ children }: { children: React.ReactNode }) {
         </div>
       </main>
       <Footer language={language} />
+      {/* Floating Global Rythu Mithra Assistant */}
+      <RythuMithraChat />
     </div>
   );
 }

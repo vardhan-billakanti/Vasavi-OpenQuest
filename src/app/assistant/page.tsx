@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useApp } from "@/components/AppContext";
 import {
   MessageSquareQuote,
@@ -26,10 +27,17 @@ interface ChatMessage {
   timestamp: string;
   provider?: string;
   isLiveAI?: boolean;
+  action?: {
+    type: "navigate";
+    label: string;
+    href: string;
+    autoNavigate?: boolean;
+  };
 }
 
 export default function RegionalAssistantPage() {
-  const { language } = useApp();
+  const { language, activeRole } = useApp();
+  const router = useRouter();
 
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -147,6 +155,8 @@ export default function RegionalAssistantPage() {
         body: JSON.stringify({
           messages: updated.map((m) => ({ role: m.role, content: m.content })),
           language,
+          currentPage: "/assistant",
+          userRole: activeRole,
           userContext: {
             farmName: "K. Malla Reddy Farm",
             district: "Siddipet, Telangana",
@@ -167,8 +177,15 @@ export default function RegionalAssistantPage() {
           timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
           provider: json.provider,
           isLiveAI: json.isLiveAI,
+          action: json.action,
         };
         setMessages([...updated, botMsg]);
+
+        if (json.action?.autoNavigate && json.action.href) {
+          setTimeout(() => {
+            router.push(json.action.href);
+          }, 900);
+        }
       }
     } catch (err) {
       console.error("Chat error:", err);
@@ -198,6 +215,14 @@ export default function RegionalAssistantPage() {
     {
       te: "పత్తి కట్టెను పొలంలో ఉంచవచ్చా? గులాబీ రంగు పురుగు నివారణ ఏమిటి?",
       en: "Can I leave cotton stalks in field? How to manage pink bollworm risk?",
+    },
+    {
+      te: "కొనుగోలుదారు పోర్టల్ తెరవండి (Open Buyer Portal)",
+      en: "Take me to the Buyer Portal",
+    },
+    {
+      te: "పంట వ్యర్థాల పరిమాణం లెక్కించండి (Estimate Residue)",
+      en: "Open Quantity Estimator for my harvest",
     },
     {
       te: "గజ్వేల్ మరియు సిద్దిపేట మార్కెట్లలో ప్రస్తుత ధాన్యం ధరలు ఏమిటి?",
@@ -319,6 +344,19 @@ export default function RegionalAssistantPage() {
                     }`}
                   >
                     <div className="whitespace-pre-line font-sans">{m.content}</div>
+
+                    {/* Navigation Action Button */}
+                    {m.action && (
+                      <div className="pt-2">
+                        <button
+                          onClick={() => router.push(m.action!.href)}
+                          className="btn-editorial-primary text-xs py-1.5 px-3.5 inline-flex items-center gap-1.5 shadow-xs"
+                        >
+                          <span>{m.action.label}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
 
                     <div className="flex items-center justify-between gap-4 pt-1 text-[10px] opacity-60">
                       <span className="font-mono">{m.timestamp}</span>
