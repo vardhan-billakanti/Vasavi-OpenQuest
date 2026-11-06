@@ -6,8 +6,8 @@ import { SupportedLanguage } from "@/lib/agronomy/telugu-translations";
 interface AppContextType {
   language: SupportedLanguage;
   setLanguage: (lang: SupportedLanguage) => void;
-  activeRole: "farmer" | "buyer" | "agronomist";
-  setActiveRole: (role: "farmer" | "buyer" | "agronomist") => void;
+  activeRole: "farmer" | "buyer";
+  setActiveRole: (role: "farmer" | "buyer") => void;
   userDistrict: string;
   setUserDistrict: (district: string) => void;
 }
@@ -16,7 +16,7 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<SupportedLanguage>("te");
-  const [activeRole, setActiveRoleState] = useState<"farmer" | "buyer" | "agronomist">("farmer");
+  const [activeRole, setActiveRoleState] = useState<"farmer" | "buyer">("farmer");
   const [userDistrict, setUserDistrictState] = useState("Siddipet");
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setLanguageState(savedLang);
       }
       const savedRole = localStorage.getItem("ks_role") as any;
-      if (savedRole === "farmer" || savedRole === "buyer" || savedRole === "agronomist") {
+      if (savedRole === "farmer" || savedRole === "buyer") {
         setActiveRoleState(savedRole);
       }
       const savedDistrict = localStorage.getItem("ks_district");
@@ -45,7 +45,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, []);
 
-  const setActiveRole = useCallback((role: "farmer" | "buyer" | "agronomist") => {
+  const setActiveRole = useCallback((role: "farmer" | "buyer") => {
     setActiveRoleState(role);
     try {
       localStorage.setItem("ks_role", role);

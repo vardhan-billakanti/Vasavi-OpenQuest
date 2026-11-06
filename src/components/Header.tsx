@@ -10,8 +10,8 @@ import { Menu, X, ArrowUpRight, Home } from "lucide-react";
 interface HeaderProps {
   language: SupportedLanguage;
   onLanguageChange: (lang: SupportedLanguage) => void;
-  activeRole: "farmer" | "buyer" | "agronomist";
-  onRoleChange: (role: "farmer" | "buyer" | "agronomist") => void;
+  activeRole: "farmer" | "buyer";
+  onRoleChange: (role: "farmer" | "buyer") => void;
 }
 
 export const Header = React.memo(function Header({
@@ -24,7 +24,7 @@ export const Header = React.memo(function Header({
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleRoleChange = (newRole: "farmer" | "buyer" | "agronomist") => {
+  const handleRoleChange = (newRole: "farmer" | "buyer") => {
     onRoleChange(newRole);
     if (newRole === "buyer") {
       if (
@@ -37,7 +37,7 @@ export const Header = React.memo(function Header({
       }
     } else if (newRole === "farmer") {
       if (pathname === "/buyer") {
-        router.push("/residue");
+        router.push("/residue/identify");
       }
     }
   };
@@ -53,15 +53,18 @@ export const Header = React.memo(function Header({
     }
     return [
       { href: "/disease", label: language === "te" ? "పంట రక్షణ" : "Crop Disease" },
-      { href: "/residue", label: language === "te" ? "పంట వ్యర్థాలు" : "Crop Residue" },
+      { href: "/residue/identify", label: language === "te" ? "పంట వ్యర్థాలు" : "Crop Residue" },
       { href: "/soil", label: language === "te" ? "నేల ఆరోగ్యం" : "Soil Health" },
       { href: "/impact", label: language === "te" ? "ప్రభావం" : "Impact" },
     ];
   }, [language, activeRole]);
 
   const isLinkActive = (href: string) => {
-    if (href === "/residue") {
-      return pathname === "/residue" || pathname.startsWith("/residue/") || (activeRole !== "buyer" && pathname.startsWith("/marketplace"));
+    if (href === "/residue/identify" || href === "/residue") {
+      return (
+        pathname.startsWith("/residue") ||
+        (activeRole !== "buyer" && pathname.startsWith("/marketplace"))
+      );
     }
     if (href === "/disease") {
       return pathname.startsWith("/disease");
@@ -177,9 +180,6 @@ export const Header = React.memo(function Header({
               <option value="buyer">
                 {language === "te" ? "కొనుగోలుదారు (Buyer)" : "Buyer Portal"}
               </option>
-              <option value="agronomist">
-                {language === "te" ? "నిపుణుడు (Expert)" : "Agronomist"}
-              </option>
             </select>
           </div>
 
@@ -219,7 +219,6 @@ export const Header = React.memo(function Header({
             >
               <option value="farmer">{language === "te" ? "రైతు (Farmer)" : "Farmer Portal"}</option>
               <option value="buyer">{language === "te" ? "కొనుగోలుదారు (Buyer)" : "Buyer Portal"}</option>
-              <option value="agronomist">{language === "te" ? "నిపుణుడు (Agronomist)" : "Agronomist"}</option>
             </select>
           </div>
 

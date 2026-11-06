@@ -82,41 +82,23 @@ export default function SoilHealthPage() {
           className="btn-editorial-primary text-xs py-3 px-6 shrink-0 self-start sm:self-auto flex items-center gap-2"
         >
           <Plus className="w-4 h-4" />
-          <span>{language === "te" ? "కొత్త నేల పరీక్ష నమోదు" : "Record Certified Soil Test"}</span>
+          <span>{language === "te" ? "కొత్త నేల పరీక్ష నమోదు" : "Record Soil Test"}</span>
         </button>
       </div>
 
-      {/* Agronomic Testing Guidance (Expandable Details) */}
-      <details className="bg-[#fffbf0] border border-[#f0debe] rounded-2xl p-4 text-xs text-ink cursor-pointer">
-        <summary className="flex items-center justify-between select-none">
-          <div className="flex items-center gap-2.5 font-medium">
-            <ShieldAlert className="w-4 h-4 text-cobalt shrink-0" />
-            <span className="font-semibold text-ink uppercase text-[11px] tracking-wider">
-              {language === "te" ? "వ్యవసాయ మార్గదర్శకాలు (Testing Guidelines)" : "Agronomic Testing Standards & Plot Comparability"}
-            </span>
-          </div>
-          <span className="font-mono text-[10px] text-muted">▼ Details</span>
-        </summary>
-        <p className="mt-3 pt-3 border-t border-[#f0debe] text-muted leading-relaxed">
-          {language === "te"
-            ? "నేల సేంద్రియ కర్బనం మరియు పోషకాల సమతుల్యత కాలానుగుణ వర్షపాతం, సాగు పద్ధతులు మరియు పంటల మార్పిడిపై ఆధారపడి ఉంటాయి. ఖచ్చితమైన ధోరణుల విశ్లేషణ కోసం ఒకే పొలం మరియు ప్రామాణిక ల్యాబ్ పరీక్షల ఫలితాలు సరిపోల్చబడతాయి."
-            : "Soil biological properties and organic carbon fluctuate with seasonal rainfall, tillage practices, and crop rotation over multi-year cycles. Trends are benchmarked across comparable plot samples and certified laboratory records."}
-        </p>
-      </details>
-
-      {/* Comparable Trend Highlights Card */}
+      {/* Field Trend Highlights Card */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-borderline shadow-[0_4px_24px_rgba(27,27,27,0.04)] space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-borderline">
           <div className="space-y-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-              Longitudinal Field Trend • East Field Plot #01 (Siddipet)
+              Field History • East Field (Siddipet)
             </span>
             <h3 className="font-semibold text-xl text-ink tracking-[-0.03em]">
-              Soil Organic Carbon (OC %) Multi-Year Progression
+              {language === "te" ? "సేంద్రియ కర్బనం (OC %) పురోగతి" : "Soil Organic Carbon (OC %) Progression"}
             </h3>
           </div>
           <span className="text-xs bg-paper border border-borderline text-ink px-3 py-1 rounded-full font-mono font-medium self-start sm:self-auto">
-            {tests.length} Comparable Cycles Verified
+            {tests.length} Cycles Recorded
           </span>
         </div>
 
@@ -192,7 +174,7 @@ export default function SoilHealthPage() {
           <h4 className="font-semibold text-xs uppercase tracking-wider text-ink">
             {language === "te" ? "నమోదైన నేల పరీక్షల రికార్డులు" : "Certified Lab Test Records"}
           </h4>
-          <span className="text-muted text-[11px] font-normal">Standardized to PJTSAU Soil Health Card format</span>
+          <span className="text-muted text-[11px] font-normal">Standard Soil Health Card format</span>
         </div>
 
         <div className="overflow-x-auto">

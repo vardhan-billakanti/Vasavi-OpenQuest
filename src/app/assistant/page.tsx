@@ -272,18 +272,6 @@ export default function RegionalAssistantPage() {
                 <span className="font-mono font-medium text-ink">6.2 Tons</span>
               </div>
             </div>
-
-            <details className="pt-3 border-t border-borderline text-[11px] text-muted space-y-1 cursor-pointer">
-              <summary className="font-semibold text-ink text-[10px] uppercase tracking-wider flex items-center justify-between select-none">
-                <span>Agronomic Research Sources</span>
-                <span className="font-mono text-[9px]">▼</span>
-              </summary>
-              <div className="pt-2 space-y-1">
-                <p>• ICAR-CRIDA Bulletin No. 44 (Rainfed Residues)</p>
-                <p>• PJTSAU Crop Production & Soils Manual</p>
-                <p>• CPCB National Clean Air Biomass Protocols</p>
-              </div>
-            </details>
           </div>
 
           {/* Quick Questions Pills */}

@@ -15,6 +15,7 @@ import {
   HelpCircle,
   ArrowRight,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Info,
   RefreshCw,
@@ -188,19 +189,14 @@ export default function IdentifyResiduePage() {
       {/* Unified Residue Navigation Tabs */}
       <ResidueTabNav language={language} activeTab="identify" />
 
-      {/* Mandatory Engineering Constraint Alert */}
-      <div className="card-editorial p-4 flex items-start gap-3 bg-[#fbfbf9] text-xs text-[#41413f]">
-        <ShieldAlert className="w-4 h-4 text-vermilion shrink-0 mt-0.5" />
-        <div className="space-y-0.5">
-          <strong className="font-semibold text-ink">
-            {language === "te" ? "శాస్త్రీయ నిబంధన:" : "Scientific Precaution:"}
-          </strong>
-          <span className="block leading-relaxed">
-            {language === "te"
-              ? "ఫోటో ద్వారా కేవలం పంట రకం మరియు భౌతిక రూపాన్ని మాత్రమే గుర్తించవచ్చు. ఖచ్చితమైన బరువు (టన్నులు) కోసం తదుపరి దశలో మీ పొలం విస్తీర్ణం మరియు దిగుబడి నమోదు చేయాలి."
-              : "A photograph alone provides visual identification only; it cannot prove exact field mass. Total workable dry tonnage requires farmer-entered field area and grain yield in Step 2."}
-          </span>
-        </div>
+      {/* Friendly Field Notice */}
+      <div className="card-editorial p-3.5 flex items-center gap-2.5 bg-[#fbfbf9] text-xs text-[#41413f]">
+        <ShieldCheck className="w-4 h-4 text-cobalt shrink-0" />
+        <span>
+          {language === "te"
+            ? "గమనిక: ఫోటో ద్వారా పంట రకం మరియు రూపాన్ని గుర్తిస్తాము. ఖచ్చితమైన టన్నుల కోసం తదుపరి దశలో పొలం విస్తీర్ణం నమోదు చేయండి."
+            : "Note: Photo identifies the crop and residue form. Enter your field acreage in Step 2 to calculate exact tonnage."}
+        </span>
       </div>
 
       {/* Main Grid */}

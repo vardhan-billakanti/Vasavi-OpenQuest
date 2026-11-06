@@ -247,48 +247,23 @@ export default function DiseaseDiagnosisPage() {
     <div className="max-w-6xl mx-auto space-y-7 font-sans">
       {/* Simplified, Clear Header */}
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-mint text-ink border border-[#b6c7a6]">
             <ShieldAlert className="w-3.5 h-3.5 text-cobalt" />
             <span>{language === "te" ? "సస్యరక్షణ & తెగుళ్ల నివారణ" : "Crop Disease & Protection"}</span>
-          </span>
-          <span className="text-[11px] font-mono text-muted border border-borderline px-2.5 py-0.5 rounded-full bg-white">
-            PJTSAU / CIB&RC Standards
           </span>
         </div>
 
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-ink">
           {language === "te"
             ? "పంట తెగుళ్ల గుర్తింపు & నివారణ"
-            : "Crop Disease & Protection Guidance"}
+            : "Crop Disease Diagnosis & Guidance"}
         </h1>
         <p className="text-xs sm:text-sm text-muted max-w-2xl font-normal leading-relaxed">
           {language === "te"
             ? "లక్షణాలు ఉన్న ఆకు ఫోటోను అప్‌లోడ్ చేయండి లేదా క్రింది నమూనాను ఎంచుకోండి. వ్యాధి గుర్తింపు, సురక్షిత పిచికారీ సమయం మరియు మందుల వివరాలు వెంటనే చూడండి."
             : "Upload an affected leaf photo or pick a sample below to identify diseases, check safe spray timings, and view approved treatments."}
         </p>
-
-        {/* Optional Scientific Methodology Details */}
-        <details className="bg-white border border-borderline rounded-2xl p-3.5 text-xs text-muted shadow-xs cursor-pointer">
-          <summary className="font-medium text-ink select-none flex items-center justify-between">
-            <span className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-cobalt" />
-              <span>
-                {language === "te"
-                  ? "శాస్త్రీయ ప్రమాణాలు & మూలాలు (వివరాలు చూడండి)"
-                  : "Scientific Standards & Methodology Sources (Click to expand)"}
-              </span>
-            </span>
-            <span className="text-[10px] font-mono text-muted">▼ Details</span>
-          </summary>
-          <div className="mt-3 pt-3 border-t border-borderline space-y-2 leading-relaxed">
-            <p>
-              {language === "te"
-                ? "ఈ సలహాలు ప్రొఫెసర్ జయశంకర్ తెలంగాణ రాష్ట్ర వ్యవసాయ విశ్వవిద్యాలయం (PJTSAU) మరియు కేంద్ర పురుగుమందుల బోర్డు (CIB&RC) మార్గదర్శకాల ప్రకారం రూపొందించబడ్డాయి. రసాయన మందుల వాడకంలో తప్పనిసరిగా సూచించిన మోతాదు, రక్షణ పరికరాలు (PPE) మరియు నిరీక్షణ సమయం (PHI) పాటించాలి."
-                : "Diagnostics and treatments adhere strictly to Professor Jayashankar Telangana State Agricultural University (PJTSAU) agronomy packages and Central Insecticides Board & Registration Committee (CIB&RC) safe label claims. Pre-Harvest Intervals (PHI) and drift/rain safety rules are enforced."}
-            </p>
-          </div>
-        </details>
       </div>
 
       {/* Main Tab Segmented Control */}
@@ -441,10 +416,10 @@ export default function DiseaseDiagnosisPage() {
                 <div className="py-16 text-center space-y-3">
                   <RefreshCw className="w-8 h-8 text-ink animate-spin mx-auto" />
                   <p className="text-sm font-semibold text-ink">
-                    {language === "te" ? "లక్షణాలను విశ్లేషిస్తోంది..." : "Screening leaf symptoms & pathogen morphology..."}
+                    {language === "te" ? "లక్షణాలను విశ్లేషిస్తోంది..." : "Screening leaf symptoms..."}
                   </p>
                   <p className="text-xs text-muted">
-                    Comparing visual markers against PJTSAU and CIB&RC diagnostic standards.
+                    {language === "te" ? "తగిన నివారణ మార్గాలను గుర్తిస్తున్నాము." : "Analyzing image and matching approved remedies."}
                   </p>
                 </div>
               ) : !diagnosisResult ? (
@@ -688,7 +663,7 @@ export default function DiseaseDiagnosisPage() {
                         <span className="capitalize">{activeDisease.pathogenType}</span> (Favorable: {activeDisease.favorableWeatherConditions.tempMinC}–{activeDisease.favorableWeatherConditions.tempMaxC}°C, {activeDisease.favorableWeatherConditions.minHumidityPct}%+ RH)
                       </p>
                       <p className="text-[11px] text-muted italic">
-                        Visual screening aid grounded in PJTSAU and ICAR crop protection manuals.
+                        Standard agricultural extension guidelines.
                       </p>
                     </div>
                   </details>
@@ -697,22 +672,17 @@ export default function DiseaseDiagnosisPage() {
             </div>
           </div>
 
-          {/* Bottom Strip: 4 Authentic Disease Sample Photos */}
+          {/* Bottom Strip: 4 Disease Sample Photos */}
           <div className="bg-white rounded-2xl p-6 border border-borderline shadow-[0_1px_4px_rgba(0,0,0,0.04)] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-ink uppercase tracking-wider block">
-                    {language === "te" ? "ప్రామాణిక వ్యాధి నమూనా ఫోటోలు (నమూనా పరీక్ష):" : "Authentic Disease Reference Photos (Click to test):"}
-                  </span>
-                  <span className="text-[10px] font-mono text-cobalt bg-[#eef4ff] px-2 py-0.5 rounded border border-[#d0e1fd]">
-                    Validated Field Photography
-                  </span>
-                </div>
+                <span className="text-xs font-bold text-ink uppercase tracking-wider block">
+                  {language === "te" ? "నమూనా ఫోటోలు (పరీక్షించడానికి ఎంచుకోండి):" : "Sample Disease Photos (Click to test):"}
+                </span>
                 <p className="text-[11px] text-muted mt-0.5">
                   {language === "te"
-                    ? "విశ్వసనీయ వ్యవసాయ పరిశోధనా సంస్థల నుండి సేకరించిన నిజమైన ఫోటోలు. విశ్లేషణ మరియు నివారణ సూచనలను పరిశీలించడానికి క్లిక్ చేయండి."
-                    : "Authentic photographs from verified agricultural pathology archives. Test the full screening pipeline, IPM treatment plan, and weather spray calendar."}
+                    ? "లక్షణాలు మరియు నివారణ పద్ధతులను తక్షణమే పరిశీలించడానికి ఒక నమూనాను ఎంచుకోండి."
+                    : "Select any sample photo to view instant diagnosis, treatment steps, and weather spray windows."}
                 </p>
               </div>
             </div>
@@ -728,14 +698,11 @@ export default function DiseaseDiagnosisPage() {
                     <div className="relative w-full h-36 rounded-lg overflow-hidden border border-borderline/80 bg-neutral-900">
                       <img
                         src={s.imageSrc}
-                        alt={`Authentic photo of ${s.label}`}
+                        alt={s.label}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                       <span className="absolute bottom-1.5 left-1.5 text-[9px] font-mono uppercase bg-[#141414]/90 text-white px-1.5 py-0.5 rounded backdrop-blur-xs">
                         {s.cropName}
-                      </span>
-                      <span className="absolute top-1.5 right-1.5 text-[8.5px] font-sans font-medium bg-white/90 text-ink px-1.5 py-0.5 rounded shadow-xs">
-                        {language === "te" ? "నిజమైన ఫోటో" : "Authentic Photo"}
                       </span>
                     </div>
 
@@ -743,17 +710,11 @@ export default function DiseaseDiagnosisPage() {
                       <h4 className="text-xs font-bold text-ink group-hover:text-vermilion transition-colors line-clamp-1">
                         {s.label}
                       </h4>
-                      <p className="text-[11px] text-muted line-clamp-1 mt-0.5">
-                        {s.description}
-                      </p>
-                      <span className="text-[9.5px] text-muted/80 block mt-1 line-clamp-1 font-mono">
-                        Src: {s.attribution}
-                      </span>
                     </div>
                   </div>
 
                   <div className="pt-2 border-t border-borderline/60 flex items-center justify-between text-[11px] font-semibold text-ink">
-                    <span>{language === "te" ? "నమూనా విశ్లేషించు" : "Test Sample"}</span>
+                    <span>{language === "te" ? "నమూనా పరీక్షించండి" : "Test Sample"}</span>
                     <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
@@ -764,7 +725,7 @@ export default function DiseaseDiagnosisPage() {
       )}
 
       {/* ========================================================================= */}
-      {/* TAB 2: TREATMENT & PREVENTION (PPQS / CIB&RC Certified Formulations) */}
+      {/* TAB 2: TREATMENT & PREVENTION */}
       {/* ========================================================================= */}
       {activeTab === "treatment" && (
         <div className="bg-white rounded-2xl p-6 sm:p-8 border border-borderline shadow-[0_1px_4px_rgba(0,0,0,0.04)] space-y-6">
@@ -813,10 +774,10 @@ export default function DiseaseDiagnosisPage() {
             </div>
           </div>
 
-          {/* Approved Chemical Formulations with Pre-Harvest Interval (PHI) */}
+          {/* Recommended Treatments */}
           <div className="space-y-2">
             <span className="text-xs font-semibold text-ink block uppercase tracking-wider">
-              3. Approved Chemical Formulations (PPQS / CIB&RC Registered):
+              3. Recommended Treatments:
             </span>
             <div className="overflow-x-auto border border-borderline rounded-2xl">
               <table className="w-full text-xs text-left">
@@ -848,15 +809,11 @@ export default function DiseaseDiagnosisPage() {
             </div>
           </div>
 
-          {/* Expandable Citations */}
-          <details className="text-xs text-muted border-t border-borderline pt-2">
-            <summary className="cursor-pointer font-medium text-ink hover:underline">
-              Official Source & Pesticide Act Compliance
-            </summary>
-            <p className="pt-2 text-muted leading-relaxed">
-              Source: {activeDisease.treatment.authoritiesCitation}. Formulations and Pre-Harvest Intervals are aligned with Directorate of Plant Protection, Quarantine & Storage (PPQS) registered label claims under the Insecticides Act, 1968. Always wear protective gloves and face masks when applying foliar sprays.
-            </p>
-          </details>
+          {/* Simple Safety Precaution Strip */}
+          <div className="p-4 rounded-xl bg-paper border border-borderline text-xs text-muted flex items-center gap-2.5">
+            <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+            <span>Always wear protective gloves and masks when applying foliar sprays. Adhere to the recommended dilution and dosage per acre.</span>
+          </div>
         </div>
       )}
 
@@ -871,7 +828,7 @@ export default function DiseaseDiagnosisPage() {
                 {language === "te" ? "7 రోజుల వాతావరణ పిచికారీ సూచనలు" : "7-Day Weather Spray Windows"}
               </h2>
               <span className="text-[11px] text-muted">
-                Source: Open-Meteo High-Resolution Forecast • Evaluates wind drift (&gt;15 km/h) & rain wash-off (&gt;40%)
+                Checks 7-day weather, wind speed, and rain risk before spraying.
               </span>
             </div>
 

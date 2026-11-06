@@ -80,8 +80,8 @@ export const DICTIONARY: Record<string, { te: string; en: string }> = {
   // Disease Module Terms
   diseaseHeading: { te: "పంట తెగుళ్ల గుర్తింపు & శాస్త్రీయ నివారణ", en: "Crop Disease Diagnosis & Weather-Aware Guidance" },
   diseaseSubheading: {
-    te: "ఆకులు మరియు పంట భాగాల ఫోటో ఆధారంగా శాస్త్రీయ వ్యాధి గుర్తింపు. PJTSAU నివారణ పద్ధతులు మరియు వాతావరణ పిచికారీ సూచనలు.",
-    en: "Scientifically grounded visual screening for leaf and crop symptoms under PJTSAU standards. Includes weather-safe spraying windows."
+    te: "ఆకులు మరియు పంట భాగాల ఫోటో ఆధారంగా వ్యాధి గుర్తింపు, సురక్షిత నివారణ పద్ధతులు మరియు వాతావరణ పిచికారీ సూచనలు.",
+    en: "Photo screening for crop symptoms, approved remedies, and weather-safe spraying windows."
   },
   tabDiagnosis: { te: "1. ఫోటో విశ్లేషణ", en: "1. Photo Diagnosis" },
   tabTreatment: { te: "2. సస్యరక్షణ చర్యలు", en: "2. Treatment & IPM" },

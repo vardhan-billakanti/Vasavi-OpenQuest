@@ -243,7 +243,7 @@ function QuantityEstimateContent() {
                     Calculated Dry Biomass (నికర పరిమాణం)
                   </span>
                   <span className="text-[10px] font-mono border border-white/20 px-2 py-0.5 rounded text-white/80">
-                    Certified RPR Standard
+                    Estimated Tonnage
                   </span>
                 </div>
 
@@ -291,12 +291,12 @@ function QuantityEstimateContent() {
                 <ArrowRight className="w-4 h-4 ml-1" />
               </button>
 
-              {/* Mathematical Formula Breakdown in Expandable Details */}
+              {/* Formula Breakdown in Expandable Details */}
               <details className="group border border-borderline rounded-2xl bg-white p-5 cursor-pointer">
                 <summary className="font-semibold text-xs uppercase tracking-wider text-ink flex items-center justify-between select-none">
                   <span className="flex items-center gap-2">
                     <Calculator className="w-3.5 h-3.5 text-muted" />
-                    <span>{language === "te" ? "గణన సూత్రం & శాస్త్రీయ వివరాలు (Details)" : "Calculation Details & Scientific Formula"}</span>
+                    <span>{language === "te" ? "గణన విధానం (Details)" : "How This Is Calculated"}</span>
                   </span>
                   <span className="text-xs text-muted font-mono group-open:rotate-180 transition-transform">▼</span>
                 </summary>
@@ -309,13 +309,12 @@ function QuantityEstimateContent() {
                     <div className="text-[11px] text-muted pt-2 border-t border-borderline space-y-1">
                       <div>• Field Area = {fieldAreaAcres} Acres</div>
                       <div>• Total Grain Harvest = {calculatedData.totalGrainHarvestedTons} tons ({grainYieldQuintals} qtl/acre × 0.1)</div>
-                      <div>• Standard RPR (Residue:Grain) = {spec.standardRPR} : 1 (Range: {spec.rprRange[0]} - {spec.rprRange[1]})</div>
                       <div>• Workable Biomass Fraction = {calculatedData.formulaExplanation.variables.workableFraction}</div>
                     </div>
                   </div>
 
                   <p className="text-[11px] text-muted">
-                    <strong>Scientific Authority:</strong> {calculatedData.formulaExplanation.citations} • Carbon-to-Nitrogen Ratio: {spec.carbonNitrogenRatio}:1
+                    Calculated using standard agronomic grain-to-straw conversion ratios.
                   </p>
                 </div>
               </details>

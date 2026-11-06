@@ -94,28 +94,6 @@ function ValueAndAllocationContent() {
       {/* Unified Residue Navigation Tabs */}
       <ResidueTabNav language={language} activeTab="value" />
 
-      {/* Valuation Methodology Notice */}
-      <details className="card-editorial p-3.5 bg-[#fbfbf9] text-xs text-[#41413f] cursor-pointer">
-        <summary className="flex items-center justify-between select-none">
-          <div className="flex items-center gap-2 font-medium">
-            <ShieldCheck className="w-4 h-4 text-ink flex-shrink-0" />
-            <span>
-              {language === "te"
-                ? "పారదర్శక ఆర్థిక గణన: విశ్వవిద్యాలయ ప్రమాణాలు & CHC అధికారిక ధరలు"
-                : "Transparent Economics: State Agricultural University benchmarks & CHC rates"}
-            </span>
-          </div>
-          <span className="font-mono text-[11px] text-muted border border-borderline px-2 py-0.5 bg-white">
-            Currency: INR (₹)
-          </span>
-        </summary>
-        <p className="mt-3 pt-3 border-t border-borderline text-[11px] text-muted leading-relaxed">
-          {language === "te"
-            ? "అన్ని వ్యయాలు మరియు ఆదాయాలు వ్యవసాయ పరిశోధనా సంస్థల తాజా డేటా మరియు అధికారిక వ్యవసాయ యంత్ర సేవా కేంద్రాల చార్జీల ప్రకారం లెక్కించబడతాయి."
-            : "All monetary values and operational expenses are modeled deterministically using university field budgets and standard operational schedules."}
-        </p>
-      </details>
-
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Interactive Allocation Sliders */}
         <div className="lg:col-span-5 space-y-6">

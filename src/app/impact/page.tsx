@@ -314,42 +314,6 @@ export default function EnvironmentalImpactPage() {
         </div>
       </div>
 
-      {/* Scientific Accounting Standards (Expandable Details) */}
-      <details className="bg-white border border-borderline rounded-2xl p-4 text-xs text-ink shadow-[0_2px_12px_rgba(27,27,27,0.03)] cursor-pointer">
-        <summary className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 select-none">
-          <div className="flex items-center gap-2.5 font-medium">
-            <ShieldCheck className="w-4 h-4 text-cobalt shrink-0" />
-            <span>
-              {language === "te"
-                ? "తెలంగాణ ప్రాంతీయ గణన ప్రమాణాలు (CPCB 2020 & IPCC Tier-1)"
-                : "Telangana Regional Accounting Standards (CPCB 2020 & IPCC Tier-1)"}
-            </span>
-          </div>
-          <span className="text-[10px] font-mono text-muted">▼ {language === "te" ? "పద్ధతి వివరాలు" : "Methodology Details"}</span>
-        </summary>
-        <div className="mt-3 pt-3 border-t border-borderline text-muted space-y-2 leading-relaxed">
-          <p>
-            {language === "te"
-              ? "ఈ ఉద్గారాల గణన కేవలం తెలంగాణ రాష్ట్ర వ్యవసాయ రికార్డులకు పరిమితం. సిద్దిపేట, వరంగల్, కరీంనగర్, నల్గొండ, ఖమ్మం వ్యవసాయ కేంద్రాల ధర్మకాంటా మరియు రైతు వేదిక రికార్డుల ఆధారంగా CPCB (సెంట్రల్ పొల్యూషన్ కంట్రోల్ బోర్డ్ - 2020) వ్యవసాయ వ్యర్థాల దహన కారకాలు మరియు IPCC 2006 Tier-1 మార్గదర్శకాల ప్రకారం శాస్త్రీయంగా లెక్కించబడ్డాయి."
-              : "All metrics are strictly grounded in verified Telangana district agricultural records (Siddipet, Warangal, Karimnagar, Nalgonda, Khammam). Emission factors are cited from the CPCB 2020 Technical Report for stubble burning and IPCC 2006 Tier-1 national GHG guidelines across verified weighbridge dispatches, in-situ mulching, and deep incorporation."}
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-[11px] font-mono text-ink">
-            <div className="p-2.5 rounded-lg bg-paper border border-borderline">
-              <span className="block text-muted text-[10px] uppercase">CPCB Baseline</span>
-              <span>1 Ton Paddy Straw = 1,490 kg CO₂e</span>
-            </div>
-            <div className="p-2.5 rounded-lg bg-paper border border-borderline">
-              <span className="block text-muted text-[10px] uppercase">Particulate Smoke</span>
-              <span>1 Ton Paddy Straw = 6.8 kg PM2.5</span>
-            </div>
-            <div className="p-2.5 rounded-lg bg-paper border border-borderline">
-              <span className="block text-muted text-[10px] uppercase">Rhizosphere Carbon</span>
-              <span>In-situ Mulch = +210 kg C / Ton</span>
-            </div>
-          </div>
-        </div>
-      </details>
-
       {/* Aggregated Metric Cards for Selected Year */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: GHG Hero Card */}

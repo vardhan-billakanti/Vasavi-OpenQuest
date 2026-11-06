@@ -248,7 +248,7 @@ export default function HomePage() {
           <div className="lg:col-span-7 space-y-4">
             <div className="inline-flex items-center gap-2 text-[11px] font-semibold px-3 py-1 rounded-full bg-mint/50 text-ink border border-borderline">
               <ShieldAlert className="w-3.5 h-3.5 text-cobalt" />
-              <span>{language === "te" ? "కొత్త ప్రధాన సదుపాయం • సస్యరక్షణ" : "Primary Agricultural Capability • Crop Protection"}</span>
+              <span>{language === "te" ? "సస్యరక్షణ & తెగుళ్ల నివారణ" : "Crop Disease & Protection"}</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
               {language === "te"
@@ -257,8 +257,8 @@ export default function HomePage() {
             </h2>
             <p className="text-sm text-muted leading-relaxed">
               {language === "te"
-                ? "ఆకులపై కనిపించే మచ్చలు, తెగుళ్ల ఫోటో ఆధారంగా వ్యాధిని విశ్లేషించండి. PJTSAU శాస్త్రీయ నివారణ పద్ధతులు, గాలి వేగం & వర్షం ఆధారిత 7 రోజుల పిచికారీ క్యాలెండర్, మరియు సమీప APMC మార్కెట్ యార్డుల సమాచారాన్ని పొందండి."
-                : "Upload affected leaf photographs for preliminary phytopathological screening. Access certified PJTSAU IPM treatment protocols, 7-day weather spraying windows, and local APMC produce mandis."}
+                ? "ఆకులపై కనిపించే మచ్చలు, తెగుళ్ల ఫోటో ఆధారంగా వ్యాధిని విశ్లేషించండి. అనువైన నివారణ పద్ధతులు, గాలి & వర్షం ఆధారిత 7 రోజుల పిచికారీ క్యాలెండర్ మరియు సమీప మార్కెట్ల సమాచారాన్ని పొందండి."
+                : "Upload crop leaf photos to identify diseases, get safe spraying times, and view recommended treatments."}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link href="/disease" className="btn-editorial-primary text-xs py-2.5 px-5 flex items-center gap-2">

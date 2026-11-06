@@ -98,12 +98,12 @@ function MarketplaceContent() {
             <span>{activeRole === "buyer" ? "Verified Farm Residue Feed" : "Step 4 of 4: Marketplace"}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
-            {language === "te" ? "వ్యర్థాల క్రయవిక్రయ మార్కెట్" : "Biomass Exchange & Off-taker Matching"}
+            {language === "te" ? "పంట వ్యర్థాల మార్కెట్" : "Biomass Marketplace"}
           </h1>
           <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
             {language === "te"
-              ? "ధృవీకరించిన కొనుగోలుదారులతో కనెక్ట్ అవ్వండి. ఒప్పందం ఖరారయ్యే వరకు పొలం సర్వే వివరాలు గోప్యంగా ఉంటాయి."
-              : "Direct, transparent connection between verified biomass off-takers and farmers. Farm survey locations remain privacy-masked until orders are confirmed."}
+              ? "ధృవీకరించిన కొనుగోలుదారులతో కనెక్ట్ అవ్వండి. ఒప్పందం ఖరారయ్యే వరకు మీ వివరాలు గోప్యంగా ఉంటాయి."
+              : "Connect directly with verified buyers for surplus crop residue. Details remain private until orders are confirmed."}
           </p>
         </div>
 
