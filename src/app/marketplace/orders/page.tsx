@@ -473,6 +473,7 @@ export default function OrdersAndCollectionPage() {
               </div>
             </div>
           </div>
+          )}
         </div>
       </div>
     </div>
