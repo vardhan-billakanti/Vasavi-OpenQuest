@@ -21,6 +21,7 @@ import {
   Eye,
   EyeOff,
   AlertCircle,
+  Leaf,
 } from "lucide-react";
 
 function MarketplaceContent() {
@@ -147,19 +148,28 @@ function MarketplaceContent() {
   };
 
   return (
-    <div className="max-w-[1240px] mx-auto space-y-8 font-sans">
+    <div className="max-w-6xl mx-auto space-y-7 font-sans">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-borderline">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
-            <span>{activeRole === "buyer" ? "BUYER PROCUREMENT" : "04. CROP RESIDUE"}</span>
-            <span>•</span>
-            <span>{activeRole === "buyer" ? "Verified Farm Residue Feed" : "Step 4 of 4: Marketplace"}</span>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-mint text-ink border border-[#b6c7a6]">
+              {activeRole === "buyer" ? (
+                <Building2 className="w-3.5 h-3.5 text-cobalt" />
+              ) : (
+                <Leaf className="w-3.5 h-3.5 text-cobalt" />
+              )}
+              <span>
+                {activeRole === "buyer"
+                  ? (language === "te" ? "కొనుగోలుదారు సేకరణ" : "Buyer Procurement")
+                  : (language === "te" ? "పంట వ్యర్థాల నిర్వహణ" : "Crop Residue Management")}
+              </span>
+            </span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-ink">
             {language === "te" ? "పంట వ్యర్థాల మార్కెట్" : "Biomass Marketplace"}
           </h1>
-          <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted max-w-2xl font-normal leading-relaxed">
             {language === "te"
               ? "ధృవీకరించిన కొనుగోలుదారులతో కనెక్ట్ అవ్వండి. ఒప్పందం ఖరారయ్యే వరకు మీ వివరాలు గోప్యంగా ఉంటాయి."
               : "Connect directly with verified buyers for surplus crop residue. Details remain private until orders are confirmed."}

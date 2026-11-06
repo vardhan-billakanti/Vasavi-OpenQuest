@@ -20,6 +20,7 @@ import {
   Sparkles,
   Sliders,
   ChevronRight,
+  Leaf,
 } from "lucide-react";
 
 interface StepOption {
@@ -267,14 +268,15 @@ function QuantityEstimateContent() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 font-sans">
+    <div className="max-w-4xl mx-auto space-y-7 font-sans">
       {/* Header */}
-      <div className="space-y-3 pb-4 border-b border-borderline">
+      <div className="space-y-3">
         <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
-            <span>02. CROP RESIDUE</span>
-            <span>•</span>
-            <span>Step 2 of 4: Quantity Estimation</span>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-mint text-ink border border-[#b6c7a6]">
+              <Leaf className="w-3.5 h-3.5 text-cobalt" />
+              <span>{language === "te" ? "పంట వ్యర్థాల నిర్వహణ" : "Crop Residue Management"}</span>
+            </span>
           </div>
 
           {/* Voice Speaker Toggle */}
@@ -300,10 +302,10 @@ function QuantityEstimateContent() {
           </button>
         </div>
 
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-ink">
           {language === "te" ? "పంట వ్యర్థాల పరిమాణ గణన" : "Quantity & Biomass Estimator"}
         </h1>
-        <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
+        <p className="text-xs sm:text-sm text-muted max-w-2xl font-normal leading-relaxed">
           {language === "te"
             ? "నాలుగు సరళమైన ప్రశ్నలకు సమాధానమిచ్చి మీ పొలంలో లభించే నికర వ్యర్థాల బరువును వెంటనే తెలుసుకోండి."
             : "Answer four simple questions to calculate your harvest residue tonnage based on verified formulas."}

@@ -20,6 +20,7 @@ import {
   Info,
   RefreshCw,
   X,
+  Leaf,
 } from "lucide-react";
 
 export default function IdentifyResiduePage() {
@@ -174,21 +175,23 @@ export default function IdentifyResiduePage() {
   };
 
   return (
-    <div className="max-w-[1240px] mx-auto space-y-10">
-      {/* Simplified Header */}
-      <div className="space-y-3 pb-6 border-b border-borderline">
-        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
-          <span>01. CROP RESIDUE</span>
-          <span>•</span>
-          <span>Step 1 of 4: Identification</span>
+    <div className="max-w-6xl mx-auto space-y-7 font-sans">
+      {/* Simplified, Clear Header */}
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-mint text-ink border border-[#b6c7a6]">
+            <Leaf className="w-3.5 h-3.5 text-cobalt" />
+            <span>{language === "te" ? "పంట వ్యర్థాల నిర్వహణ" : "Crop Residue Management"}</span>
+          </span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
+
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-ink">
           {language === "te" ? "పంట వ్యర్థాల గుర్తింపు" : "Crop Residue Identification"}
         </h1>
-        <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
+        <p className="text-xs sm:text-sm text-muted max-w-2xl font-normal leading-relaxed">
           {language === "te"
-            ? "పొలం ఫోటోను అప్‌లోడ్ చేయండి లేదా నమూనాను ఎంచుకుని పంట రకం, కొయ్యల ఎత్తు మరియు రూపాన్ని వెంటనే గుర్తించండి."
-            : "Upload field photo or select a benchmark to identify crop type, stubble height, and form."}
+            ? "పొలం ఫోటోను అప్‌లోడ్ చేయండి లేదా నమూనాను ఎంచుకుని పంట రకం మరియు కొయ్యల ఎత్తును సులభంగా గుర్తించండి."
+            : "Upload a field photo or select a sample below to identify crop type, stubble height, and form."}
         </p>
       </div>
 

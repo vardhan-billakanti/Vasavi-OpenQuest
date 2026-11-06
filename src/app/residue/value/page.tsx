@@ -18,6 +18,7 @@ import {
   DollarSign,
   PieChart,
   ShoppingBag,
+  Leaf,
 } from "lucide-react";
 
 function ValueAndAllocationContent() {
@@ -73,18 +74,19 @@ function ValueAndAllocationContent() {
   };
 
   return (
-    <div className="max-w-[1240px] mx-auto space-y-10">
-      {/* Simplified Header */}
-      <div className="space-y-3 pb-6 border-b border-borderline">
-        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
-          <span>03. CROP RESIDUE</span>
-          <span>•</span>
-          <span>Step 3 of 4: Value & Allocation</span>
+    <div className="max-w-6xl mx-auto space-y-7 font-sans">
+      {/* Simplified, Clear Header */}
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-mint text-ink border border-[#b6c7a6]">
+            <Leaf className="w-3.5 h-3.5 text-cobalt" />
+            <span>{language === "te" ? "పంట వ్యర్థాల నిర్వహణ" : "Crop Residue Management"}</span>
+          </span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
-          {language === "te" ? "వ్యర్థాల విలువ & విభజన ప్రణాళిక" : "Residue Value & Allocation Planner"}
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-ink">
+          {language === "te" ? "వ్యర్థాల విలువ & విభజన ప్రణాళిక" : "Residue Value & Allocation"}
         </h1>
-        <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
+        <p className="text-xs sm:text-sm text-muted max-w-2xl font-normal leading-relaxed">
           {language === "te"
             ? "కొంత భాగాన్ని పొలంలోనే ఉంచి సేంద్రియ బలాన్ని పొందండి, మిగిలిన భాగాన్ని కొనుగోలుదారులకు అమ్మి నగదు సంపాదించండి."
             : "Plan how much residue to retain in field for soil health versus selling to verified biomass off-takers."}
