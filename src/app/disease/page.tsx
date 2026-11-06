@@ -45,14 +45,14 @@ interface DiagnosisData {
 const DEFAULT_INITIAL_DIAGNOSIS: DiagnosisData = {
   cropIdentified: "Paddy (Rice)",
   cropKey: "paddy",
-  diseaseIdentified: "Paddy Leaf Blast",
+  diseaseIdentified: "Rice Blast (Leaf & Neck Blast)",
   diseaseKey: "paddy-blast",
   confidencePct: 96,
   requiresEscalation: false,
   symptomsObserved: [
-    "Spindle-shaped or elliptical lesions with grayish-white centers and dark brown margins",
-    "Lesions coalescing across leaf tissue causing foliar desiccation",
-    "Symptoms characteristic of foliar blast under elevated humidity (>90%) and cloudy conditions",
+    "Spindle-shaped or eye-shaped lesions with grayish-white centers and dark brown margins on leaf blades",
+    "Lesions coalesce causing complete leaf blighting and drying resembling fire burns",
+    "Blackening of neck node during panicle emergence causing chaffy grains (Neck Blast)",
   ],
   reasoning:
     "PJTSAU validated diagnostic marker: Spindle-shaped lesions with ashen-gray centers and brown borders on paddy foliage indicate Pyricularia oryzae (Magnaporthe oryzae).",
@@ -70,8 +70,6 @@ export default function DiseaseDiagnosisPage() {
   const [analyzing, setAnalyzing] = useState<boolean>(false);
   const [diagnosisError, setDiagnosisError] = useState<string | null>(null);
   const [diagnosisResult, setDiagnosisResult] = useState<DiagnosisData>(DEFAULT_INITIAL_DIAGNOSIS);
-  const [isSamplePreset, setIsSamplePreset] = useState<boolean>(true);
-  const [sampleLabel, setSampleLabel] = useState<string>("Paddy Leaf Blast (వరి అగ్గి తెగులు)");
   const [farmerConfirmed, setFarmerConfirmed] = useState<boolean>(false);
   const [selectedDiseaseOverride, setSelectedDiseaseOverride] = useState<string>("paddy-blast");
 
@@ -86,12 +84,13 @@ export default function DiseaseDiagnosisPage() {
   const [loadingMarkets, setLoadingMarkets] = useState<boolean>(false);
   const [marketsError, setMarketsError] = useState<string | null>(null);
 
-  // Test Sample Options
+  // Regional Benchmark Sample Options
   const sampleDiseases = [
     {
       id: "sample-blast",
       label: language === "te" ? "వరి అగ్గి తెగులు" : "Paddy Leaf Blast",
       crop: "Paddy (Rice)",
+      cropKey: "paddy",
       diseaseKey: "paddy-blast",
       hint: "paddy leaf blast",
     },
@@ -99,6 +98,7 @@ export default function DiseaseDiagnosisPage() {
       id: "sample-sheath",
       label: language === "te" ? "వరి పాము పొడ" : "Paddy Sheath Blight",
       crop: "Paddy (Rice)",
+      cropKey: "paddy",
       diseaseKey: "paddy-sheath-blight",
       hint: "sheath blight",
     },
@@ -106,6 +106,7 @@ export default function DiseaseDiagnosisPage() {
       id: "sample-curl",
       label: language === "te" ? "పత్తి ఆకు ముడుత" : "Cotton Leaf Curl",
       crop: "Cotton",
+      cropKey: "cotton",
       diseaseKey: "cotton-leaf-curl",
       hint: "cotton leaf curl",
     },
@@ -113,6 +114,7 @@ export default function DiseaseDiagnosisPage() {
       id: "sample-anthracnose",
       label: language === "te" ? "మిరప కాయ కుళ్లు" : "Chilli Anthracnose",
       crop: "Chilli",
+      cropKey: "chilli",
       diseaseKey: "chilli-anthracnose",
       hint: "chilli anthracnose",
     },
@@ -120,18 +122,17 @@ export default function DiseaseDiagnosisPage() {
       id: "sample-unclear",
       label: language === "te" ? "అస్పష్ట ఫోటో" : "Unclear Photo (Ambiguous)",
       crop: "Unknown",
+      cropKey: "paddy",
       diseaseKey: "unknown",
       hint: "unclear blurry",
     },
   ];
 
   // Perform disease classification
-  const handleAnalyze = async (hint?: string, isSample: boolean = false, labelText: string = "") => {
+  const handleAnalyze = async (hint?: string, isSample: boolean = false) => {
     setAnalyzing(true);
     setDiagnosisError(null);
     setFarmerConfirmed(false);
-    setIsSamplePreset(isSample);
-    setSampleLabel(labelText || hint || "Uploaded Photo");
 
     try {
       const res = await fetch("/api/disease/classify", {
@@ -139,7 +140,7 @@ export default function DiseaseDiagnosisPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userHint: hint || selectedCrop,
-          filename: isSample ? `${hint}.jpg` : "farmer_photo.jpg",
+          filename: isSample ? `${hint}.jpg` : "farmer_leaf_upload.jpg",
           cropHint: selectedCrop,
         }),
       });
@@ -234,72 +235,82 @@ export default function DiseaseDiagnosisPage() {
     CROP_DISEASES_DB["paddy-blast"];
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 font-sans">
-      {/* Header: Clear heading and short instructions for farmers */}
-      <div className="space-y-1.5">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-ink">
-          {language === "te" ? "పంట తెగుళ్ల గుర్తింపు & శాస్త్రీయ నివారణ" : "Crop Disease Screening & Certified Guidance"}
-        </h1>
-        <p className="text-xs sm:text-sm text-muted max-w-3xl leading-relaxed">
+    <div className="max-w-6xl mx-auto space-y-7 font-sans">
+      {/* Editorial Header */}
+      <div className="space-y-2">
+        <div className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-mint text-ink border border-[#b6c7a6]">
+          <ShieldAlert className="w-3.5 h-3.5 text-cobalt" />
+          <span>Integrated Pest Management (IPM) & Crop Protection • సస్యరక్షణ</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-ink">
           {language === "te"
-            ? "ఆకు ఫోటోను అప్‌లోడ్ చేసి తెగులును గుర్తించండి. శాస్త్రీయ నివారణ పద్ధతులు, సురక్షిత మందుల మోతాదులు మరియు వాతావరణ పిచికారీ సూచనలు పొందండి."
-            : "Upload a crop leaf photo to identify diseases, view certified IPM treatments, and check real-time weather spray windows."}
+            ? "పంట వ్యాధుల గుర్తింపు & వాతావరణ పిచికారీ మార్గదర్శకాలు"
+            : "Crop Disease Diagnosis & Weather-Aware Guidance"}
+        </h1>
+        <p className="text-xs sm:text-sm text-muted max-w-2xl font-normal leading-relaxed">
+          {language === "te"
+            ? "ఆకులు మరియు పంట భాగాల ఫోటో ఆధారంగా ప్రాథమిక వ్యాధి గుర్తింపు. PJTSAU శాస్త్రీయ నివారణ పద్ధతులు, 7 రోజుల వాతావరణ పిచికారీ క్యాలెండర్ మరియు సమీప మార్కెట్ల సమాచారం."
+            : "Scientifically grounded visual screening for leaf and crop symptoms under PJTSAU standards. Includes weather-safe spraying windows and verifiable local APMC produce mandis."}
         </p>
       </div>
 
-      {/* Navigation Tabs */}
+      {/* Main Tab Segmented Control */}
       <div className="bg-[#f0f0ec] p-1 rounded-2xl flex flex-wrap gap-1 border border-borderline">
         <button
           onClick={() => setActiveTab("diagnosis")}
-          className={`flex-1 min-w-[120px] py-2 px-3 rounded-xl text-xs font-semibold transition-all ${
+          className={`flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs font-semibold tracking-tight transition-all flex items-center justify-center gap-2 ${
             activeTab === "diagnosis"
-              ? "bg-white text-ink shadow-[0_1px_4px_rgba(27,27,27,0.06)]"
+              ? "bg-white text-ink shadow-[0_1px_4px_rgba(0,0,0,0.06)] border border-borderline"
               : "text-muted hover:text-ink"
           }`}
         >
-          {language === "te" ? "1. వ్యాధి గుర్తింపు" : "1. Disease Diagnosis"}
+          <Camera className="w-3.5 h-3.5" />
+          <span>{language === "te" ? "1. ఫోటో విశ్లేషణ" : "1. Photo Diagnosis"}</span>
         </button>
 
         <button
           onClick={() => setActiveTab("treatment")}
-          className={`flex-1 min-w-[120px] py-2 px-3 rounded-xl text-xs font-semibold transition-all ${
+          className={`flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs font-semibold tracking-tight transition-all flex items-center justify-center gap-2 ${
             activeTab === "treatment"
-              ? "bg-white text-ink shadow-[0_1px_4px_rgba(27,27,27,0.06)]"
+              ? "bg-white text-ink shadow-[0_1px_4px_rgba(0,0,0,0.06)] border border-borderline"
               : "text-muted hover:text-ink"
           }`}
         >
-          {language === "te" ? "2. నివారణ చర్యలు" : "2. Treatment Plan"}
+          <ShieldCheck className="w-3.5 h-3.5" />
+          <span>{language === "te" ? "2. సస్యరక్షణ చర్యలు" : "2. Treatment & IPM"}</span>
         </button>
 
         <button
           onClick={() => setActiveTab("weather")}
-          className={`flex-1 min-w-[120px] py-2 px-3 rounded-xl text-xs font-semibold transition-all ${
+          className={`flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs font-semibold tracking-tight transition-all flex items-center justify-center gap-2 ${
             activeTab === "weather"
-              ? "bg-white text-ink shadow-[0_1px_4px_rgba(27,27,27,0.06)]"
+              ? "bg-white text-ink shadow-[0_1px_4px_rgba(0,0,0,0.06)] border border-borderline"
               : "text-muted hover:text-ink"
           }`}
         >
-          {language === "te" ? "3. పిచికారీ వాతావరణం" : "3. Spray Windows"}
+          <CloudRain className="w-3.5 h-3.5" />
+          <span>{language === "te" ? "3. పిచికారీ క్యాలెండర్" : "3. 7-Day Spray Window"}</span>
         </button>
 
         <button
           onClick={() => setActiveTab("markets")}
-          className={`flex-1 min-w-[120px] py-2 px-3 rounded-xl text-xs font-semibold transition-all ${
+          className={`flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs font-semibold tracking-tight transition-all flex items-center justify-center gap-2 ${
             activeTab === "markets"
-              ? "bg-white text-ink shadow-[0_1px_4px_rgba(27,27,27,0.06)]"
+              ? "bg-white text-ink shadow-[0_1px_4px_rgba(0,0,0,0.06)] border border-borderline"
               : "text-muted hover:text-ink"
           }`}
         >
-          {language === "te" ? "4. సమీప మార్కెట్లు" : "4. Nearby Markets"}
+          <Building2 className="w-3.5 h-3.5" />
+          <span>{language === "te" ? "4. సమీప మార్కెట్లు" : "4. Nearby Produce Mandis"}</span>
         </button>
       </div>
 
       {/* ========================================================================= */}
-      {/* TAB 1: DIAGNOSIS — Primary result and next actions shown first */}
+      {/* TAB 1: PHOTO DIAGNOSIS — Crisp 2-Column Desktop Architecture */}
       {/* ========================================================================= */}
       {activeTab === "diagnosis" && (
         <div className="space-y-6">
-          {/* Diagnostic Error Banner with Retry */}
+          {/* Error Banner with Retry */}
           {diagnosisError && (
             <div className="bg-[#fff4f2] border border-[#f5c6cb] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-vermilion">
               <div className="flex items-center gap-2">
@@ -316,219 +327,299 @@ export default function DiseaseDiagnosisPage() {
             </div>
           )}
 
-          {/* Analyzing Spinner */}
-          {analyzing ? (
-            <div className="bg-white rounded-3xl p-12 border border-borderline text-center space-y-3">
-              <RefreshCw className="w-8 h-8 text-ink animate-spin mx-auto" />
+          {/* 2-Column Layout: Left = Upload & Crop Selection, Right = Diagnostic Result */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left Column: Upload Intake Card */}
+            <div className="lg:col-span-5 bg-white rounded-2xl p-6 border border-borderline shadow-[0_1px_4px_rgba(0,0,0,0.04)] space-y-5">
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-ink">
-                  {language === "te" ? "ఆకు లక్షణాలను విశ్లేషిస్తోంది..." : "Screening leaf symptoms & pathogen morphology..."}
-                </p>
+                <span className="text-[11px] font-bold text-ink uppercase tracking-wider block">
+                  {language === "te" ? "పంట లేదా ఆకు ఫోటోను అప్‌లోడ్ చేయండి" : "Upload Affected Crop or Leaf Photo"}
+                </span>
                 <p className="text-xs text-muted">
                   {language === "te"
-                    ? "PJTSAU మరియు CIB&RC ప్రమాణాల ప్రకారం వ్యాధిని లెక్కిస్తోంది."
-                    : "Comparing against PJTSAU and CIB&RC plant pathology benchmarks."}
+                    ? "వ్యాధి లక్షణాలు కనిపించే ఆకును స్పష్టంగా ఫోటో తీయండి."
+                    : "Take a sharp close-up under daylight showing spots or discoloration."}
+                </p>
+              </div>
+
+              {/* Upload Dropzone */}
+              <div className="border-2 border-dashed border-borderline hover:border-ink rounded-2xl p-6 text-center bg-[#fafaf8] transition-all space-y-3">
+                <div className="w-12 h-12 rounded-full bg-white border border-borderline flex items-center justify-center mx-auto text-ink shadow-xs">
+                  <Camera className="w-6 h-6 text-muted" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold text-ink">
+                    {language === "te" ? "ఫోటో ఎంచుకోవడానికి క్లిక్ చేయండి" : "Click to select leaf photo or drag & drop"}
+                  </p>
+                  <p className="text-[11px] text-muted">Clear close-up under natural daylight (PNG, JPG up to 10MB)</p>
+                </div>
+                <div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    id="disease-file-input"
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files[0]) {
+                        const file = e.target.files[0];
+                        handleAnalyze(file.name, false);
+                      }
+                    }}
+                  />
+                  <label
+                    htmlFor="disease-file-input"
+                    className="btn-editorial-secondary text-xs py-2 px-5 cursor-pointer inline-block"
+                  >
+                    {language === "te" ? "ఫోటోను బ్రౌజ్ చేయండి" : "Browse Files"}
+                  </label>
+                </div>
+              </div>
+
+              {/* Crop Selector */}
+              <div className="space-y-1.5 pt-2 border-t border-borderline">
+                <label className="text-xs font-semibold text-ink uppercase tracking-wider block">
+                  {language === "te" ? "లక్ష్య పంటను ఎంచుకోండి:" : "Select Target Crop:"}
+                </label>
+                <select
+                  value={selectedCrop}
+                  onChange={(e) => {
+                    const c = e.target.value;
+                    setSelectedCrop(c);
+                    loadMarkets(c, selectedDistrict);
+                    handleAnalyze(c, true);
+                  }}
+                  className="w-full text-xs p-2.5 rounded-xl border border-borderline bg-white text-ink font-medium focus:outline-none focus:border-ink"
+                >
+                  <option value="paddy">Paddy / Rice (వరి)</option>
+                  <option value="cotton">Cotton (పత్తి)</option>
+                  <option value="chilli">Chilli (మిర్చి)</option>
+                  <option value="maize">Maize (మొక్కజొన్న)</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Right Column: Diagnostic Result Card */}
+            <div className="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-7 border border-borderline shadow-[0_1px_4px_rgba(0,0,0,0.04)] space-y-5">
+              {analyzing ? (
+                <div className="py-16 text-center space-y-3">
+                  <RefreshCw className="w-8 h-8 text-ink animate-spin mx-auto" />
+                  <p className="text-sm font-semibold text-ink">
+                    {language === "te" ? "లక్షణాలను విశ్లేషిస్తోంది..." : "Screening leaf symptoms & pathogen morphology..."}
+                  </p>
+                  <p className="text-xs text-muted">
+                    Comparing visual markers against PJTSAU and CIB&RC diagnostic standards.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  {/* Top Result Strip: Crop Tag + Badge + Confidence */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-borderline">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-mono font-semibold text-muted bg-[#f4f4f0] px-2 py-0.5 rounded border border-borderline">
+                        {diagnosisResult.cropIdentified}
+                      </span>
+                      <span
+                        className={`text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full border ${
+                          diagnosisResult.requiresEscalation
+                            ? "bg-[#fff2e8] text-vermilion border-[#ffd6c2]"
+                            : farmerConfirmed
+                            ? "bg-mint text-ink border-[#b6c7a6]"
+                            : "bg-mint/80 text-ink border-[#b6c7a6]"
+                        }`}
+                      >
+                        {diagnosisResult.requiresEscalation
+                          ? "Uncertain / Low Confidence"
+                          : farmerConfirmed
+                          ? "Confirmed Diagnosis"
+                          : "Preliminary Screening (Farmer Confirmation Required)"}
+                      </span>
+                    </div>
+
+                    <div className="text-left sm:text-right">
+                      <span className="text-[10px] uppercase font-mono tracking-wider text-muted block">
+                        AI Visual Confidence
+                      </span>
+                      <span className="text-xl font-bold font-mono text-ink">
+                        {diagnosisResult.confidencePct}%
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Disease Heading */}
+                  <div className="space-y-1">
+                    <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+                      {language === "te" ? activeDisease.diseaseNameTelugu : diagnosisResult.diseaseIdentified}
+                    </h2>
+                  </div>
+
+                  {/* Three-Stage Confidence Visual Bar */}
+                  <div className="space-y-1.5 pt-1">
+                    <div className="flex justify-between text-[10px] font-mono text-muted">
+                      <span>Uncertain / Ambiguous (&lt;70%)</span>
+                      <span className="font-bold text-ink">{diagnosisResult.confidencePct}% Confidence</span>
+                      <span>High Diagnostic Match (&gt;85%)</span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-[#f0f0ec] overflow-hidden border border-borderline/60">
+                      <div
+                        className={`h-full transition-all duration-500 ${
+                          diagnosisResult.requiresEscalation ? "bg-vermilion" : "bg-[#5b8443]"
+                        }`}
+                        style={{ width: `${Math.min(100, Math.max(15, diagnosisResult.confidencePct))}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Escalation Box for Unclear Images */}
+                  {diagnosisResult.requiresEscalation ? (
+                    <div className="bg-[#fff9f4] border border-[#f5dcbe] rounded-xl p-4 text-xs text-ink space-y-2">
+                      <div className="flex items-center gap-2 font-semibold text-vermilion">
+                        <ShieldAlert className="w-4 h-4 shrink-0" />
+                        <span>Unclear or Ambiguous Symptoms</span>
+                      </div>
+                      <p className="text-muted leading-relaxed">
+                        Visual symptoms are blurry or ambiguous. Do not spray chemicals without confirmed diagnosis. Please upload a sharper close-up of leaf lesions or consult your local agriculture officer.
+                      </p>
+                      <div className="pt-1">
+                        <a
+                          href="tel:18001801551"
+                          className="font-bold text-cobalt hover:underline inline-flex items-center gap-1.5"
+                        >
+                          <Phone className="w-3.5 h-3.5" />
+                          <span>Kisan Call Centre (Toll-Free): 1800-180-1551</span>
+                        </a>
+                      </div>
+                    </div>
+                  ) : (
+                    /* Observed Botanical Symptoms */
+                    <div className="space-y-2">
+                      <span className="text-[11px] font-bold text-ink uppercase tracking-wider block">
+                        Observed Botanical Symptoms:
+                      </span>
+                      <ul className="space-y-1.5 text-xs text-ink">
+                        {diagnosisResult.symptomsObserved?.map((s: string, idx: number) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-ink mt-1.5 shrink-0" />
+                            <span className="leading-relaxed text-muted">{s}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Phytopathology Note */}
+                  <div className="text-[11px] text-muted italic bg-paper p-3 rounded-xl border border-borderline">
+                    Phytopathology Note: {diagnosisResult.reasoning}
+                  </div>
+
+                  {/* Next Action Strip */}
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                    <button
+                      onClick={() => setActiveTab("treatment")}
+                      className="btn-editorial-primary text-xs py-2.5 px-5 flex items-center gap-2"
+                    >
+                      <span>{language === "te" ? "నివారణ ప్రణాళిక చూడండి" : "View Treatment Plan"}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => setActiveTab("weather")}
+                      className="btn-editorial-secondary text-xs py-2.5 px-4 flex items-center gap-2"
+                    >
+                      <CloudRain className="w-3.5 h-3.5" />
+                      <span>{language === "te" ? "పిచికారీ వాతావరణం" : "Spray Weather"}</span>
+                    </button>
+                  </div>
+
+                  {/* Farmer Confirmation & Override Bar */}
+                  <div className="p-3.5 rounded-xl bg-paper border border-borderline flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => setFarmerConfirmed(true)}
+                        className={`px-3 py-1.5 rounded-xl border font-semibold transition-all ${
+                          farmerConfirmed
+                            ? "bg-mint text-ink border-[#b6c7a6]"
+                            : "bg-white text-ink border-borderline hover:border-ink"
+                        }`}
+                      >
+                        {farmerConfirmed
+                          ? language === "te" ? "నిర్ధారించబడింది ✓" : "Confirmed ✓"
+                          : language === "te" ? "లక్షణాలను నిర్ధారించండి" : "Confirm Diagnosis"}
+                      </button>
+                      <span className="text-muted">
+                        {language === "te" ? "లేదా మరొక వ్యాధిని ఎంచుకోండి:" : "or switch to another disease:"}
+                      </span>
+                    </div>
+
+                    <select
+                      value={selectedDiseaseOverride}
+                      onChange={(e) => {
+                        setSelectedDiseaseOverride(e.target.value);
+                        setFarmerConfirmed(true);
+                      }}
+                      className="p-1.5 rounded-xl border border-borderline bg-white text-xs text-ink font-medium focus:outline-none focus:border-ink"
+                    >
+                      <option value="paddy-blast">Paddy Blast (వరి అగ్గి తెగులు)</option>
+                      <option value="paddy-sheath-blight">Paddy Sheath Blight (పాము పొడ)</option>
+                      <option value="cotton-leaf-curl">Cotton Leaf Curl (ఆకు ముడుత)</option>
+                      <option value="cotton-pink-bollworm">Cotton Pink Bollworm (గులాబీ పురుగు)</option>
+                      <option value="chilli-anthracnose">Chilli Anthracnose (కాయ కుళ్లు)</option>
+                      <option value="maize-fall-armyworm">Maize Fall Armyworm (కత్తెర పురుగు)</option>
+                    </select>
+                  </div>
+
+                  {/* Expandable Technical Details */}
+                  <details className="text-xs text-muted border-t border-borderline pt-2">
+                    <summary className="cursor-pointer font-medium text-ink hover:underline">
+                      Diagnostic Details & Causal Organism
+                    </summary>
+                    <div className="pt-2 space-y-1.5 leading-relaxed text-muted">
+                      <p>
+                        <strong className="text-ink">Causal Organism:</strong>{" "}
+                        <em className="font-serif text-ink">{activeDisease.causalOrganism}</em>
+                      </p>
+                      <p>
+                        <strong className="text-ink">Pathogen Classification:</strong>{" "}
+                        <span className="capitalize">{activeDisease.pathogenType}</span> (Favorable: {activeDisease.favorableWeatherConditions.tempMinC}–{activeDisease.favorableWeatherConditions.tempMaxC}°C, {activeDisease.favorableWeatherConditions.minHumidityPct}%+ RH)
+                      </p>
+                      <p className="text-[11px] text-muted italic">
+                        Visual screening aid grounded in PJTSAU and ICAR crop protection manuals.
+                      </p>
+                    </div>
+                  </details>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Bottom Strip: Test Another Crop or Sample */}
+          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-borderline shadow-[0_1px_4px_rgba(0,0,0,0.04)] space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span className="text-xs font-bold text-ink uppercase tracking-wider block">
+                  {language === "te" ? "పరీక్షించడానికి ఇతర నమూనాలు:" : "Test Another Crop or Photo:"}
+                </span>
+                <p className="text-[11px] text-muted">
+                  {language === "te"
+                    ? "ప్రాంతీయ ప్రామాణిక నమూనాలను పరీక్షించి ఫలితాలను పరిశీలించండి."
+                    : "Upload a fresh leaf photo or select from regional benchmarks below."}
                 </p>
               </div>
             </div>
-          ) : (
-            /* Main Result Card */
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-borderline shadow-[0_2px_12px_rgba(27,27,27,0.03)] space-y-6">
-              {/* Top Bar: Badges + Next Action Buttons First */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-borderline">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono text-muted">{diagnosisResult.cropIdentified}</span>
-                    <span
-                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                        diagnosisResult.requiresEscalation
-                          ? "bg-[#fff2e8] text-vermilion border-[#ffd6c2]"
-                          : "bg-mint text-ink border-[#b6c7a6]"
-                      }`}
-                    >
-                      {diagnosisResult.confidencePct}% Confidence
-                    </span>
-                    {isSamplePreset && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#f4f4f0] text-muted border border-borderline">
-                        Sample: {sampleLabel}
-                      </span>
-                    )}
-                  </div>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
-                    {language === "te" ? activeDisease.diseaseNameTelugu : diagnosisResult.diseaseIdentified}
-                  </h2>
-                </div>
 
-                {/* Primary Next Action Buttons */}
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setActiveTab("treatment")}
-                    className="btn-editorial-primary text-xs py-2.5 px-5 flex items-center gap-1.5"
-                  >
-                    <span>{language === "te" ? "నివారణ ప్రణాళిక చూడండి" : "View Treatment Plan"}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={() => setActiveTab("weather")}
-                    className="btn-editorial-secondary text-xs py-2.5 px-4 flex items-center gap-1.5"
-                  >
-                    <CloudRain className="w-3.5 h-3.5" />
-                    <span>{language === "te" ? "పిచికారీ వాతావరణం" : "Spray Weather"}</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Low-confidence Escalation Notice */}
-              {diagnosisResult.requiresEscalation ? (
-                <div className="bg-[#fff9f4] border border-[#f5dcbe] rounded-2xl p-4 text-xs text-ink space-y-2">
-                  <div className="flex items-center gap-2 font-semibold text-vermilion">
-                    <ShieldAlert className="w-4 h-4" />
-                    <span>
-                      {language === "te" ? "అస్పష్ట లేదా తక్కువ స్పష్టత గల ఫోటో" : "Unclear or Ambiguous Symptoms"}
-                    </span>
-                  </div>
-                  <p className="text-muted leading-relaxed">
-                    {language === "te"
-                      ? "ఫోటోలో లక్షణాలు స్పష్టంగా కనిపించడం లేదు. సరైన నిర్ధారణ లేకుండా ఎటువంటి రసాయన మందులు కొనుగోలు చేయవద్దు. మరింత స్పష్టమైన ఫోటో తీయండి లేదా కిసాన్ కాల్ సెంటర్‌ను సంప్రదించండి."
-                      : "Visual symptoms are ambiguous or blurry. Please upload a sharper close-up photograph of leaf lesions, or consult your Mandal Agricultural Officer before spraying."}
-                  </p>
-                  <div className="flex items-center gap-3 pt-1">
-                    <a
-                      href="tel:18001801551"
-                      className="font-bold text-cobalt hover:underline inline-flex items-center gap-1.5"
-                    >
-                      <Phone className="w-3.5 h-3.5" />
-                      <span>Kisan Call Centre (Toll-Free): 1800-180-1551</span>
-                    </a>
-                  </div>
-                </div>
-              ) : (
-                /* Primary Observed Symptoms */
-                <div className="space-y-2">
-                  <span className="text-xs font-semibold text-ink">
-                    {language === "te" ? "గుర్తించిన లక్షణాలు (Observed Symptoms):" : "Key Observed Symptoms:"}
-                  </span>
-                  <ul className="space-y-1.5 text-xs text-muted">
-                    {diagnosisResult.symptomsObserved?.map((s: string, idx: number) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-ink mt-1.5 shrink-0" />
-                        <span className="leading-relaxed">{s}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Farmer Confirmation & Crop Selector Strip */}
-              <div className="p-4 rounded-2xl bg-paper border border-borderline flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setFarmerConfirmed(true)}
-                    className={`px-3 py-1.5 rounded-xl border font-semibold transition-all ${
-                      farmerConfirmed
-                        ? "bg-mint text-ink border-mint"
-                        : "bg-white text-ink border-borderline hover:border-ink"
-                    }`}
-                  >
-                    {farmerConfirmed
-                      ? language === "te" ? "నిర్ధారించబడింది ✓" : "Confirmed ✓"
-                      : language === "te" ? "లక్షణాలను నిర్ధారించండి" : "Confirm Diagnosis"}
-                  </button>
-                  <span className="text-muted">
-                    {language === "te" ? "లేదా మరొక వ్యాధిని ఎంచుకోండి:" : "or switch to another disease:"}
-                  </span>
-                </div>
-
-                <select
-                  value={selectedDiseaseOverride}
-                  onChange={(e) => {
-                    setSelectedDiseaseOverride(e.target.value);
-                    setFarmerConfirmed(true);
+            <div className="flex flex-wrap gap-2 pt-1">
+              {sampleDiseases.map((s) => (
+                <button
+                  key={s.id}
+                  onClick={() => {
+                    setSelectedCrop(s.cropKey);
+                    handleAnalyze(s.hint, true);
                   }}
-                  className="p-1.5 rounded-xl border border-borderline bg-white text-xs text-ink focus:outline-none focus:border-ink"
+                  className="text-xs py-1.5 px-3.5 rounded-full border border-borderline bg-paper hover:border-ink text-ink font-medium transition-colors"
                 >
-                  <option value="paddy-blast">Paddy Blast (వరి అగ్గి తెగులు)</option>
-                  <option value="paddy-sheath-blight">Paddy Sheath Blight (పాము పొడ)</option>
-                  <option value="cotton-leaf-curl">Cotton Leaf Curl (ఆకు ముడుత)</option>
-                  <option value="cotton-pink-bollworm">Cotton Pink Bollworm (గులాబీ పురుగు)</option>
-                  <option value="chilli-anthracnose">Chilli Anthracnose (కాయ కుళ్లు)</option>
-                  <option value="maize-fall-armyworm">Maize Fall Armyworm (కత్తెర పురుగు)</option>
-                </select>
-              </div>
-
-              {/* Upload or Explore Another Crop Box */}
-              <div className="pt-4 border-t border-borderline space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
-                      {language === "te" ? "మరొక ఫోటోను పరీక్షించండి:" : "Test Another Crop or Photo:"}
-                    </h3>
-                    <p className="text-[11px] text-muted">
-                      {language === "te"
-                        ? "మీ పొలంలో ఆకు ఫోటో తీయండి లేదా క్రింది పంటను ఎంచుకోండి."
-                        : "Upload a fresh leaf photo or select from regional benchmarks below."}
-                    </p>
-                  </div>
-
-                  <div>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      id="disease-file-input"
-                      className="hidden"
-                      onChange={(e) => {
-                        if (e.target.files && e.target.files[0]) {
-                          const file = e.target.files[0];
-                          handleAnalyze(file.name, false, file.name);
-                        }
-                      }}
-                    />
-                    <label
-                      htmlFor="disease-file-input"
-                      className="btn-editorial-primary text-xs py-2 px-4 cursor-pointer inline-flex items-center gap-1.5"
-                    >
-                      <Camera className="w-3.5 h-3.5" />
-                      <span>{language === "te" ? "కొత్త ఫోటో ఎంచుకోండి" : "Upload New Photo"}</span>
-                    </label>
-                  </div>
-                </div>
-
-                {/* Regional Benchmark Sample Chips */}
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {sampleDiseases.map((s) => (
-                    <button
-                      key={s.id}
-                      onClick={() => handleAnalyze(s.hint, true, s.label)}
-                      className="text-xs py-1.5 px-3 rounded-full border border-borderline bg-paper hover:border-ink text-ink font-medium transition-colors"
-                    >
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Expandable Technical & Scientific Details */}
-              <details className="text-xs text-muted border-t border-borderline pt-3">
-                <summary className="cursor-pointer font-medium text-ink hover:underline">
-                  {language === "te"
-                    ? "శాస్త్రీయ వర్గీకరణ & వ్యాధి కారక జీవి వివరాలు (Scientific Details)"
-                    : "Scientific Pathogen Details & Laboratory Diagnosis Basis"}
-                </summary>
-                <div className="pt-3 space-y-2 leading-relaxed text-muted bg-paper p-4 rounded-xl mt-2 border border-borderline">
-                  <p>
-                    <strong className="text-ink">Causal Organism:</strong>{" "}
-                    <em className="font-serif text-ink">{activeDisease.causalOrganism}</em>
-                  </p>
-                  <p>
-                    <strong className="text-ink">Assessment Basis:</strong> {diagnosisResult.reasoning}
-                  </p>
-                  <p className="text-[11px] text-muted italic">
-                    Diagnostic taxonomy and IPM guidelines grounded in Professor Jayashankar Telangana State Agricultural University (PJTSAU) and ICAR crop protection manuals.
-                  </p>
-                </div>
-              </details>
+                  {s.label}
+                </button>
+              ))}
             </div>
-          )}
+          </div>
         </div>
       )}
 
@@ -536,7 +627,7 @@ export default function DiseaseDiagnosisPage() {
       {/* TAB 2: TREATMENT & PREVENTION (PPQS / CIB&RC Certified Formulations) */}
       {/* ========================================================================= */}
       {activeTab === "treatment" && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-borderline shadow-[0_2px_12px_rgba(27,27,27,0.03)] space-y-6">
+        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-borderline shadow-[0_1px_4px_rgba(0,0,0,0.04)] space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-borderline">
             <div>
               <span className="text-xs font-mono text-muted">{activeDisease.cropName}</span>
@@ -633,7 +724,7 @@ export default function DiseaseDiagnosisPage() {
       {/* TAB 3: 7-DAY WEATHER SPRAY WINDOWS */}
       {/* ========================================================================= */}
       {activeTab === "weather" && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-borderline shadow-[0_2px_12px_rgba(27,27,27,0.03)] space-y-5">
+        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-borderline shadow-[0_1px_4px_rgba(0,0,0,0.04)] space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-borderline">
             <div className="space-y-0.5">
               <h2 className="text-xl font-bold text-ink">
@@ -649,7 +740,7 @@ export default function DiseaseDiagnosisPage() {
               <select
                 value={selectedDistrict}
                 onChange={(e) => handleDistrictChange(e.target.value)}
-                className="text-xs p-1.5 rounded-xl border border-borderline bg-paper text-ink focus:outline-none focus:border-ink"
+                className="text-xs p-1.5 rounded-xl border border-borderline bg-paper text-ink font-medium focus:outline-none focus:border-ink"
               >
                 {Object.keys(DISTRICT_COORDINATES).map((d) => (
                   <option key={d} value={d}>
@@ -744,7 +835,7 @@ export default function DiseaseDiagnosisPage() {
       {/* TAB 4: NEARBY PRODUCE MARKETS */}
       {/* ========================================================================= */}
       {activeTab === "markets" && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-borderline shadow-[0_2px_12px_rgba(27,27,27,0.03)] space-y-5">
+        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-borderline shadow-[0_1px_4px_rgba(0,0,0,0.04)] space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-borderline">
             <div>
               <h2 className="text-xl font-bold text-ink">

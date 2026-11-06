@@ -38,7 +38,7 @@ export const Header = React.memo(function Header({
   );
 
   return (
-    <header className="relative z-40 w-full border-b border-borderline/80 bg-paper/95 backdrop-blur-sm">
+    <header className="relative z-40 w-full border-b border-borderline bg-paper">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 h-20 sm:h-[88px] flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-4">
         {/* Left: Kexsio-style Architectural Logo */}
         <Link href="/" className="inline-flex items-center gap-2.5 text-ink no-underline group">

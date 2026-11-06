@@ -219,7 +219,7 @@ export default function HomePage() {
                 className="object-cover mix-blend-multiply filter contrast-[0.96] brightness-[1.08] saturate-[0.8]"
                 unoptimized
               />
-              <div className="absolute bottom-2 left-2 z-20 bg-white/90 backdrop-blur px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-ink border border-borderline">
+              <div className="absolute bottom-2 left-2 z-20 bg-white px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-ink border border-borderline shadow-sm">
                 Paddy Straw • Kharif
               </div>
             </div>
@@ -233,7 +233,7 @@ export default function HomePage() {
                 className="object-cover mix-blend-multiply filter contrast-[0.98] brightness-[1.10] saturate-[0.82]"
                 unoptimized
               />
-              <div className="absolute bottom-2 left-2 z-20 bg-white/90 backdrop-blur px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-ink border border-borderline">
+              <div className="absolute bottom-2 left-2 z-20 bg-white px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-ink border border-borderline shadow-sm">
                 Cotton Stalks • Shredded
               </div>
             </div>

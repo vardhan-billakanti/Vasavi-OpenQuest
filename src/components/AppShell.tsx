@@ -16,7 +16,7 @@ function ShellContent({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   return (
-    <div className="flex flex-col min-h-screen bg-paper text-ink paper-grain transition-colors selection:bg-mint selection:text-ink">
+    <div className="flex flex-col min-h-screen bg-paper text-ink transition-colors selection:bg-mint selection:text-ink">
       <Header
         language={language}
         onLanguageChange={setLanguage}
