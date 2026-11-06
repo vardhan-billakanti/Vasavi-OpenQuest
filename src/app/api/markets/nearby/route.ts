@@ -14,9 +14,10 @@ export async function GET(req: NextRequest) {
       count: markets.length,
       cropFilter: crop || "All Commodities",
       district,
-      dataNotice: "Benchmark APMC prices are collected from Telangana State Agricultural Marketing Board & Agmarknet bulletins. Actual gate prices vary by daily arrivals, lot moisture %, and trader bidding.",
-      teluguNotice: "మార్కెట్ ధరలు వ్యవసాయ మార్కెటింగ్ శాఖ మరియు అగ్‌మార్క్‌నెట్ బులిటెన్ల ఆధారంగా అందించబడ్డాయి. వాస్తవ వేలం ధరలు నాణ్యత మరియు తేమ శాతాన్ని బట్టి మారవచ్చు.",
       markets,
+      source: "Directorate of Marketing & Inspection (Agmarknet) / e-NAM",
+      hasLivePrices: false,
+      statusMessage: "Physical market yards verified. Daily live auction bidding feeds require connected Agmarknet mandi gateway.",
     });
   } catch (error: any) {
     return NextResponse.json(

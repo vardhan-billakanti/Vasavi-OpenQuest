@@ -37,8 +37,8 @@ export default function RegionalAssistantPage() {
       role: "assistant",
       content:
         language === "te"
-          ? "నమస్కారం రైతు సోదరులారా! నేను 'రైతు మిత్ర' (Rythu Mithra) AI వ్యవసాయ సలహాదారుని. మీ పొలంలోని పంట వ్యర్థాల నిర్వహణ, నేల సేంద్రియ కర్బనం పెంపుదల మరియు కొనుగోలుదారుల మార్కెట్ సమాచారంపై ICAR & PJTSAU శాస్త్రీయ నిబంధనల ప్రకారం సహాయం అందించగలను. మీ సందేహం ఏమిటి?"
-          : "Namaskaram! I am Rythu Mithra, your grounded agronomy AI advisor. I provide scientific guidance on crop residue management, soil organic carbon enhancement, and clean biomass utilization based on ICAR & PJTSAU research. How can I assist your farm today?",
+          ? "నమస్కారం! నేను రైతు మిత్రను. పంట వ్యాధుల నివారణ, పురుగు మందుల వినియోగం, వ్యర్థాల నిర్వహణ మరియు నేల ఆరోగ్యంపై మీకు ఏ సందేహమున్నా అడగండి."
+          : "Namaskaram! I am Rythu Mithra. Ask me any question about crop diseases, recommended sprays, residue management, or soil health in Telugu or English.",
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       isLiveAI: false,
     },
@@ -219,8 +219,8 @@ export default function RegionalAssistantPage() {
           </h1>
           <p className="text-sm text-muted max-w-2xl font-normal leading-relaxed">
             {language === "te"
-              ? "ICAR-CRIDA మరియు PJTSAU శాస్త్రీయ మార్గదర్శకాలపై ఆధారపడిన వ్యవసాయ సహాయకుడు. నిజమైన రైతు వివరాలకు అనుసంధానించబడింది."
-              : "Server-side language model grounded in verified agronomic research and your authorized farm profile. Fully conversational in Telugu and English."}
+              ? "పంట వ్యాధులు, పురుగు మందుల వినియోగం, వ్యర్థాల నిర్వహణ మరియు నేల ఆరోగ్యంపై శాస్త్రీయ సలహాలు పొందండి."
+              : "Instant, research-grounded guidance on crop diseases, residue management, and soil health in Telugu and English."}
           </p>
         </div>
 
@@ -228,18 +228,18 @@ export default function RegionalAssistantPage() {
         <div className="flex items-center gap-2 text-xs font-medium px-3.5 py-2 rounded-full bg-paper border border-borderline text-ink self-start sm:self-auto">
           <Mic className={`w-3.5 h-3.5 ${speechSupported ? "text-cobalt" : "text-muted"}`} />
           <span>
-            {speechSupported ? "Voice Input: Ready" : "Input: Keyboard (Speech API Unavailable)"}
+            {speechSupported ? "Voice Input: Ready" : "Keyboard Input"}
           </span>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left Column: Authorized Farm Context Card */}
+        {/* Left Column: Farm Profile Card */}
         <div className="lg:col-span-4 space-y-5">
           <div className="bg-white rounded-3xl p-6 border border-borderline shadow-[0_4px_24px_rgba(27,27,27,0.04)] space-y-4 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-borderline">
               <span className="font-semibold text-xs uppercase tracking-wider text-ink">
-                {language === "te" ? "ధృవీకరించిన రైతు వివరాలు" : "Authorized Farm Context"}
+                {language === "te" ? "పొలం వివరాలు (Farm Profile)" : "Farm Profile"}
               </span>
               <span className="text-[10px] uppercase font-semibold tracking-wider px-2 py-0.5 rounded-full bg-mint text-ink border border-[#b6c7a6]">
                 Grounded
@@ -273,14 +273,17 @@ export default function RegionalAssistantPage() {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-borderline text-[11px] text-muted space-y-1">
-              <span className="font-semibold text-ink block text-[10px] uppercase tracking-wider">
-                Grounding Knowledge Base:
-              </span>
-              <p>• ICAR-CRIDA Bulletin No. 44 (Rainfed Residues)</p>
-              <p>• PJTSAU Crop Production & Soils Manual</p>
-              <p>• CPCB National Clean Air Biomass Protocols</p>
-            </div>
+            <details className="pt-3 border-t border-borderline text-[11px] text-muted space-y-1 cursor-pointer">
+              <summary className="font-semibold text-ink text-[10px] uppercase tracking-wider flex items-center justify-between select-none">
+                <span>Agronomic Research Sources</span>
+                <span className="font-mono text-[9px]">▼</span>
+              </summary>
+              <div className="pt-2 space-y-1">
+                <p>• ICAR-CRIDA Bulletin No. 44 (Rainfed Residues)</p>
+                <p>• PJTSAU Crop Production & Soils Manual</p>
+                <p>• CPCB National Clean Air Biomass Protocols</p>
+              </div>
+            </details>
           </div>
 
           {/* Quick Questions Pills */}

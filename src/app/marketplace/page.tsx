@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
+import React, { useState, Suspense, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useApp } from "@/components/AppContext";
@@ -40,17 +40,21 @@ function MarketplaceContent() {
   const [listings, setListings] = useState<DemoListing[]>(DEMO_LISTINGS);
   const [purchaseRequestNotice, setPurchaseRequestNotice] = useState<string | null>(null);
 
-  const filteredListings = listings.filter((l) => {
-    if (selectedCrop !== "all" && l.cropType !== selectedCrop) return false;
-    if (selectedDistrict !== "all" && l.district !== selectedDistrict) return false;
-    return true;
-  });
+  const filteredListings = useMemo(() => {
+    return listings.filter((l) => {
+      if (selectedCrop !== "all" && l.cropType !== selectedCrop) return false;
+      if (selectedDistrict !== "all" && l.district !== selectedDistrict) return false;
+      return true;
+    });
+  }, [listings, selectedCrop, selectedDistrict]);
 
-  const filteredBuyers = DEMO_BUYERS.filter((b) => {
-    if (selectedCrop !== "all" && !b.acceptedCrops.includes(selectedCrop)) return false;
-    if (selectedDistrict !== "all" && b.district !== selectedDistrict) return false;
-    return true;
-  });
+  const filteredBuyers = useMemo(() => {
+    return DEMO_BUYERS.filter((b) => {
+      if (selectedCrop !== "all" && !b.acceptedCrops.includes(selectedCrop)) return false;
+      if (selectedDistrict !== "all" && b.district !== selectedDistrict) return false;
+      return true;
+    });
+  }, [selectedCrop, selectedDistrict]);
 
   const handleCreateListing = (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,16 +125,18 @@ function MarketplaceContent() {
         </div>
       </div>
 
-      {/* Privacy Guarantee Banner */}
-      <div className="card-editorial p-4 flex items-center justify-between gap-4 text-xs bg-[#fbfbf9]">
-        <div className="flex items-center gap-2.5">
+      {/* Privacy Guarantee Note */}
+      <div className="card-editorial p-3.5 flex items-center justify-between gap-4 text-xs bg-[#fbfbf9]">
+        <div className="flex items-center gap-2 text-ink">
           <ShieldCheck className="w-4 h-4 text-ink flex-shrink-0" />
           <span className="text-[#41413f]">
-            <strong>Zero-Leak Privacy Gate:</strong> Precise farm GPS coordinates and telephone numbers are masked. They are only released to authorized collection drivers once an agreement is confirmed.
+            {language === "te"
+              ? "గోప్యతా రక్షణ: రైతు ఫోన్ నంబర్ మరియు ఖచ్చితమైన స్థానం కొనుగోలు ఒప్పందం పూర్తయిన తర్వాతే డ్రైవర్‌కు కనిపిస్తాయి."
+              : "Privacy Protection: Precise farm coordinates and contact details are revealed only after an order is confirmed."}
           </span>
         </div>
-        <span className="hidden sm:inline-block font-mono text-[11px] border border-borderline px-2 py-0.5 bg-white text-muted">
-          Masked Mode Active
+        <span className="hidden sm:inline-block font-mono text-[10px] border border-borderline px-2 py-0.5 bg-white text-muted">
+          Privacy Protected
         </span>
       </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useApp } from "@/components/AppContext";
 import { calculateAvoidedEmissions } from "@/lib/agronomy/emission-factors";
 import {
@@ -59,17 +59,23 @@ export default function EnvironmentalImpactPage() {
     },
   ];
 
-  const filtered = impactRecords.filter((r) => {
-    if (activeStage === "all") return true;
-    return r.stage === activeStage;
-  });
+  const filtered = useMemo(() => {
+    return impactRecords.filter((r) => {
+      if (activeStage === "all") return true;
+      return r.stage === activeStage;
+    });
+  }, [activeStage]);
 
-  const totalCo2e = filtered.reduce((acc, r) => acc + r.impact.avoidedCo2eKg, 0);
-  const totalPm25 = filtered.reduce((acc, r) => acc + r.impact.avoidedPm25Kg, 0);
-  const totalPm10 = filtered.reduce((acc, r) => acc + r.impact.avoidedPm10Kg, 0);
-  const totalCarbonAdded = filtered.reduce((acc, r) => acc + r.impact.soilCarbonAddedKg, 0);
-  const totalTrees = filtered.reduce((acc, r) => acc + r.impact.treesEquivalentAnnualAbsorption, 0);
-  const totalCarKm = filtered.reduce((acc, r) => acc + r.impact.passengerCarKmOffset, 0);
+  const { totalCo2e, totalPm25, totalPm10, totalCarbonAdded, totalTrees, totalCarKm } = useMemo(() => {
+    return {
+      totalCo2e: filtered.reduce((acc, r) => acc + r.impact.avoidedCo2eKg, 0),
+      totalPm25: filtered.reduce((acc, r) => acc + r.impact.avoidedPm25Kg, 0),
+      totalPm10: filtered.reduce((acc, r) => acc + r.impact.avoidedPm10Kg, 0),
+      totalCarbonAdded: filtered.reduce((acc, r) => acc + r.impact.soilCarbonAddedKg, 0),
+      totalTrees: filtered.reduce((acc, r) => acc + r.impact.treesEquivalentAnnualAbsorption, 0),
+      totalCarKm: filtered.reduce((acc, r) => acc + r.impact.passengerCarKmOffset, 0),
+    };
+  }, [filtered]);
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 font-sans">
@@ -89,25 +95,25 @@ export default function EnvironmentalImpactPage() {
         </p>
       </div>
 
-      {/* Accounting Standards Banner */}
-      <div className="bg-white border border-borderline rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_2px_12px_rgba(27,27,27,0.03)]">
-        <div className="flex items-start sm:items-center gap-3 text-xs text-ink">
-          <ShieldCheck className="w-4 h-4 text-cobalt shrink-0 mt-0.5 sm:mt-0" />
-          <span className="leading-relaxed">
-            <strong className="font-semibold text-ink">
-              {language === "te" ? "పర్యావరణ ప్రమాణాలు:" : "Accounting Standards:"}
-            </strong>{" "}
-            {language === "te" ? (
-              <>ఉద్గారాల గణన CPCB సాంకేతిక నివేదిక (2020) మరియు IPCC 2006 Tier-1 మార్గదర్శకాల ప్రకారం శాస్త్రీయంగా ధృవీకరించబడింది.</>
-            ) : (
-              <>Emission factors derived from <em>CPCB Technical Report (2020)</em> and <em>IPCC 2006 Tier 1 Guidelines</em>. All values represent verified calculations.</>
-            )}
-          </span>
-        </div>
-        <span className="text-[10px] font-mono font-medium text-cobalt bg-[#e8eefa] border border-[#d2def5] px-3 py-1 rounded-full shrink-0 self-start sm:self-auto">
-          Ruleset: ICAR-CPCB-2024-v1
-        </span>
-      </div>
+      {/* Accounting Standards (Expandable Details) */}
+      <details className="bg-white border border-borderline rounded-2xl p-4 text-xs text-ink shadow-[0_2px_12px_rgba(27,27,27,0.03)] cursor-pointer">
+        <summary className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 select-none">
+          <div className="flex items-center gap-2.5 font-medium">
+            <ShieldCheck className="w-4 h-4 text-cobalt shrink-0" />
+            <span>
+              {language === "te"
+                ? "పర్యావరణ ప్రమాణాలు: CPCB & IPCC 2006 Tier-1 గణన"
+                : "Accounting Standards: CPCB Technical Report & IPCC 2006 Tier 1 Guidelines"}
+            </span>
+          </div>
+          <span className="text-[10px] font-mono text-muted">▼ Methodology Details</span>
+        </summary>
+        <p className="mt-3 pt-3 border-t border-borderline text-muted leading-relaxed">
+          {language === "te"
+            ? "ఉద్గారాల గణన CPCB సాంకేతిక నివేదిక (2020) మరియు IPCC 2006 Tier-1 మార్గదర్శకాల ప్రకారం శాస్త్రీయంగా ధృవీకరించబడింది. విక్రయాలు, ప్రణాళికలు మరియు పొలంలో ఆచ్ఛాదనలకు ప్రత్యేక ఉద్గార కారకాలు వర్తిస్తాయి."
+            : "All avoided greenhouse gas and particulate matter metrics are calculated using official emission factors from CPCB Technical Report (2020) and IPCC Tier 1 guidelines across confirmed weighbridge dispatches and in-situ mulching."}
+        </p>
+      </details>
 
       {/* Top Aggregated Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

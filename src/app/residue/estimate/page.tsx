@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useApp } from "@/components/AppContext";
@@ -32,35 +32,48 @@ function QuantityEstimateContent() {
   const [moisturePct, setMoisturePct] = useState<number>(15.0);
   const [calculatedData, setCalculatedData] = useState<any>(null);
   const [isCalculating, setIsCalculating] = useState(false);
+  const abortCtrlRef = useRef<AbortController | null>(null);
 
   const spec = CROP_RESIDUE_SPECS[cropKey] || CROP_RESIDUE_SPECS.paddy;
 
-  const runCalculation = async () => {
-    setIsCalculating(true);
-    try {
-      const res = await fetch("/api/residue/calculate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          cropKey,
-          fieldAreaAcres,
-          grainYieldQuintalsPerAcre: grainYieldQuintals,
-          harvestMethod,
-        }),
-      });
-      const json = await res.json();
-      if (json.success) {
-        setCalculatedData(json.data);
-      }
-    } catch (err) {
-      console.error("Calculation fetch failed:", err);
-    } finally {
-      setIsCalculating(false);
-    }
-  };
-
   useEffect(() => {
-    runCalculation();
+    if (abortCtrlRef.current) {
+      abortCtrlRef.current.abort();
+    }
+    const ctrl = new AbortController();
+    abortCtrlRef.current = ctrl;
+
+    const timer = setTimeout(async () => {
+      setIsCalculating(true);
+      try {
+        const res = await fetch("/api/residue/calculate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: ctrl.signal,
+          body: JSON.stringify({
+            cropKey,
+            fieldAreaAcres,
+            grainYieldQuintalsPerAcre: grainYieldQuintals,
+            harvestMethod,
+          }),
+        });
+        const json = await res.json();
+        if (json.success) {
+          setCalculatedData(json.data);
+        }
+      } catch (err: any) {
+        if (err.name !== "AbortError") {
+          console.error("Calculation fetch failed:", err);
+        }
+      } finally {
+        setIsCalculating(false);
+      }
+    }, 180);
+
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
   }, [cropKey, fieldAreaAcres, grainYieldQuintals, harvestMethod]);
 
   const handleProceedToRecommend = () => {
@@ -246,7 +259,7 @@ function QuantityEstimateContent() {
                     <span className="text-xl font-bold text-lavender font-mono">
                       {calculatedData.biomassTons.min} Tons
                     </span>
-                    <span className="text-[10px] text-white/40 block mt-0.5">Lower RPR variance ({spec.rprRange[0]})</span>
+                    <span className="text-[10px] text-white/40 block mt-0.5">Lower RPR ({spec.rprRange[0]})</span>
                   </div>
 
                   <div>
@@ -256,39 +269,12 @@ function QuantityEstimateContent() {
                     <span className="text-xl font-bold text-mint font-mono">
                       {calculatedData.biomassTons.max} Tons
                     </span>
-                    <span className="text-[10px] text-white/40 block mt-0.5">Upper RPR variance ({spec.rprRange[1]})</span>
+                    <span className="text-[10px] text-white/40 block mt-0.5">Upper RPR ({spec.rprRange[1]})</span>
                   </div>
                 </div>
               </div>
 
-              {/* Mathematical Formula Breakdown Card */}
-              <div className="card-editorial p-6 space-y-4">
-                <div className="pb-3 border-b border-borderline flex items-center justify-between">
-                  <span className="font-semibold text-xs uppercase tracking-wider text-ink flex items-center gap-1.5">
-                    <Calculator className="w-3.5 h-3.5 text-muted" />
-                    <span>{language === "te" ? "గణన సూత్రం & పద్ధతి:" : "Agronomic Formula Breakdown:"}</span>
-                  </span>
-                  <span className="text-[10px] font-mono text-muted">ICAR-IARI (2022)</span>
-                </div>
-
-                <div className="bg-[#fcfcfb] border border-borderline p-4 font-mono text-xs text-ink space-y-2">
-                  <p className="font-bold text-ink">
-                    Residue Tons = Area × (Grain Yield × 0.1) × RPR × (1 - Stubble Factor)
-                  </p>
-                  <div className="text-[11px] text-muted pt-2 border-t border-borderline space-y-1">
-                    <div>• Field Area = {fieldAreaAcres} Acres</div>
-                    <div>• Total Grain Harvest = {calculatedData.totalGrainHarvestedTons} tons ({grainYieldQuintals} qtl/acre × 0.1)</div>
-                    <div>• Standard RPR (Residue:Grain) = {spec.standardRPR} : 1 (Range: {spec.rprRange[0]} - {spec.rprRange[1]})</div>
-                    <div>• Workable Biomass Fraction = {calculatedData.formulaExplanation.variables.workableFraction}</div>
-                  </div>
-                </div>
-
-                <p className="text-[11px] text-muted">
-                  <strong>Scientific Authority:</strong> {calculatedData.formulaExplanation.citations} • Carbon-to-Nitrogen Ratio: {spec.carbonNitrogenRatio}:1
-                </p>
-              </div>
-
-              {/* Forward CTA */}
+              {/* Primary Next Action CTA right below the result */}
               <button
                 onClick={handleProceedToRecommend}
                 className="btn-editorial-primary w-full h-14"
@@ -296,10 +282,39 @@ function QuantityEstimateContent() {
                 <span>
                   {language === "te"
                     ? `దశ 3 కు వెళ్ళండి (ఈ ${calculatedData.biomassTons.estimated} టన్నుల కోసం నేల ఆధారిత సలహాలు)`
-                    : `Proceed to Step 3: Soil Recommendations for ${calculatedData.biomassTons.estimated} Tons`}
+                    : `Proceed to Soil Recommendations for ${calculatedData.biomassTons.estimated} Tons`}
                 </span>
                 <ArrowRight className="w-4 h-4 ml-1" />
               </button>
+
+              {/* Mathematical Formula Breakdown in Expandable Details */}
+              <details className="group border border-borderline rounded-2xl bg-white p-5 cursor-pointer">
+                <summary className="font-semibold text-xs uppercase tracking-wider text-ink flex items-center justify-between select-none">
+                  <span className="flex items-center gap-2">
+                    <Calculator className="w-3.5 h-3.5 text-muted" />
+                    <span>{language === "te" ? "గణన సూత్రం & శాస్త్రీయ వివరాలు (Details)" : "Calculation Details & Scientific Formula"}</span>
+                  </span>
+                  <span className="text-xs text-muted font-mono group-open:rotate-180 transition-transform">▼</span>
+                </summary>
+
+                <div className="pt-4 space-y-3 font-mono text-xs text-ink border-t border-borderline mt-4">
+                  <div className="bg-[#fcfcfb] border border-borderline p-4 space-y-2">
+                    <p className="font-bold text-ink">
+                      Residue Tons = Area × (Grain Yield × 0.1) × RPR × (1 - Stubble Factor)
+                    </p>
+                    <div className="text-[11px] text-muted pt-2 border-t border-borderline space-y-1">
+                      <div>• Field Area = {fieldAreaAcres} Acres</div>
+                      <div>• Total Grain Harvest = {calculatedData.totalGrainHarvestedTons} tons ({grainYieldQuintals} qtl/acre × 0.1)</div>
+                      <div>• Standard RPR (Residue:Grain) = {spec.standardRPR} : 1 (Range: {spec.rprRange[0]} - {spec.rprRange[1]})</div>
+                      <div>• Workable Biomass Fraction = {calculatedData.formulaExplanation.variables.workableFraction}</div>
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] text-muted">
+                    <strong>Scientific Authority:</strong> {calculatedData.formulaExplanation.citations} • Carbon-to-Nitrogen Ratio: {spec.carbonNitrogenRatio}:1
+                  </p>
+                </div>
+              </details>
             </div>
           ) : (
             <div className="card-editorial p-12 text-center text-muted font-mono text-xs">

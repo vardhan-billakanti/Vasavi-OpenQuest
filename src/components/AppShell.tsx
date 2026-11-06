@@ -1,12 +1,19 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { AppProvider, useApp } from "./AppContext";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 
 function ShellContent({ children }: { children: React.ReactNode }) {
   const { language, setLanguage, activeRole, setActiveRole } = useApp();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    // Smoothly ensure page scroll resets cleanly on section change
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
 
   return (
     <div className="flex flex-col min-h-screen bg-paper text-ink paper-grain transition-colors selection:bg-mint selection:text-ink">
@@ -17,7 +24,9 @@ function ShellContent({ children }: { children: React.ReactNode }) {
         onRoleChange={setActiveRole}
       />
       <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-8 py-8 sm:py-12">
-        {children}
+        <div key={pathname} className="section-transition w-full">
+          {children}
+        </div>
       </main>
       <Footer language={language} />
     </div>

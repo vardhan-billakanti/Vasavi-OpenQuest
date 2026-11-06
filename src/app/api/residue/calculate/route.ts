@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     const stubbleFactor = stubbleMap[harvestMethod] ?? 0.25;
     const workableResidueRatio = 1 - stubbleFactor;
 
-    // Deterministic biomass calculation
+    // Standardized biomass calculation
     const standardBiomassTons = totalGrainTons * spec.standardRPR * workableResidueRatio;
     const minBiomassTons = totalGrainTons * spec.rprRange[0] * workableResidueRatio;
     const maxBiomassTons = totalGrainTons * spec.rprRange[1] * workableResidueRatio;
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
       saleTons: Math.round(effectiveTotalTons * 0.60 * 10) / 10,
     };
 
-    // Calculate financials deterministically
+    // Calculate financials using state benchmarks
     const financialResult = calculateResidueFinancialPlan({
       cropKey,
       fieldAreaAcres: acres,

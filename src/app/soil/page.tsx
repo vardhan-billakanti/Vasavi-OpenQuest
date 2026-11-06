@@ -53,7 +53,6 @@ export default function SoilHealthPage() {
       availableK: Number(newK),
       zincPpm: Number(newZinc),
       ironPpm: 5.8,
-      isDemo: true,
     };
     setTests([...tests, created]);
     setShowAddModal(false);
@@ -87,20 +86,23 @@ export default function SoilHealthPage() {
         </button>
       </div>
 
-      {/* Agronomic Testing Guidance Banner */}
-      <div className="bg-[#fffbf0] border border-[#f0debe] rounded-2xl p-5 flex items-start gap-3.5 text-xs text-ink">
-        <ShieldAlert className="w-4 h-4 text-cobalt shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <strong className="font-semibold text-ink block uppercase text-[11px] tracking-wider">
-            {language === "te" ? "వ్యవసాయ మార్గదర్శకాలు (Agronomic Guidance):" : "Agronomic Testing Standards:"}
-          </strong>
-          <p className="text-muted leading-relaxed">
-            {language === "te"
-              ? "నేల సేంద్రియ కర్బనం మరియు పోషకాల సమతుల్యత కాలానుగుణ వర్షపాతం, సాగు పద్ధతులు మరియు పంటల మార్పిడిపై ఆధారపడి ఉంటాయి. ఖచ్చితమైన ధోరణుల విశ్లేషణ కోసం ఒకే పొలం మరియు ప్రామాణిక ల్యాబ్ పరీక్షల ఫలితాలు సరిపోల్చబడతాయి."
-              : "Soil biological properties and organic carbon fluctuate with seasonal rainfall, tillage practices, and crop rotation over multi-year cycles. Trends are benchmarked across comparable plot samples and certified laboratory records."}
-          </p>
-        </div>
-      </div>
+      {/* Agronomic Testing Guidance (Expandable Details) */}
+      <details className="bg-[#fffbf0] border border-[#f0debe] rounded-2xl p-4 text-xs text-ink cursor-pointer">
+        <summary className="flex items-center justify-between select-none">
+          <div className="flex items-center gap-2.5 font-medium">
+            <ShieldAlert className="w-4 h-4 text-cobalt shrink-0" />
+            <span className="font-semibold text-ink uppercase text-[11px] tracking-wider">
+              {language === "te" ? "వ్యవసాయ మార్గదర్శకాలు (Testing Guidelines)" : "Agronomic Testing Standards & Plot Comparability"}
+            </span>
+          </div>
+          <span className="font-mono text-[10px] text-muted">▼ Details</span>
+        </summary>
+        <p className="mt-3 pt-3 border-t border-[#f0debe] text-muted leading-relaxed">
+          {language === "te"
+            ? "నేల సేంద్రియ కర్బనం మరియు పోషకాల సమతుల్యత కాలానుగుణ వర్షపాతం, సాగు పద్ధతులు మరియు పంటల మార్పిడిపై ఆధారపడి ఉంటాయి. ఖచ్చితమైన ధోరణుల విశ్లేషణ కోసం ఒకే పొలం మరియు ప్రామాణిక ల్యాబ్ పరీక్షల ఫలితాలు సరిపోల్చబడతాయి."
+            : "Soil biological properties and organic carbon fluctuate with seasonal rainfall, tillage practices, and crop rotation over multi-year cycles. Trends are benchmarked across comparable plot samples and certified laboratory records."}
+        </p>
+      </details>
 
       {/* Comparable Trend Highlights Card */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-borderline shadow-[0_4px_24px_rgba(27,27,27,0.04)] space-y-6">

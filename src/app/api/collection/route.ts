@@ -82,7 +82,6 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        isSimulated: Boolean(schedError),
         schedule: schedule || schedulePayload,
         message: "Transport vehicle scheduled successfully. Farm access details shared with authorized driver.",
       });

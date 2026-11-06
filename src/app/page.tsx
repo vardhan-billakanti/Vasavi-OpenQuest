@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useApp } from "@/components/AppContext";
@@ -26,23 +26,48 @@ import {
 export default function HomePage() {
   const { language, activeRole, setActiveRole } = useApp();
   const collageRef = useRef<HTMLDivElement | null>(null);
+  const animFrameIdRef = useRef<number | null>(null);
+  const latestCoordsRef = useRef<{ clientX: number; clientY: number } | null>(null);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!collageRef.current) return;
-    const rect = collageRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    collageRef.current.style.setProperty("--ry", `${x * 4.5}deg`);
-    collageRef.current.style.setProperty("--rx", `${y * -4.5}deg`);
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    latestCoordsRef.current = { clientX: e.clientX, clientY: e.clientY };
+    if (animFrameIdRef.current === null) {
+      animFrameIdRef.current = requestAnimationFrame(() => {
+        if (collageRef.current && latestCoordsRef.current) {
+          const rect = collageRef.current.getBoundingClientRect();
+          const x = (latestCoordsRef.current.clientX - rect.left) / rect.width - 0.5;
+          const y = (latestCoordsRef.current.clientY - rect.top) / rect.height - 0.5;
+          collageRef.current.style.setProperty("--ry", `${x * 4.5}deg`);
+          collageRef.current.style.setProperty("--rx", `${y * -4.5}deg`);
+        }
+        animFrameIdRef.current = null;
+      });
+    }
   };
 
   const resetPointer = () => {
+    if (animFrameIdRef.current !== null) {
+      cancelAnimationFrame(animFrameIdRef.current);
+      animFrameIdRef.current = null;
+    }
     if (!collageRef.current) return;
     collageRef.current.style.setProperty("--ry", "0deg");
     collageRef.current.style.setProperty("--rx", "0deg");
   };
 
-  const journeySteps = [
+  useEffect(() => {
+    return () => {
+      if (animFrameIdRef.current !== null) {
+        cancelAnimationFrame(animFrameIdRef.current);
+      }
+    };
+  }, []);
+
+  const journeySteps = useMemo(() => [
     {
       num: "01",
       title: language === "te" ? "గుర్తించు" : "Identify Residue",
@@ -106,7 +131,7 @@ export default function HomePage() {
       icon: Leaf,
       tag: "IPCC Tier 1",
     },
-  ];
+  ], [language]);
 
   return (
     <div className="space-y-20">

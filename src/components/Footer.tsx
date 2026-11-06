@@ -7,7 +7,7 @@ interface FooterProps {
   language: SupportedLanguage;
 }
 
-export function Footer({ language = "te" }: FooterProps) {
+export const Footer = React.memo(function Footer({ language = "te" }: FooterProps) {
   const authorities = [
     { name: "ICAR-CRIDA", label: "Dryland Research", icon: "rings" },
     { name: "PJTSAU", label: "Telangana State Agronomy", icon: "bars" },
@@ -98,4 +98,4 @@ export function Footer({ language = "te" }: FooterProps) {
       </div>
     </footer>
   );
-}
+});

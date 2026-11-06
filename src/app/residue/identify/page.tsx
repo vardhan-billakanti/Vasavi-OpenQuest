@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,6 +17,7 @@ import {
   Sparkles,
   Info,
   RefreshCw,
+  X,
 } from "lucide-react";
 
 export default function IdentifyResiduePage() {
@@ -27,10 +28,21 @@ export default function IdentifyResiduePage() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<any>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [confirmedCrop, setConfirmedCrop] = useState<string>("paddy");
   const [confirmedForm, setConfirmedForm] = useState<string>("standing_stubble");
   const [stubbleHeight, setStubbleHeight] = useState<number>(8.5);
   const [isSaved, setIsSaved] = useState(false);
+
+  const abortCtrlRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (abortCtrlRef.current) {
+        abortCtrlRef.current.abort();
+      }
+    };
+  }, []);
 
   const samplePresets = [
     {
@@ -53,6 +65,25 @@ export default function IdentifyResiduePage() {
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setUploadError(null);
+      if (file.size > 10 * 1024 * 1024) {
+        setUploadError(
+          language === "te"
+            ? "చిత్రం పరిమాణం 10MB కంటే ఎక్కువగా ఉంది. దయచేసి చిన్న ఫోటోను ఎంచుకోండి."
+            : "Image size exceeds 10MB limit. Please choose a smaller photo."
+        );
+        return;
+      }
+      const validTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
+      if (file.type && !validTypes.includes(file.type.toLowerCase())) {
+        setUploadError(
+          language === "te"
+            ? "దయచేసి సరైన ఫోటో ఫార్మాట్‌ను ఎంచుకోండి (JPG, PNG, WebP)."
+            : "Invalid file format. Please upload a JPG, PNG, or WebP photo."
+        );
+        return;
+      }
+
       setImageFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -65,6 +96,7 @@ export default function IdentifyResiduePage() {
   };
 
   const handleSelectPreset = (preset: typeof samplePresets[0]) => {
+    setUploadError(null);
     setImagePreview(preset.url);
     setImageFile(null);
     runClassification(null, "image/jpeg", preset.cropKey, preset.cropKey);
@@ -76,6 +108,12 @@ export default function IdentifyResiduePage() {
     filename: string,
     userHint?: string
   ) => {
+    if (abortCtrlRef.current) {
+      abortCtrlRef.current.abort();
+    }
+    const ctrl = new AbortController();
+    abortCtrlRef.current = ctrl;
+
     setIsAnalyzing(true);
     setAnalysisResult(null);
     setIsSaved(false);
@@ -84,6 +122,7 @@ export default function IdentifyResiduePage() {
       const res = await fetch("/api/residue/classify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: ctrl.signal,
         body: JSON.stringify({
           imageBase64: imageBase64 ? imageBase64.replace(/^data:image\/\w+;base64,/, "") : null,
           mimeType,
@@ -99,8 +138,15 @@ export default function IdentifyResiduePage() {
         setConfirmedForm(json.data.visibleForm || "standing_stubble");
         setStubbleHeight(json.data.estimatedStubbleHeightInches || 8.5);
       }
-    } catch (err) {
-      console.error("Classification error:", err);
+    } catch (err: any) {
+      if (err.name !== "AbortError") {
+        console.error("Classification error:", err);
+        setUploadError(
+          language === "te"
+            ? "విశ్లేషణ విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి."
+            : "Classification request failed. Please retry."
+        );
+      }
     } finally {
       setIsAnalyzing(false);
     }
@@ -209,6 +255,22 @@ export default function IdentifyResiduePage() {
                     className="hidden"
                   />
                 </label>
+              </div>
+            )}
+
+            {uploadError && (
+              <div className="p-3 bg-[#fff8f8] border border-[#ffbaba] text-xs text-vermilion rounded-lg flex items-center justify-between gap-2 text-left">
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{uploadError}</span>
+                </div>
+                <button
+                  onClick={() => setUploadError(null)}
+                  className="p-1 text-muted hover:text-ink"
+                  aria-label="Dismiss error"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
               </div>
             )}
           </div>

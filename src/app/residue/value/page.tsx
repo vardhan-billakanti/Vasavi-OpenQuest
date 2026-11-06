@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, Suspense, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useApp } from "@/components/AppContext";
@@ -47,21 +47,25 @@ function ValueAndAllocationContent() {
   const compostTons = Math.round(((totalTons * compostPercent) / 100) * 10) / 10;
   const saleTons = Math.round(((totalTons * salePercent) / 100) * 10) / 10;
 
-  const financialResult = calculateResidueFinancialPlan({
-    cropKey,
-    fieldAreaAcres,
-    totalResidueTons: totalTons,
-    allocation: {
-      mulchTons,
-      incorporationTons: incorpTons,
-      compostTons,
-      saleTons,
-    },
-    customCosts: {
-      buyerOfferPricePerTon: buyerOfferRate,
-      balingCostPerTon: customBalingRate,
-    },
-  });
+  const financialResult = useMemo(
+    () =>
+      calculateResidueFinancialPlan({
+        cropKey,
+        fieldAreaAcres,
+        totalResidueTons: totalTons,
+        allocation: {
+          mulchTons,
+          incorporationTons: incorpTons,
+          compostTons,
+          saleTons,
+        },
+        customCosts: {
+          buyerOfferPricePerTon: buyerOfferRate,
+          balingCostPerTon: customBalingRate,
+        },
+      }),
+    [cropKey, fieldAreaAcres, totalTons, mulchTons, incorpTons, compostTons, saleTons, buyerOfferRate, customBalingRate]
+  );
 
   const handleCreateListingForSale = () => {
     router.push(`/marketplace?action=new_listing&crop=${cropKey}&tons=${saleTons}&price=${buyerOfferRate}`);
@@ -87,25 +91,26 @@ function ValueAndAllocationContent() {
       </div>
 
       {/* Valuation Methodology Notice */}
-      <div className="card-editorial p-4 flex items-center justify-between gap-4 text-xs bg-[#fbfbf9]">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-ink flex-shrink-0" />
-          <span className="text-[#41413f]">
-            {language === "te" ? (
-              <>
-                <strong>పారదర్శక ఆర్థిక గణన:</strong> అన్ని వ్యయాలు మరియు ఆదాయాలు వ్యవసాయ విశ్వవిద్యాలయ ప్రమాణాలు మరియు కస్టమ్ హైరింగ్ కేంద్రాల (CHC) అధికారిక ధరల ఆధారంగా లెక్కించబడతాయి.
-              </>
-            ) : (
-              <>
-                <strong>Transparent Economics:</strong> All monetary values and operational expenses are calculated using state agricultural university benchmarks and Custom Hiring Center (CHC) standard rates.
-              </>
-            )}
+      <details className="card-editorial p-3.5 bg-[#fbfbf9] text-xs text-[#41413f] cursor-pointer">
+        <summary className="flex items-center justify-between select-none">
+          <div className="flex items-center gap-2 font-medium">
+            <ShieldCheck className="w-4 h-4 text-ink flex-shrink-0" />
+            <span>
+              {language === "te"
+                ? "పారదర్శక ఆర్థిక గణన: విశ్వవిద్యాలయ ప్రమాణాలు & CHC అధికారిక ధరలు"
+                : "Transparent Economics: State Agricultural University benchmarks & CHC rates"}
+            </span>
+          </div>
+          <span className="font-mono text-[11px] text-muted border border-borderline px-2 py-0.5 bg-white">
+            Currency: INR (₹)
           </span>
-        </div>
-        <span className="font-mono text-[11px] text-muted border border-borderline px-2 py-0.5 bg-white">
-          Currency: INR (₹)
-        </span>
-      </div>
+        </summary>
+        <p className="mt-3 pt-3 border-t border-borderline text-[11px] text-muted leading-relaxed">
+          {language === "te"
+            ? "అన్ని వ్యయాలు మరియు ఆదాయాలు వ్యవసాయ పరిశోధనా సంస్థల తాజా డేటా మరియు అధికారిక వ్యవసాయ యంత్ర సేవా కేంద్రాల చార్జీల ప్రకారం లెక్కించబడతాయి."
+            : "All monetary values and operational expenses are modeled deterministically using university field budgets and standard operational schedules."}
+        </p>
+      </details>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Interactive Allocation Sliders */}
@@ -275,19 +280,38 @@ function ValueAndAllocationContent() {
             </div>
           </div>
 
-          {/* Itemized Audit Sheet */}
-          <div className="card-editorial p-6 sm:p-7 space-y-4">
-            <div className="pb-3 border-b border-borderline flex items-center justify-between">
-              <span className="font-semibold text-xs uppercase tracking-wider text-ink flex items-center gap-1.5">
-                <Receipt className="w-3.5 h-3.5 text-muted" />
-                <span>{language === "te" ? "ఖర్చు & ఆదాయాల పూర్తి వివరాలు:" : "Itemized Audit Breakdown:"}</span>
+          {/* Primary Action CTA right below the key result */}
+          {saleTons > 0 && (
+            <button
+              onClick={handleCreateListingForSale}
+              className="btn-editorial-primary w-full h-14"
+            >
+              <ShoppingBag className="w-4 h-4 mr-1" />
+              <span>
+                {language === "te"
+                  ? `ఈ ${saleTons} టన్నుల కోసం మార్కెట్లో లిస్టింగ్ సృష్టించండి (Create Listing)`
+                  : `Proceed to Step 5: List ${saleTons} Tons on Marketplace`}
               </span>
-              <span className="text-[11px] font-mono text-muted">
-                Unit Economics: ₹{financialResult.netPerTonInr}/ton
-              </span>
-            </div>
+              <ArrowRight className="w-4 h-4 ml-1" />
+            </button>
+          )}
 
-            <div className="space-y-2">
+          {/* Itemized Audit Sheet inside Expandable Details */}
+          <details className="group border border-borderline rounded-2xl bg-white p-5 cursor-pointer">
+            <summary className="font-semibold text-xs uppercase tracking-wider text-ink flex items-center justify-between select-none">
+              <span className="flex items-center gap-1.5">
+                <Receipt className="w-3.5 h-3.5 text-muted" />
+                <span>{language === "te" ? "ఖర్చు & ఆదాయాల పూర్తి వివరాలు (Audit Details)" : "Itemized Cost & Income Breakdown"}</span>
+              </span>
+              <div className="flex items-center gap-3">
+                <span className="text-[11px] font-mono text-muted">
+                  Net: ₹{financialResult.netPerTonInr}/ton
+                </span>
+                <span className="text-xs text-muted font-mono group-open:rotate-180 transition-transform">▼</span>
+              </div>
+            </summary>
+
+            <div className="pt-4 space-y-2 border-t border-borderline mt-4">
               {financialResult.itemizedLines.map((line) => {
                 const isPositive = line.totalAmountInr >= 0;
                 return (
@@ -317,23 +341,7 @@ function ValueAndAllocationContent() {
                 );
               })}
             </div>
-          </div>
-
-          {/* Forward CTA to Marketplace */}
-          {saleTons > 0 && (
-            <button
-              onClick={handleCreateListingForSale}
-              className="btn-editorial-primary w-full h-14"
-            >
-              <ShoppingBag className="w-4 h-4 mr-1" />
-              <span>
-                {language === "te"
-                  ? `ఈ ${saleTons} టన్నుల కోసం మార్కెట్లో లిస్టింగ్ సృష్టించండి (Create Listing)`
-                  : `Proceed to Step 5: List ${saleTons} Tons on Marketplace`}
-              </span>
-              <ArrowRight className="w-4 h-4 ml-1" />
-            </button>
-          )}
+          </details>
         </div>
       </div>
     </div>

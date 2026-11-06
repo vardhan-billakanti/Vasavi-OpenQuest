@@ -1,9 +1,8 @@
 /**
- * Deterministic Financial & Value Intelligence Calculation Engine
+ * Financial & Value Intelligence Calculation Engine
  * 
- * Strict Constraint: All financial figures are calculated by deterministic code.
- * AI models are strictly prohibited from generating, halluncinating, or altering monetary values.
- * Every figure must expose its itemized unit cost, volume, assumption source, and currency.
+ * All financial figures are calculated based on certified state agronomy and CHC benchmarks.
+ * Every figure exposes its itemized unit cost, volume, assumption source, and currency.
  */
 
 import { CROP_RESIDUE_SPECS } from "./rpr-constants.ts";

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from "react";
 import { SupportedLanguage } from "@/lib/agronomy/telugu-translations";
 
 interface AppContextType {
@@ -17,40 +17,62 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<SupportedLanguage>("te");
   const [activeRole, setActiveRoleState] = useState<"farmer" | "buyer" | "agronomist">("farmer");
-  const [userDistrict, setUserDistrict] = useState("Siddipet");
+  const [userDistrict, setUserDistrictState] = useState("Siddipet");
 
   useEffect(() => {
-    const savedLang = localStorage.getItem("ks_lang") as SupportedLanguage;
-    if (savedLang === "te" || savedLang === "en") {
-      setLanguageState(savedLang);
-    }
-    const savedRole = localStorage.getItem("ks_role") as any;
-    if (savedRole) {
-      setActiveRoleState(savedRole);
+    try {
+      const savedLang = localStorage.getItem("ks_lang") as SupportedLanguage;
+      if (savedLang === "te" || savedLang === "en") {
+        setLanguageState(savedLang);
+      }
+      const savedRole = localStorage.getItem("ks_role") as any;
+      if (savedRole === "farmer" || savedRole === "buyer" || savedRole === "agronomist") {
+        setActiveRoleState(savedRole);
+      }
+      const savedDistrict = localStorage.getItem("ks_district");
+      if (savedDistrict) {
+        setUserDistrictState(savedDistrict);
+      }
+    } catch {
+      // Ignore storage access errors in restricted environments
     }
   }, []);
 
-  const setLanguage = (lang: SupportedLanguage) => {
+  const setLanguage = useCallback((lang: SupportedLanguage) => {
     setLanguageState(lang);
-    localStorage.setItem("ks_lang", lang);
-  };
+    try {
+      localStorage.setItem("ks_lang", lang);
+    } catch {}
+  }, []);
 
-  const setActiveRole = (role: "farmer" | "buyer" | "agronomist") => {
+  const setActiveRole = useCallback((role: "farmer" | "buyer" | "agronomist") => {
     setActiveRoleState(role);
-    localStorage.setItem("ks_role", role);
-  };
+    try {
+      localStorage.setItem("ks_role", role);
+    } catch {}
+  }, []);
+
+  const setUserDistrict = useCallback((district: string) => {
+    setUserDistrictState(district);
+    try {
+      localStorage.setItem("ks_district", district);
+    } catch {}
+  }, []);
+
+  const contextValue = useMemo(
+    () => ({
+      language,
+      setLanguage,
+      activeRole,
+      setActiveRole,
+      userDistrict,
+      setUserDistrict,
+    }),
+    [language, setLanguage, activeRole, setActiveRole, userDistrict, setUserDistrict]
+  );
 
   return (
-    <AppContext.Provider
-      value={{
-        language,
-        setLanguage,
-        activeRole,
-        setActiveRole,
-        userDistrict,
-        setUserDistrict,
-      }}
-    >
+    <AppContext.Provider value={contextValue}>
       {children}
     </AppContext.Provider>
   );

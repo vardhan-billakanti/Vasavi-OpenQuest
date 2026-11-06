@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SupportedLanguage, t } from "@/lib/agronomy/telugu-translations";
@@ -13,7 +13,7 @@ interface HeaderProps {
   onRoleChange: (role: "farmer" | "buyer" | "agronomist") => void;
 }
 
-export function Header({
+export const Header = React.memo(function Header({
   language,
   onLanguageChange,
   activeRole,
@@ -22,17 +22,20 @@ export function Header({
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navLinks = [
-    { href: "/disease", label: language === "te" ? "పంట వ్యాధులు" : "Crop Disease" },
-    { href: "/residue/identify", label: language === "te" ? "గుర్తింపు" : "Identify" },
-    { href: "/residue/estimate", label: language === "te" ? "గణన" : "Estimate" },
-    { href: "/residue/recommendations", label: language === "te" ? "సలహాలు" : "Guidance" },
-    { href: "/residue/value", label: language === "te" ? "విలువ" : "Value" },
-    { href: "/marketplace", label: language === "te" ? "మార్కెట్" : "Marketplace" },
-    { href: "/marketplace/orders", label: language === "te" ? "ఆర్డర్లు" : "Orders" },
-    { href: "/soil", label: language === "te" ? "నేల ఆరోగ్యం" : "Soil Health" },
-    { href: "/impact", label: language === "te" ? "ప్రభావం" : "Impact" },
-  ];
+  const navLinks = useMemo(
+    () => [
+      { href: "/disease", label: language === "te" ? "పంట వ్యాధులు" : "Crop Disease" },
+      { href: "/residue/identify", label: language === "te" ? "గుర్తింపు" : "Identify" },
+      { href: "/residue/estimate", label: language === "te" ? "గణన" : "Estimate" },
+      { href: "/residue/recommendations", label: language === "te" ? "సలహాలు" : "Guidance" },
+      { href: "/residue/value", label: language === "te" ? "విలువ" : "Value" },
+      { href: "/marketplace", label: language === "te" ? "మార్కెట్" : "Marketplace" },
+      { href: "/marketplace/orders", label: language === "te" ? "ఆర్డర్లు" : "Orders" },
+      { href: "/soil", label: language === "te" ? "నేల ఆరోగ్యం" : "Soil Health" },
+      { href: "/impact", label: language === "te" ? "ప్రభావం" : "Impact" },
+    ],
+    [language]
+  );
 
   return (
     <header className="relative z-40 w-full border-b border-borderline/80 bg-paper/95 backdrop-blur-sm">
@@ -185,4 +188,4 @@ export function Header({
       )}
     </header>
   );
-}
+});

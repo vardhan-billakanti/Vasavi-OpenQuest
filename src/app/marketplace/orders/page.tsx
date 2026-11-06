@@ -132,32 +132,30 @@ export default function OrdersAndCollectionPage() {
   // Status transitions
   const handleAdvanceStatus = (orderId: string, targetStatus: OrderRecord["status"], note: string) => {
     setIsUpdating(true);
-    setTimeout(() => {
-      setOrders((prev) =>
-        prev.map((o) => {
-          if (o.id === orderId) {
-            const updatedAudit = [
-              ...o.auditHistory,
-              {
-                status: targetStatus,
-                timestamp: new Date().toLocaleString(),
-                actor: activeRole === "farmer" ? "Farmer" : "Buyer Logistics Desk",
-                note,
-              },
-            ];
-            const updatedOrder: OrderRecord = {
-              ...o,
+    setOrders((prev) =>
+      prev.map((o) => {
+        if (o.id === orderId) {
+          const updatedAudit = [
+            ...o.auditHistory,
+            {
               status: targetStatus,
-              auditHistory: updatedAudit,
-            };
-            setSelectedOrder(updatedOrder);
-            return updatedOrder;
-          }
-          return o;
-        })
-      );
-      setIsUpdating(false);
-    }, 400);
+              timestamp: new Date().toLocaleString(),
+              actor: activeRole === "farmer" ? "Farmer" : "Buyer Logistics Desk",
+              note,
+            },
+          ];
+          const updatedOrder: OrderRecord = {
+            ...o,
+            status: targetStatus,
+            auditHistory: updatedAudit,
+          };
+          setSelectedOrder(updatedOrder);
+          return updatedOrder;
+        }
+        return o;
+      })
+    );
+    setIsUpdating(false);
   };
 
   // Privacy rule: Is location unmasked?

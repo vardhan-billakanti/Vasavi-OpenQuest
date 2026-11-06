@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useApp } from "@/components/AppContext";
@@ -39,38 +39,51 @@ function SoilRecommendationsContent() {
 
   const [recommendationsData, setRecommendationsData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  const fetchRecommendations = async () => {
-    setIsLoading(true);
-    try {
-      const res = await fetch("/api/residue/recommend", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          cropKey,
-          fieldAreaAcres,
-          totalResidueTons: totalTons,
-          daysUntilNextSowing,
-          soilOrganicCarbonPct: soilOcPct,
-          soilPh,
-          irrigationAvailable,
-          nextCropName,
-        }),
-      });
-      const json = await res.json();
-      if (json.success) {
-        setRecommendationsData(json.data);
-      }
-    } catch (err) {
-      console.error("Failed to fetch recommendations:", err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const abortCtrlRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    fetchRecommendations();
-  }, [cropKey, fieldAreaAcres, totalTons, daysUntilNextSowing, soilOcPct, soilPh, irrigationAvailable]);
+    if (abortCtrlRef.current) {
+      abortCtrlRef.current.abort();
+    }
+    const ctrl = new AbortController();
+    abortCtrlRef.current = ctrl;
+
+    const timer = setTimeout(async () => {
+      setIsLoading(true);
+      try {
+        const res = await fetch("/api/residue/recommend", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: ctrl.signal,
+          body: JSON.stringify({
+            cropKey,
+            fieldAreaAcres,
+            totalResidueTons: totalTons,
+            daysUntilNextSowing,
+            soilOrganicCarbonPct: soilOcPct,
+            soilPh,
+            irrigationAvailable,
+            nextCropName,
+          }),
+        });
+        const json = await res.json();
+        if (json.success) {
+          setRecommendationsData(json.data);
+        }
+      } catch (err: any) {
+        if (err.name !== "AbortError") {
+          console.error("Failed to fetch recommendations:", err);
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    }, 180);
+
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [cropKey, fieldAreaAcres, totalTons, daysUntilNextSowing, soilOcPct, soilPh, irrigationAvailable, nextCropName]);
 
   const handleProceedToValuePlanner = () => {
     router.push(`/residue/value?crop=${cropKey}&tons=${totalTons}&acres=${fieldAreaAcres}`);
@@ -268,51 +281,60 @@ function SoilRecommendationsContent() {
                       </div>
 
                       <div className="space-y-3 text-xs leading-relaxed">
-                        <p className="text-[#3a3a38]">
+                        <p className="text-[#3a3a38] font-normal leading-relaxed">
                           {language === "te" ? rec.teluguDetailedRationale : rec.detailedRationale}
                         </p>
 
-                        {/* Trade-offs & Cautions */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-[11px]">
-                          <div className="bg-[#fcfcfb] border border-borderline p-3.5 space-y-1">
-                            <span className="font-semibold text-ink block uppercase tracking-wider text-[10px]">
-                              {language === "te" ? "ప్రయోజనాలు & బేరీజు:" : "Trade-offs:"}
-                            </span>
-                            <ul className="space-y-1 text-muted">
-                              {rec.tradeOffs.map((to: string, i: number) => (
-                                <li key={i}>• {to}</li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          <div className="bg-[#fff9f6] border border-[#f5d5c6] p-3.5 space-y-1 text-ink">
-                            <span className="font-semibold flex items-center gap-1 uppercase tracking-wider text-[10px] text-vermilion">
-                              <AlertTriangle className="w-3 h-3 text-vermilion" />
-                              <span>{language === "te" ? "జాగ్రత్తలు (Agronomic Cautions):" : "Critical Cautions:"}</span>
-                            </span>
-                            <ul className="space-y-1 text-muted text-[10.5px]">
-                              {(language === "te" ? rec.teluguCautions : rec.cautions).map((c: string, i: number) => (
-                                <li key={i}>• {c}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        </div>
-
-                        {/* Timing & Economics Strip */}
+                        {/* Timing & Economics Strip (Key immediate metrics) */}
                         <div className="pt-2 border-t border-borderline flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-muted">
-                          <div className="flex items-center gap-1.5">
-                            <Clock className="w-3.5 h-3.5" />
+                          <div className="flex items-center gap-1.5 text-ink font-medium">
+                            <Clock className="w-3.5 h-3.5 text-muted" />
                             <span>Turnaround: {rec.turnaroundDays} days</span>
                           </div>
 
-                          <div>
+                          <div className="text-ink font-medium">
                             <span>Fertilizer Equivalent: ~₹{Math.round(rec.nutrientFertilizerValuePerAcre)}/acre</span>
                           </div>
-
-                          <span className="text-[10px] italic">
-                            Rule: {rec.rulesetCitation}
-                          </span>
                         </div>
+
+                        {/* Expandable Agronomic Details, Trade-offs & Cautions */}
+                        <details className="group pt-1 border-t border-borderline cursor-pointer">
+                          <summary className="text-[11px] font-semibold uppercase tracking-wider text-muted flex items-center justify-between select-none py-1 hover:text-ink">
+                            <span>{language === "te" ? "మరిన్ని వివరాలు & జాగ్రత్తలు (Details & Cautions)" : "Agronomic Details & Cautions"}</span>
+                            <span className="font-mono text-[10px] group-open:rotate-180 transition-transform">▼</span>
+                          </summary>
+
+                          <div className="pt-3 space-y-3">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
+                              <div className="bg-[#fcfcfb] border border-borderline p-3.5 space-y-1">
+                                <span className="font-semibold text-ink block uppercase tracking-wider text-[10px]">
+                                  {language === "te" ? "ప్రయోజనాలు & బేరీజు:" : "Trade-offs:"}
+                                </span>
+                                <ul className="space-y-1 text-muted">
+                                  {rec.tradeOffs.map((to: string, i: number) => (
+                                    <li key={i}>• {to}</li>
+                                  ))}
+                                </ul>
+                              </div>
+
+                              <div className="bg-[#fff9f6] border border-[#f5d5c6] p-3.5 space-y-1 text-ink">
+                                <span className="font-semibold flex items-center gap-1 uppercase tracking-wider text-[10px] text-vermilion">
+                                  <AlertTriangle className="w-3 h-3 text-vermilion" />
+                                  <span>{language === "te" ? "జాగ్రత్తలు (Cautions):" : "Critical Cautions:"}</span>
+                                </span>
+                                <ul className="space-y-1 text-muted text-[10.5px]">
+                                  {(language === "te" ? rec.teluguCautions : rec.cautions).map((c: string, i: number) => (
+                                    <li key={i}>• {c}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </div>
+
+                            <p className="text-[10px] text-muted italic font-mono">
+                              Agronomic Citation: {rec.rulesetCitation}
+                            </p>
+                          </div>
+                        </details>
                       </div>
                     </div>
                   );
