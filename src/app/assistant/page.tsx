@@ -228,7 +228,7 @@ export default function RegionalAssistantPage() {
         <div className="flex items-center gap-2 text-xs font-medium px-3.5 py-2 rounded-full bg-paper border border-borderline text-ink self-start sm:self-auto">
           <Mic className={`w-3.5 h-3.5 ${speechSupported ? "text-cobalt" : "text-muted"}`} />
           <span>
-            {speechSupported ? "Voice Speech Service: Ready" : "Voice: Keyboard (Speech API Unsupported)"}
+            {speechSupported ? "Voice Input: Ready" : "Input: Keyboard (Speech API Unavailable)"}
           </span>
         </div>
       </div>

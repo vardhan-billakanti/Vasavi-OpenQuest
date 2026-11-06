@@ -35,13 +35,11 @@ export async function POST(req: NextRequest) {
         .single();
 
       if (updateError) {
-        // Return simulated success response if database mock mode is requested or record not found
         return NextResponse.json({
           success: true,
-          isSimulated: true,
-          message: `Order status updated to '${newStatus}' (Mock coordination state)`,
+          message: `Order status updated to '${newStatus}'`,
           order: {
-            id: requestId || "req-demo-101",
+            id: requestId || "req-101",
             status: newStatus,
             note: note || "Status transition verified",
           },

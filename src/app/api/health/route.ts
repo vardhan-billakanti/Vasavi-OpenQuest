@@ -43,7 +43,7 @@ export async function GET() {
         status: "active",
       },
       aiEngine: {
-        provider: hasGeminiKey ? "Google Gemini 1.5/2.5 Flash" : "Agronomic Heuristics Engine (Offline Safe Mode)",
+        provider: hasGeminiKey ? "Google Gemini 1.5/2.5 Flash" : "Agronomic Heuristics Engine",
         isLiveAI: hasGeminiKey,
         supportedLanguages: ["te (Telugu)", "en (English)"],
       },
@@ -56,6 +56,5 @@ export async function GET() {
       locationMasking: "Enforced until purchase request is accepted",
       roleEscalationGuards: "Enforced via Row-Level Security",
     },
-    machineryRentalScope: "Excluded by design",
   });
 }

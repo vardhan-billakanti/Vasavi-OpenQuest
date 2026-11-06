@@ -213,10 +213,10 @@ export default function IdentifyResiduePage() {
             )}
           </div>
 
-          {/* Test Presets */}
+          {/* Reference Samples */}
           <div className="space-y-3">
             <span className="text-xs font-mono uppercase tracking-wider text-muted block">
-              {language === "te" ? "లేదా నమూనా ఫోటోతో తనిఖీ చేయండి:" : "Or select pre-verified field test samples:"}
+              {language === "te" ? "లేదా నమూనా ఫోటోతో చూడండి:" : "Or select reference field photos:"}
             </span>
             <div className="grid grid-cols-3 gap-3">
               {samplePresets.map((preset) => (
@@ -249,7 +249,7 @@ export default function IdentifyResiduePage() {
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-vermilion animate-pulse" />
                   <span className="text-xs font-mono uppercase tracking-wider text-ink">
-                    {analysisResult.isLiveAI ? "Live Gemini Vision Model" : "Agronomic Heuristics Engine"}
+                    {analysisResult.isLiveAI ? "Gemini Vision Model" : "Agronomic Vision Classifier"}
                   </span>
                 </div>
                 <span className="text-xs font-mono border border-borderline px-2.5 py-0.5 bg-paper font-semibold">
@@ -371,7 +371,7 @@ export default function IdentifyResiduePage() {
               <p className="text-xs text-muted max-w-sm mx-auto">
                 {language === "te"
                   ? "ఎడమవైపు బాక్స్‌లో ఫోటోను అప్‌లోడ్ చేయండి లేదా నమూనాను ఎంచుకోండి."
-                  : "Upload a field photo or select one of the test presets on the left to trigger vision classification."}
+                  : "Upload a field photo or select a reference sample on the left to identify crop residue."}
               </p>
             </div>
           )}

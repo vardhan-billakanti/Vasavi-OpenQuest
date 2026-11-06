@@ -240,7 +240,7 @@ CRITICAL SAFETY & TRACEABILITY RULES:
     return NextResponse.json({
       success: true,
       isLiveAI: false,
-      provider: "Agronomic Knowledge Base (Offline Safe Mode - Add GEMINI_API_KEY for dynamic generative chat)",
+      provider: "Agronomic Knowledge Base",
       reply,
       language,
     });

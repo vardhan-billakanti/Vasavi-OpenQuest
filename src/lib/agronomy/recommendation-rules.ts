@@ -1,4 +1,4 @@
-import { CROP_RESIDUE_SPECS } from "./rpr-constants";
+import { CROP_RESIDUE_SPECS } from "./rpr-constants.ts";
 
 export interface SoilAssessmentInput {
   cropKey: string;

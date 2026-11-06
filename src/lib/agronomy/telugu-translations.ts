@@ -76,10 +76,6 @@ export const DICTIONARY: Record<string, { te: string; en: string }> = {
     te: "గోప్యతా భద్రత: కొనుగోలు అభ్యర్థన ఖరారయ్యే వరకు మీ సర్వే నంబర్ మరియు ఖచ్చితమైన జీపీఎస్ స్థానం బహిర్గతం చేయబడదు.",
     en: "Privacy Protected: Exact GPS coordinates and farm survey numbers remain hidden until a purchase request is confirmed.",
   },
-  demoDataNotice: {
-    te: "గమనిక: ఈ కొనుగోలుదారులు మరియు ధరల వివరాలు పరిశీలనార్థం (డెమో/సిమ్యులేటెడ్) ఉంచబడ్డాయి.",
-    en: "Notice: Synthetic buyers, prices, and records are labeled as demo/simulated for platform evaluation.",
-  },
   burnFreeBadge: {
     te: "పొగ రహిత స్వచ్ఛమైన వ్యవసాయం",
     en: "Zero-Burning Verified Farm",

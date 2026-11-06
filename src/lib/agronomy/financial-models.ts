@@ -6,7 +6,7 @@
  * Every figure must expose its itemized unit cost, volume, assumption source, and currency.
  */
 
-import { CROP_RESIDUE_SPECS } from "./rpr-constants";
+import { CROP_RESIDUE_SPECS } from "./rpr-constants.ts";
 
 export interface FinancialCalculationInput {
   cropKey: string;

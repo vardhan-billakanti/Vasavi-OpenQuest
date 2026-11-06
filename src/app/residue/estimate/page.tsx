@@ -91,7 +91,7 @@ function QuantityEstimateContent() {
         <p className="text-sm text-[#41413f] max-w-2xl leading-relaxed">
           {language === "te"
             ? "చిత్రం కాకుండా, మీ పొలం విస్తీర్ణం మరియు ధాన్యం దిగుబడి ఆధారంగా ఆర్.పి.ఆర్ సూత్రం ద్వారా వ్యర్థాల బరువును లెక్కించండి."
-            : "Deterministic calculation based on farmer-provided field area, grain yield, and certified Residue-to-Product Ratios (RPR)."}
+            : "Calculated based on farmer-provided field area, grain yield, and certified Residue-to-Product Ratios (RPR)."}
         </p>
       </div>
 
@@ -226,7 +226,7 @@ function QuantityEstimateContent() {
                     Calculated Dry Biomass (నికర పరిమాణం)
                   </span>
                   <span className="text-[10px] font-mono border border-white/20 px-2 py-0.5 rounded text-white/80">
-                    Deterministic Pure Code
+                    Certified RPR Standard
                   </span>
                 </div>
 

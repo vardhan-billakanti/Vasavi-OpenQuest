@@ -74,7 +74,7 @@ function ValueAndAllocationContent() {
         <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted">
           <span>04. VALUE & SPLIT</span>
           <span>•</span>
-          <span>Deterministic Financial Planning</span>
+          <span>Economic Planning Model</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-ink">
           {language === "te" ? "వ్యర్థాల విలువ & విభజన ప్రణాళిక (Value & Split Planner)" : "Residue Value Intelligence & Split Planner"}
@@ -82,16 +82,24 @@ function ValueAndAllocationContent() {
         <p className="text-sm text-[#41413f] max-w-2xl leading-relaxed">
           {language === "te"
             ? "కొంత భాగాన్ని పొలంలోనే ఉంచి సేంద్రియ బలాన్ని పొందండి, మిగిలిన భాగాన్ని కొనుగోలుదారులకు అమ్మి నగదు సంపాదించండి."
-            : "Deterministic financial modeling comparing in-situ nutrient retention vs ex-situ biomass sale cashflow."}
+            : "Financial modeling comparing in-situ nutrient retention vs ex-situ biomass sale cashflow."}
         </p>
       </div>
 
-      {/* Engineering Transparency Notice */}
+      {/* Valuation Methodology Notice */}
       <div className="card-editorial p-4 flex items-center justify-between gap-4 text-xs bg-[#fbfbf9]">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-ink flex-shrink-0" />
           <span className="text-[#41413f]">
-            <strong>Zero AI Hallucination:</strong> All figures are strictly computed by deterministic arithmetic functions using state agricultural benchmarks.
+            {language === "te" ? (
+              <>
+                <strong>పారదర్శక ఆర్థిక గణన:</strong> అన్ని వ్యయాలు మరియు ఆదాయాలు వ్యవసాయ విశ్వవిద్యాలయ ప్రమాణాలు మరియు కస్టమ్ హైరింగ్ కేంద్రాల (CHC) అధికారిక ధరల ఆధారంగా లెక్కించబడతాయి.
+              </>
+            ) : (
+              <>
+                <strong>Transparent Economics:</strong> All monetary values and operational expenses are calculated using state agricultural university benchmarks and Custom Hiring Center (CHC) standard rates.
+              </>
+            )}
           </span>
         </div>
         <span className="font-mono text-[11px] text-muted border border-borderline px-2 py-0.5 bg-white">

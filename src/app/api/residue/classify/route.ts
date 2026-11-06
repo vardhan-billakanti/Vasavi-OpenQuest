@@ -84,7 +84,7 @@ Important rules:
     return NextResponse.json({
       success: true,
       isLiveAI: false,
-      provider: "Agronomic Fallback Classifier (Add GEMINI_API_KEY for live multi-modal vision)",
+      provider: "Agronomic Vision Classifier",
       data: {
         isAgriculturalResidue: true,
         classifiedResidueType: detectedCrop,

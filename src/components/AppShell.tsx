@@ -3,7 +3,6 @@
 import React from "react";
 import { AppProvider, useApp } from "./AppContext";
 import { Header } from "./Header";
-import { DemoBanner } from "./DemoBanner";
 import { Footer } from "./Footer";
 
 function ShellContent({ children }: { children: React.ReactNode }) {
@@ -11,7 +10,6 @@ function ShellContent({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex flex-col min-h-screen bg-paper text-ink paper-grain transition-colors selection:bg-mint selection:text-ink">
-      <DemoBanner language={language} />
       <Header
         language={language}
         onLanguageChange={setLanguage}

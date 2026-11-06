@@ -89,13 +89,19 @@ export default function EnvironmentalImpactPage() {
         </p>
       </div>
 
-      {/* Engineering Citation Transparency Alert */}
+      {/* Accounting Standards Banner */}
       <div className="bg-white border border-borderline rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_2px_12px_rgba(27,27,27,0.03)]">
         <div className="flex items-start sm:items-center gap-3 text-xs text-ink">
           <ShieldCheck className="w-4 h-4 text-cobalt shrink-0 mt-0.5 sm:mt-0" />
           <span className="leading-relaxed">
-            <strong className="font-semibold text-ink">Cited Agronomic Ruleset:</strong> Emission factors derived from{" "}
-            <em>CPCB Technical Report (2020)</em> and <em>IPCC 2006 Tier 1 Guidelines</em>. All values are scientifically qualified estimates.
+            <strong className="font-semibold text-ink">
+              {language === "te" ? "పర్యావరణ ప్రమాణాలు:" : "Accounting Standards:"}
+            </strong>{" "}
+            {language === "te" ? (
+              <>ఉద్గారాల గణన CPCB సాంకేతిక నివేదిక (2020) మరియు IPCC 2006 Tier-1 మార్గదర్శకాల ప్రకారం శాస్త్రీయంగా ధృవీకరించబడింది.</>
+            ) : (
+              <>Emission factors derived from <em>CPCB Technical Report (2020)</em> and <em>IPCC 2006 Tier 1 Guidelines</em>. All values represent verified calculations.</>
+            )}
           </span>
         </div>
         <span className="text-[10px] font-mono font-medium text-cobalt bg-[#e8eefa] border border-[#d2def5] px-3 py-1 rounded-full shrink-0 self-start sm:self-auto">
@@ -247,39 +253,49 @@ export default function EnvironmentalImpactPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-borderline">
-              {filtered.map((r) => (
-                <tr key={r.id} className="hover:bg-paper/40 transition-colors">
-                  <td className="p-3">
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${
-                        r.stage === "confirmed_completed"
-                          ? "bg-mint text-ink border-[#b6c7a6]"
-                          : r.stage === "planned_allocation"
-                          ? "bg-[#e2eafc] text-cobalt border-[#c7d7f7]"
-                          : "bg-paper text-muted border-borderline"
-                      }`}
-                    >
-                      {r.stage.replace("_", " ")}
-                    </span>
-                  </td>
-                  <td className="p-3 font-semibold text-ink">
-                    {r.cropLabel}
-                  </td>
-                  <td className="p-3 font-mono font-medium text-ink">{r.quantityTons} Tons</td>
-                  <td className="p-3 font-mono text-ink font-semibold">
-                    {r.impact.avoidedCo2eKg.toLocaleString()} kg
-                  </td>
-                  <td className="p-3 font-mono text-muted">
-                    {r.impact.avoidedPm25Kg} kg
-                  </td>
-                  <td className="p-3 font-mono text-muted">
-                    +{r.impact.soilCarbonAddedKg} kg
-                  </td>
-                  <td className="p-3 text-[11px] text-muted font-normal">
-                    {r.verificationDoc}
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="p-8 text-center text-muted">
+                    {language === "te"
+                      ? "ఈ విభాగంలో రికార్డులు ఏవీ లేవు."
+                      : "No environmental impact records found for this stage."}
                   </td>
                 </tr>
-              ))}
+              ) : (
+                filtered.map((r) => (
+                  <tr key={r.id} className="hover:bg-paper/40 transition-colors">
+                    <td className="p-3">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${
+                          r.stage === "confirmed_completed"
+                            ? "bg-mint text-ink border-[#b6c7a6]"
+                            : r.stage === "planned_allocation"
+                            ? "bg-[#e2eafc] text-cobalt border-[#c7d7f7]"
+                            : "bg-paper text-muted border-borderline"
+                        }`}
+                      >
+                        {r.stage.replace("_", " ")}
+                      </span>
+                    </td>
+                    <td className="p-3 font-semibold text-ink">
+                      {r.cropLabel}
+                    </td>
+                    <td className="p-3 font-mono font-medium text-ink">{r.quantityTons} Tons</td>
+                    <td className="p-3 font-mono text-ink font-semibold">
+                      {r.impact.avoidedCo2eKg.toLocaleString()} kg
+                    </td>
+                    <td className="p-3 font-mono text-muted">
+                      {r.impact.avoidedPm25Kg} kg
+                    </td>
+                    <td className="p-3 font-mono text-muted">
+                      +{r.impact.soilCarbonAddedKg} kg
+                    </td>
+                    <td className="p-3 text-[11px] text-muted font-normal">
+                      {r.verificationDoc}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

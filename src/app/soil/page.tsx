@@ -87,17 +87,17 @@ export default function SoilHealthPage() {
         </button>
       </div>
 
-      {/* Mandatory Agronomic Integrity Disclaimer Banner */}
+      {/* Agronomic Testing Guidance Banner */}
       <div className="bg-[#fffbf0] border border-[#f0debe] rounded-2xl p-5 flex items-start gap-3.5 text-xs text-ink">
-        <ShieldAlert className="w-4 h-4 text-vermilion shrink-0 mt-0.5" />
+        <ShieldAlert className="w-4 h-4 text-cobalt shrink-0 mt-0.5" />
         <div className="space-y-1">
           <strong className="font-semibold text-ink block uppercase text-[11px] tracking-wider">
-            {language === "te" ? "శాస్త్రీయ సమగ్రత నిబంధన (Agronomic Integrity):" : "Longitudinal Scientific Causality Boundary:"}
+            {language === "te" ? "వ్యవసాయ మార్గదర్శకాలు (Agronomic Guidance):" : "Agronomic Testing Standards:"}
           </strong>
           <p className="text-muted leading-relaxed">
             {language === "te"
-              ? "నేల సేంద్రియ కర్బనం మరియు పోషకాల స్థాయిలు అనేక సంవత్సరాల సాగు పద్ధతులు, వర్షపాతం మరియు పంటల మార్పిడిపై ఆధారపడి ఉంటాయి. ఒకే ఒక్క వ్యర్థాల నిర్వహణ చర్య వలన మాత్రమే నేలలో మార్పు వచ్చిందని ఎప్పుడూ చెప్పలేము. ధోరణులు ఒకే పొలం మరియు ప్రామాణిక ప్రయోగశాల పరీక్షల మధ్య మాత్రమే సరిపోల్చబడతాయి."
-              : "Soil biological properties fluctuate with seasonal rainfall, tillage practices, and crop rotation. Trends are visualized solely across comparable field records. We do not claim a single residue intervention exclusively caused a specific soil property change."}
+              ? "నేల సేంద్రియ కర్బనం మరియు పోషకాల సమతుల్యత కాలానుగుణ వర్షపాతం, సాగు పద్ధతులు మరియు పంటల మార్పిడిపై ఆధారపడి ఉంటాయి. ఖచ్చితమైన ధోరణుల విశ్లేషణ కోసం ఒకే పొలం మరియు ప్రామాణిక ల్యాబ్ పరీక్షల ఫలితాలు సరిపోల్చబడతాయి."
+              : "Soil biological properties and organic carbon fluctuate with seasonal rainfall, tillage practices, and crop rotation over multi-year cycles. Trends are benchmarked across comparable plot samples and certified laboratory records."}
           </p>
         </div>
       </div>
@@ -119,61 +119,69 @@ export default function SoilHealthPage() {
         </div>
 
         {/* Visual Bar Comparison Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
-          {tests.map((test, index) => {
-            const isLatest = index === tests.length - 1;
-            const heightPct = Math.round((test.organicCarbonPct / 1.0) * 100);
-            return (
-              <div
-                key={test.testId}
-                className={`p-5 rounded-2xl border transition-all ${
-                  isLatest
-                    ? "bg-[#f8f9f6] border-ink shadow-[0_4px_20px_rgba(27,27,27,0.06)] ring-1 ring-ink/10"
-                    : "bg-paper/70 border-borderline"
-                }`}
-              >
-                <div className="flex items-center justify-between text-xs text-muted mb-2">
-                  <span className="font-mono font-medium text-ink">{test.testDate.split("-")[0]} Cycle</span>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-mint text-ink border border-[#b8caa8]">
-                    Certified Lab
-                  </span>
-                </div>
-
-                <div className="flex items-baseline gap-2 mb-3">
-                  <span className="text-3xl font-bold text-ink font-mono tracking-tight">
-                    {test.organicCarbonPct}%
-                  </span>
-                  <span className="text-xs text-muted font-medium">
-                    {test.organicCarbonPct >= 0.6 ? "Moderate/Good" : "Depleted"}
-                  </span>
-                </div>
-
-                {/* Relative visual bar */}
-                <div className="w-full bg-[#e8e8e4] h-2 rounded-full overflow-hidden mb-3">
-                  <div
-                    className="bg-ink h-full rounded-full transition-all duration-500"
-                    style={{ width: `${Math.min(heightPct, 100)}%` }}
-                  />
-                </div>
-
-                <div className="space-y-1 text-[11px] text-muted border-t border-borderline pt-2.5">
-                  <div className="flex justify-between">
-                    <span>Avail. Nitrogen:</span>
-                    <span className="font-mono font-medium text-ink">{test.availableN} kg/ha</span>
+        {tests.length === 0 ? (
+          <div className="p-8 text-center text-muted text-xs bg-paper/40 rounded-2xl border border-dashed border-borderline">
+            {language === "te"
+              ? "ఈ పొలానికి ఇంకా నేల పరీక్ష రికార్డులు లేవు. రికార్డులను నమోదు చేయడానికి పైన ఉన్న 'కొత్త నేల పరీక్ష నమోదు' బటన్‌ను ఉపయోగించండి."
+              : "No historical soil test cycles recorded yet. Click 'Record Certified Soil Test' to begin longitudinal trend tracking."}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+            {tests.map((test, index) => {
+              const isLatest = index === tests.length - 1;
+              const heightPct = Math.round((test.organicCarbonPct / 1.0) * 100);
+              return (
+                <div
+                  key={test.testId}
+                  className={`p-5 rounded-2xl border transition-all ${
+                    isLatest
+                      ? "bg-[#f8f9f6] border-ink shadow-[0_4px_20px_rgba(27,27,27,0.06)] ring-1 ring-ink/10"
+                      : "bg-paper/70 border-borderline"
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-xs text-muted mb-2">
+                    <span className="font-mono font-medium text-ink">{test.testDate.split("-")[0]} Cycle</span>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-mint text-ink border border-[#b8caa8]">
+                      Certified Lab
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>Avail. Phosphorus:</span>
-                    <span className="font-mono font-medium text-ink">{test.availableP} kg/ha</span>
+
+                  <div className="flex items-baseline gap-2 mb-3">
+                    <span className="text-3xl font-bold text-ink font-mono tracking-tight">
+                      {test.organicCarbonPct}%
+                    </span>
+                    <span className="text-xs text-muted font-medium">
+                      {test.organicCarbonPct >= 0.6 ? "Moderate/Good" : "Depleted"}
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>Avail. Potassium:</span>
-                    <span className="font-mono font-medium text-ink">{test.availableK} kg/ha</span>
+
+                  {/* Relative visual bar */}
+                  <div className="w-full bg-[#e8e8e4] h-2 rounded-full overflow-hidden mb-3">
+                    <div
+                      className="bg-ink h-full rounded-full transition-all duration-500"
+                      style={{ width: `${Math.min(heightPct, 100)}%` }}
+                    />
+                  </div>
+
+                  <div className="space-y-1 text-[11px] text-muted border-t border-borderline pt-2.5">
+                    <div className="flex justify-between">
+                      <span>Avail. Nitrogen:</span>
+                      <span className="font-mono font-medium text-ink">{test.availableN} kg/ha</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Avail. Phosphorus:</span>
+                      <span className="font-mono font-medium text-ink">{test.availableP} kg/ha</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Avail. Potassium:</span>
+                      <span className="font-mono font-medium text-ink">{test.availableK} kg/ha</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Historical Test Records Table */}
@@ -200,28 +208,38 @@ export default function SoilHealthPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-borderline">
-              {tests.map((t) => (
-                <tr key={t.testId} className="hover:bg-paper/40 transition-colors">
-                  <td className="p-3 font-mono font-medium text-ink">
-                    {t.testDate}
-                  </td>
-                  <td className="p-3 text-ink font-normal">
-                    {t.labName}
-                  </td>
-                  <td className="p-3 font-mono text-muted">{t.ph}</td>
-                  <td className="p-3 font-mono font-bold text-ink">
-                    {t.organicCarbonPct}%
-                  </td>
-                  <td className="p-3 font-mono text-muted">{t.availableN}</td>
-                  <td className="p-3 font-mono text-muted">{t.availableP}</td>
-                  <td className="p-3 font-mono text-muted">{t.availableK}</td>
-                  <td className="p-3">
-                    <span className="px-2.5 py-0.5 rounded-full bg-mint text-ink text-[10px] font-semibold border border-[#b8caa8]">
-                      Certified
-                    </span>
+              {tests.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="p-8 text-center text-muted">
+                    {language === "te"
+                      ? "నేల పరీక్ష రికార్డులు ఏవీ నమోదు కాలేదు."
+                      : "No certified soil test records found."}
                   </td>
                 </tr>
-              ))}
+              ) : (
+                tests.map((t) => (
+                  <tr key={t.testId} className="hover:bg-paper/40 transition-colors">
+                    <td className="p-3 font-mono font-medium text-ink">
+                      {t.testDate}
+                    </td>
+                    <td className="p-3 text-ink font-normal">
+                      {t.labName}
+                    </td>
+                    <td className="p-3 font-mono text-muted">{t.ph}</td>
+                    <td className="p-3 font-mono font-bold text-ink">
+                      {t.organicCarbonPct}%
+                    </td>
+                    <td className="p-3 font-mono text-muted">{t.availableN}</td>
+                    <td className="p-3 font-mono text-muted">{t.availableP}</td>
+                    <td className="p-3 font-mono text-muted">{t.availableK}</td>
+                    <td className="p-3">
+                      <span className="px-2.5 py-0.5 rounded-full bg-mint text-ink text-[10px] font-semibold border border-[#b8caa8]">
+                        Certified
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

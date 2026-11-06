@@ -102,7 +102,7 @@ export function Header({
               className="h-9 px-3 border border-ink text-xs font-medium bg-transparent text-ink cursor-pointer focus:outline-none"
             >
               <option value="farmer">
-                {language === "te" ? "రైతు మోడ్ (Farmer)" : "Farmer Portal"}
+                {language === "te" ? "రైతు పోర్టల్ (Farmer)" : "Farmer Portal"}
               </option>
               <option value="buyer">
                 {language === "te" ? "కొనుగోలుదారు (Buyer)" : "Buyer Portal"}

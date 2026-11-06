@@ -21,7 +21,7 @@ import {
   Scale,
 } from "lucide-react";
 
-export interface DemoOrder {
+export interface OrderRecord {
   id: string;
   listingCrop: string;
   quantityTons: number;
@@ -54,7 +54,7 @@ export interface DemoOrder {
 export default function OrdersAndCollectionPage() {
   const { language, activeRole } = useApp();
 
-  const [orders, setOrders] = useState<DemoOrder[]>([
+  const [orders, setOrders] = useState<OrderRecord[]>([
     {
       id: "ORD-2026-901",
       listingCrop: "Paddy Straw (Round Bales)",
@@ -125,12 +125,12 @@ export default function OrdersAndCollectionPage() {
     },
   ]);
 
-  const [selectedOrder, setSelectedOrder] = useState<DemoOrder>(orders[0]);
+  const [selectedOrder, setSelectedOrder] = useState<OrderRecord>(orders[0]);
   const [recordedWeight, setRecordedWeight] = useState<string>("10.25");
   const [isUpdating, setIsUpdating] = useState(false);
 
   // Status transitions
-  const handleAdvanceStatus = (orderId: string, targetStatus: DemoOrder["status"], note: string) => {
+  const handleAdvanceStatus = (orderId: string, targetStatus: OrderRecord["status"], note: string) => {
     setIsUpdating(true);
     setTimeout(() => {
       setOrders((prev) =>
@@ -145,7 +145,7 @@ export default function OrdersAndCollectionPage() {
                 note,
               },
             ];
-            const updatedOrder: DemoOrder = {
+            const updatedOrder: OrderRecord = {
               ...o,
               status: targetStatus,
               auditHistory: updatedAudit,
@@ -162,7 +162,7 @@ export default function OrdersAndCollectionPage() {
 
   // Privacy rule: Is location unmasked?
   const isLocationUnmasked =
-    selectedOrder.status !== "submitted" && selectedOrder.status !== "countered";
+    selectedOrder?.status !== "submitted" && selectedOrder?.status !== "countered";
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 font-sans">
@@ -177,8 +177,8 @@ export default function OrdersAndCollectionPage() {
         </h1>
         <p className="text-sm text-muted max-w-2xl font-normal leading-relaxed">
           {language === "te"
-            ? "గోప్యతా నియంత్రణతో ఆర్డర్ దశలను పర్యవేక్షించండి. వే బ్రిడ్జ్ స్లిప్పులతో బరువును నిర్ధారించండి. యంత్రాల అద్దె వ్యవస్థ పూర్తిగా మినహాయించబడింది."
-            : "Auditable state machine tracking contracts, privacy-gated farm dispatch, and certified weighbridge weight slips. Machinery rental is strictly excluded."}
+            ? "గోప్యతా నియంత్రణతో ఆర్డర్ దశలను పర్యవేక్షించండి మరియు ధృవీకరించిన వే బ్రిడ్జ్ స్లిప్పులతో బరువును ఖరారు చేయండి."
+            : "Auditable contract lifecycle tracking, privacy-gated farm dispatch, and certified weighbridge weight slips."}
         </p>
       </div>
 
@@ -193,46 +193,54 @@ export default function OrdersAndCollectionPage() {
           </div>
 
           <div className="space-y-2.5">
-            {orders.map((o) => {
-              const isSelected = selectedOrder.id === o.id;
-              return (
-                <button
-                  key={o.id}
-                  onClick={() => setSelectedOrder(o)}
-                  className={`w-full text-left p-4 rounded-2xl border transition-all text-left ${
-                    isSelected
-                      ? "bg-white border-ink shadow-[0_4px_20px_rgba(27,27,27,0.08)] ring-1 ring-ink/10"
-                      : "bg-[#f4f4f0]/60 border-borderline hover:border-muted/50 hover:bg-white"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="font-mono text-[11px] font-medium text-muted">{o.id}</span>
-                    <span
-                      className={`text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                        o.status === "completed"
-                          ? "bg-mint text-ink border-[#b6c7a6]"
-                          : o.status === "coordinating" || o.status === "in_transit"
-                          ? "bg-[#e2eafc] text-cobalt border-[#c7d7f7]"
-                          : "bg-paper text-muted border-borderline"
-                      }`}
-                    >
-                      {o.status.replace("_", " ")}
-                    </span>
-                  </div>
+            {orders.length === 0 ? (
+              <div className="p-8 text-center text-muted text-xs bg-paper/50 rounded-2xl border border-dashed border-borderline">
+                {language === "te"
+                  ? "ప్రస్తుతం ఏ ఆర్డర్లు లేవు. కొనుగోలు అభ్యర్థనలు ఖరారైన తర్వాత ఇక్కడ కనిపిస్తాయి."
+                  : "No active collection contracts currently in progress."}
+              </div>
+            ) : (
+              orders.map((o) => {
+                const isSelected = selectedOrder?.id === o.id;
+                return (
+                  <button
+                    key={o.id}
+                    onClick={() => setSelectedOrder(o)}
+                    className={`w-full text-left p-4 rounded-2xl border transition-all text-left ${
+                      isSelected
+                        ? "bg-white border-ink shadow-[0_4px_20px_rgba(27,27,27,0.08)] ring-1 ring-ink/10"
+                        : "bg-[#f4f4f0]/60 border-borderline hover:border-muted/50 hover:bg-white"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="font-mono text-[11px] font-medium text-muted">{o.id}</span>
+                      <span
+                        className={`text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                          o.status === "completed"
+                            ? "bg-mint text-ink border-[#b6c7a6]"
+                            : o.status === "coordinating" || o.status === "in_transit"
+                            ? "bg-[#e2eafc] text-cobalt border-[#c7d7f7]"
+                            : "bg-paper text-muted border-borderline"
+                        }`}
+                      >
+                        {o.status.replace("_", " ")}
+                      </span>
+                    </div>
 
-                  <h4 className="font-semibold text-sm text-ink truncate tracking-[-0.02em]">
-                    {o.listingCrop}
-                  </h4>
+                    <h4 className="font-semibold text-sm text-ink truncate tracking-[-0.02em]">
+                      {o.listingCrop}
+                    </h4>
 
-                  <div className="text-xs text-muted mt-2 flex justify-between items-center pt-2 border-t border-borderline/60">
-                    <span className="font-medium">{o.quantityTons} Tons</span>
-                    <span className="font-semibold text-ink font-mono">
-                      ₹{o.totalAmountInr.toLocaleString("en-IN")}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
+                    <div className="text-xs text-muted mt-2 flex justify-between items-center pt-2 border-t border-borderline/60">
+                      <span className="font-medium">{o.quantityTons} Tons</span>
+                      <span className="font-semibold text-ink font-mono">
+                        ₹{o.totalAmountInr.toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })
+            )}
           </div>
 
           {/* Quick Tip / Integrity Card */}
@@ -249,7 +257,14 @@ export default function OrdersAndCollectionPage() {
 
         {/* Right Column: Order Detail, Timeline, Privacy Gate, and Weighbridge */}
         <div className="lg:col-span-8 space-y-6">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-borderline shadow-[0_4px_24px_rgba(27,27,27,0.04)] space-y-6">
+          {!selectedOrder ? (
+            <div className="bg-white rounded-3xl p-12 text-center text-muted border border-borderline text-xs">
+              {language === "te"
+                ? "పరిశీలించడానికి ఒక ఆర్డర్‌ను ఎంచుకోండి."
+                : "Select an active contract to inspect dispatch details and certified weighbridge data."}
+            </div>
+          ) : (
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-borderline shadow-[0_4px_24px_rgba(27,27,27,0.04)] space-y-6">
             {/* Order Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-borderline">
               <div className="space-y-1">

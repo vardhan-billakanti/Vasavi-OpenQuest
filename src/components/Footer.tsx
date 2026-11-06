@@ -51,11 +51,8 @@ export function Footer({ language = "te" }: FooterProps) {
             <p className="text-sm text-muted leading-relaxed max-w-sm">
               {language === "te"
                 ? "తెలంగాణ మరియు ఆంధ్రప్రదేశ్ రైతుల కోసం రూపొందించబడిన పంట వ్యర్థాల నిర్వహణ, నేల సేంద్రియ కర్బన గణన మరియు పారదర్శక బయోమాస్ విక్రయ వ్యవస్థ."
-                : "A deterministic agronomy operating system empowering farmers to measure dry residue, enrich Soil Organic Carbon, and coordinate transparent biomass trade without open burning."}
+                : "An agronomy platform empowering farmers to measure dry residue, enrich Soil Organic Carbon, and coordinate transparent biomass trade without open burning."}
             </p>
-            <div className="text-[11px] font-mono text-muted">
-              Built with Next.js 15, PostgreSQL 17 & Gemini Vision
-            </div>
           </div>
 
           <div className="md:col-span-3 space-y-2 text-xs">
@@ -75,10 +72,12 @@ export function Footer({ language = "te" }: FooterProps) {
 
           <div className="md:col-span-4 space-y-2 text-xs">
             <span className="font-semibold text-ink uppercase tracking-wider block mb-2">
-              {language === "te" ? "సాంకేతిక భరోసా" : "System Integrity"}
+              {language === "te" ? "విశ్వసనీయత & భద్రత" : "System Integrity"}
             </span>
             <p className="text-muted leading-relaxed">
-              Monetary values and biomass tonnages are calculated exclusively by deterministic code. Farm survey numbers and contact tokens are protected behind privacy gates until contract execution. Machinery rental is excluded by design.
+              {language === "te"
+                ? "ఆర్థిక విలువలు మరియు వ్యర్థాల పరిమాణం వ్యవసాయ విశ్వవిద్యాలయ ప్రమాణాల ప్రకారం లెక్కించబడతాయి. ఒప్పందం ఖరారయ్యే వరకు పొలం సర్వే నంబర్లు మరియు సంప్రదింపు వివరాలు గోప్యంగా ఉంచబడతాయి."
+                : "Monetary values and biomass tonnages are calculated based on certified agricultural university benchmarks. Farm survey coordinates and contact details remain protected behind privacy gates until contract execution."}
             </p>
             <div className="pt-3">
               <span className="inline-block border border-borderline px-3 py-1 text-[11px] font-mono text-ink bg-white">

@@ -56,10 +56,10 @@ export default function HomePage() {
       num: "02",
       title: language === "te" ? "గణించు" : "Quantity Estimator",
       sub: language === "te" ? "ఆర్.పి.ఆర్ సూత్రం" : "RPR Formula & Uncertainty",
-      desc: language === "te" ? "విస్తీర్ణం, ధాన్యం దిగుబడి ఆధారంగా టన్నుల్లో పొడి జీవద్రవ్యాన్ని లెక్కించండి." : "Deterministic biomass calculation using farmer-entered acres, grain yield, and ICAR stubble retention ratios.",
+      desc: language === "te" ? "విస్తీర్ణం, ధాన్యం దిగుబడి ఆధారంగా టన్నుల్లో పొడి జీవద్రవ్యాన్ని లెక్కించండి." : "Biomass calculation based on farmer-entered acres, grain yield, and ICAR stubble retention ratios.",
       href: "/residue/estimate",
       icon: Scale,
-      tag: "Deterministic Math",
+      tag: "ICAR RPR Formula",
     },
     {
       num: "03",
@@ -77,7 +77,7 @@ export default function HomePage() {
       desc: language === "te" ? "కొంత నేలకు ఉంచి, మిగిలినది మార్కెట్లో విక్రయించేలా నికర లాభాన్ని ప్లాన్ చేయండి." : "Plan proportional split allocations (e.g. 40% mulch + 60% sale) with itemized CHC baling costs and nutrient credits.",
       href: "/residue/value",
       icon: Sliders,
-      tag: "Zero-Hallucination ₹",
+      tag: "State Benchmarks",
     },
     {
       num: "05",
@@ -416,7 +416,7 @@ export default function HomePage() {
               Portal Perspectives
             </div>
             <h3 className="text-xl font-medium tracking-tight text-ink">
-              {language === "te" ? "పాత్ర ఆధారిత పోర్టల్" : "Evaluate as Farmer or Industrial Buyer"}
+              {language === "te" ? "పాత్ర ఆధారిత పోర్టల్" : "Portal View: Farmer & Industrial Buyer"}
             </h3>
           </div>
 
