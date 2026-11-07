@@ -146,7 +146,7 @@ export const DICTIONARY: Record<string, { te: string; en: string }> = {
   perAcre: { te: "ఎకరానికి", en: "per acre" },
 };
 
-export function t(key: string, lang: SupportedLanguage = "te"): string {
+export function t(key: string, lang: SupportedLanguage = "en"): string {
   if (DICTIONARY[key]) {
     return DICTIONARY[key][lang] || DICTIONARY[key].en;
   }

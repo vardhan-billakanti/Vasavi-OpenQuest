@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const {
       messages = [],
-      language: rawLang = "te",
+      language: rawLang = "en",
       currentPage = "/",
       userRole = "farmer",
       userContext = {},

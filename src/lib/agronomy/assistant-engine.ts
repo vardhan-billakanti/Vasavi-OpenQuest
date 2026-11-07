@@ -144,7 +144,7 @@ export function generateAgronomicReply(options: {
   userRole?: string;
   userContext?: any;
 }): AssistantResponse {
-  const { query, lang: rawLang = "te" } = options;
+  const { query, lang: rawLang = "en" } = options;
   const effectiveLang = detectLanguage(query, rawLang);
   const lowerQuery = query.toLowerCase();
 

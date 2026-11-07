@@ -32,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="te" className={dmSans.variable} suppressHydrationWarning>
+    <html lang="en" className={dmSans.variable} suppressHydrationWarning>
       <body className="font-sans antialiased text-ink bg-paper min-h-screen">
         <AppShell>{children}</AppShell>
       </body>

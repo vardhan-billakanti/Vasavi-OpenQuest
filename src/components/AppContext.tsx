@@ -15,7 +15,7 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<SupportedLanguage>("te");
+  const [language, setLanguageState] = useState<SupportedLanguage>("en");
   const [activeRole, setActiveRoleState] = useState<"farmer" | "buyer">("farmer");
   const [userDistrict, setUserDistrictState] = useState("Siddipet");
 
