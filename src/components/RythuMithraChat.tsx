@@ -52,10 +52,30 @@ export function RythuMithraChat() {
       content:
         language === "te"
           ? "నమస్కారం! నేను రైతు మిత్రను. పంట వ్యాధులు, మందుల మోతాదు, వ్యర్థాల పరిమాణం లేదా మార్కెట్ అమ్మకాలపై మీకు ఏ సందేహమున్నా అడగండి."
-          : "Namaskaram! I am Rythu Mithra. Ask me about crop diseases, approved sprays, residue estimation, or marketplace buyers in Telugu or English.",
+          : "Namaskaram! I am Rythu Mithra. Ask me about crop diseases, approved sprays, residue estimation, or marketplace buyers in English or Telugu.",
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     },
   ]);
+
+  // Keep welcome message synchronized with user's selected language
+  useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length <= 1) {
+        return [
+          {
+            id: "welcome-1",
+            role: "assistant",
+            content:
+              language === "te"
+                ? "నమస్కారం! నేను రైతు మిత్రను. పంట వ్యాధులు, మందుల మోతాదు, వ్యర్థాల పరిమాణం లేదా మార్కెట్ అమ్మకాలపై మీకు ఏ సందేహమున్నా అడగండి."
+                : "Namaskaram! I am Rythu Mithra. Ask me about crop diseases, approved sprays, residue estimation, or marketplace buyers in English or Telugu.",
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          },
+        ];
+      }
+      return prev;
+    });
+  }, [language]);
 
   // Speech Recognition (STT)
   const [isListening, setIsListening] = useState(false);

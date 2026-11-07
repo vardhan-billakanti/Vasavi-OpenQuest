@@ -86,12 +86,24 @@ export function detectLanguage(text: string, preferredLang?: string): "te" | "en
   const teluguTranslitWords = [
     "namaskaram", "vari", "gaddi", "cheyali", "cheppandi", "entha", "rogam",
     "purugu", "thoti", "yemi", "ela", "mandhu", "panta", "ekaram",
-    "kavoli", "cheyala", "ivvandi", "undi", "ravadam", "leka"
+    "kavoli", "cheyala", "ivvandi", "undi", "ravadam", "leka", "vachindi",
+    "em", "thegulu", "tegulu", "koyyalu", "mettani"
   ];
   const hasTranslit = teluguTranslitWords.some((w) => new RegExp(`\\b${w}\\b`, "i").test(text));
   if (hasTranslit) return "te";
-  if (preferredLang === "te") return "te";
-  return "en";
+
+  if (preferredLang === "en") return "en";
+
+  const englishWords = [
+    "what", "how", "why", "when", "where", "which", "who", "can", "is", "are",
+    "do", "does", "tell", "show", "open", "take", "help", "spray", "disease",
+    "blast", "leaf", "paddy", "cotton", "residue", "harvest", "fertilizer", "soil",
+    "price", "market", "buyer", "orders", "calculate", "estimate", "tons", "quintal"
+  ];
+  const hasEnglish = englishWords.some((w) => new RegExp(`\\b${w}\\b`, "i").test(text));
+  if (hasEnglish) return "en";
+
+  return preferredLang === "en" ? "en" : "te";
 }
 
 // Detect Navigation Intent

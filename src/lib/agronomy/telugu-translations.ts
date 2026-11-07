@@ -103,10 +103,10 @@ export const DICTIONARY: Record<string, { te: string; en: string }> = {
   },
 
   // Environmental Impact Terms
-  impactHeading: { te: "తెలంగాణ వార్షిక ఉద్గారాల నివేదిక", en: "Telangana Annual Environmental Accounting" },
+  impactHeading: { te: "పర్యావరణ ప్రభావ నివేదిక", en: "Environmental Impact Report" },
   impactSubheading: {
-    te: "తెలంగాణ జిల్లాల వారీగా పంట వ్యర్థాలను కాల్చకుండా నివారించడం ద్వారా ఆదా అయిన గ్రీన్‌హౌస్ వాయువులు మరియు పీఎమ్ 2.5 వివరాలు.",
-    en: "District-level annual avoided greenhouse gas emissions and PM2.5 smoke reductions across Telangana agricultural hubs."
+    te: "పంట వ్యర్థాలను కాల్చకుండా కాపాడటం వల్ల తెలంగాణలో ఆదా అయిన ఉద్గారాలు మరియు పొగ నివారణ వివరాలు.",
+    en: "Annual avoided emissions, smoke reduction, and soil carbon across Telangana."
   },
   selectedYearLabel: { te: "నివేదిక సంవత్సరం:", en: "Reporting Year:" },
   stateScopeBadge: { te: "పరిధి: తెలంగాణ రాష్ట్రం మాత్రమే", en: "Scope: Telangana State Only" },

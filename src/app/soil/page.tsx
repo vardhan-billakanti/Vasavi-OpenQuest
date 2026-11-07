@@ -27,7 +27,7 @@ export default function SoilHealthPage() {
 
   // New soil test entry form state
   const [newDate, setNewDate] = useState("2026-11-01");
-  const [newLab, setNewLab] = useState("PJTSAU Regional Agricultural Research Station, Warangal");
+  const [newLab, setNewLab] = useState("Regional Soil Testing Lab, Warangal");
   const [newPh, setNewPh] = useState("7.2");
   const [newOc, setNewOc] = useState("0.64");
   const [newN, setNewN] = useState("255.0");
@@ -65,15 +65,15 @@ export default function SoilHealthPage() {
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 text-[11px] font-semibold px-3 py-1 rounded-full bg-mint/50 text-ink border border-borderline">
             <LineChart className="w-3.5 h-3.5 text-cobalt" />
-            <span>{language === "te" ? "నేల ఆరోగ్యం & కర్బన పర్యవేక్షణ" : "Soil Health & Carbon Tracking"}</span>
+            <span>{language === "te" ? "నేల ఆరోగ్యం" : "Soil Health"}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em] text-ink">
-            {language === "te" ? "నేల ఆరోగ్యం & కర్బన పర్యవేక్షణ" : "Soil Health & Carbon Tracking"}
+            {language === "te" ? "నేల ఆరోగ్యం & కర్బనం" : "Soil Health Tracker"}
           </h1>
           <p className="text-sm text-muted max-w-2xl font-normal leading-relaxed">
             {language === "te"
-              ? "ధృవీకరించిన నేల పరీక్షల రికార్డులను మరియు సేంద్రియ కర్బనం (SOC), పోషకాల మార్పులను పర్యవేక్షించండి."
-              : "Track soil organic carbon (SOC) and nutrient changes across verified testing cycles."}
+              ? "మీ పొలంలో నేల పోషకాలు మరియు సేంద్రియ కర్బనం స్థాయిలను పర్యవేక్షించండి."
+              : "Monitor soil carbon and nutrients across your farm fields."}
           </p>
         </div>
 

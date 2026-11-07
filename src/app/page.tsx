@@ -51,10 +51,10 @@ const FRAME_1_PHOTOS: HeroPhoto[] = [
 const FRAME_2_PHOTOS: HeroPhoto[] = [
   {
     src: "/hero/frame2-cotton-field.jpg",
-    alt: "Cotton field with white bolls and dry woody stalks",
+    alt: "Sunflower in agricultural field",
     caption: {
-      en: "Cotton Stalks • Telangana",
-      te: "పత్తి కట్టె • తెలంగాణ పొలాలు",
+      en: "Sunflower • Telangana",
+      te: "సూర్యకాంతం • తెలంగాణ",
     },
   },
   {
@@ -159,8 +159,8 @@ export default function HomePage() {
               <span className="w-2 h-2 rounded-full bg-vermilion" />
               <span>
                 {language === "te"
-                  ? "పంట వ్యర్థాల నిర్వహణ & నేల ఆరోగ్య వ్యవస్థ"
-                  : "Agronomic Residue Intelligence Platform"}
+                  ? "పంట వ్యర్థాల నిర్వహణ & నేల ఆరోగ్యం"
+                  : "Clean Agriculture Platform"}
               </span>
             </div>
 
@@ -182,22 +182,22 @@ export default function HomePage() {
 
             <p className="text-[#41413f] text-sm sm:text-base xl:text-[17px] leading-[1.58] tracking-[-0.015em] max-w-[510px]">
               {language === "te"
-                ? "మీ పొలంలోని గడ్డి లేదా కొయ్యలను ఫోటో ద్వారా గుర్తించండి. శాస్త్రీయ సూత్రాలతో పరిమాణాన్ని లెక్కించి, మల్చింగ్ లేదా బయోమాస్ కొనుగోలుదారులకు విక్రయించే ప్రణాళికను రూపొందించండి."
-                : "Identify field stubble with verified vision models, calculate dry biomass with transparent formulas, receive soil-aware guidance, and connect directly with verified buyers."}
+                ? "పంట వ్యర్థాలను గుర్తించండి, బరువును లెక్కించండి, నేల ఆరోగ్యాన్ని పెంచండి మరియు నమ్మకమైన కొనుగోలుదారులతో కనెక్ట్ అవ్వండి."
+                : "Identify crop residue, estimate biomass weight, improve soil health, and connect directly with verified buyers."}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-3">
               <Link href="/disease" className="btn-editorial-primary inline-flex items-center gap-2 w-full sm:w-auto">
                 <ShieldAlert className="w-4 h-4 text-mint" />
                 <span>
-                  {language === "te" ? "పంట వ్యాధుల గుర్తింపు" : "Diagnose Crop Disease"}
+                  {language === "te" ? "పంట వ్యాధుల గుర్తింపు" : "Crop Disease"}
                 </span>
                 <ArrowRight className="w-4 h-4 ml-0.5" />
               </Link>
 
               <Link href="/residue/identify" className="btn-editorial-secondary inline-flex items-center justify-center gap-1.5 w-full sm:w-auto">
                 <span>
-                  {language === "te" ? "వ్యర్థాల నిర్వహణ" : "Residue Intelligence"}
+                  {language === "te" ? "వ్యర్థాల నిర్వహణ" : "Crop Residue"}
                 </span>
               </Link>
 

@@ -46,11 +46,32 @@ export default function RegionalAssistantPage() {
       content:
         language === "te"
           ? "నమస్కారం! నేను రైతు మిత్రను. పంట వ్యాధుల నివారణ, పురుగు మందుల వినియోగం, వ్యర్థాల నిర్వహణ మరియు నేల ఆరోగ్యంపై మీకు ఏ సందేహమున్నా అడగండి."
-          : "Namaskaram! I am Rythu Mithra. Ask me any question about crop diseases, recommended sprays, residue management, or soil health in Telugu or English.",
+          : "Namaskaram! I am Rythu Mithra. Ask me any question about crop diseases, recommended sprays, residue management, or soil health in English or Telugu.",
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       isLiveAI: false,
     },
   ]);
+
+  // Keep welcome message synchronized with user's selected language
+  useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length <= 1) {
+        return [
+          {
+            id: "msg-welcome",
+            role: "assistant",
+            content:
+              language === "te"
+                ? "నమస్కారం! నేను రైతు మిత్రను. పంట వ్యాధుల నివారణ, పురుగు మందుల వినియోగం, వ్యర్థాల నిర్వహణ మరియు నేల ఆరోగ్యంపై మీకు ఏ సందేహమున్నా అడగండి."
+                : "Namaskaram! I am Rythu Mithra. Ask me any question about crop diseases, recommended sprays, residue management, or soil health in English or Telugu.",
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            isLiveAI: false,
+          },
+        ];
+      }
+      return prev;
+    });
+  }, [language]);
 
   const [inputQuery, setInputQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -202,31 +223,31 @@ export default function RegionalAssistantPage() {
   const quickPills = [
     {
       te: "వరిలో అగ్గి తెగులు (Blast) వస్తే ఏ మందు పిచికారీ చేయాలి?",
-      en: "What is the recommended treatment for Paddy Leaf Blast?",
+      en: "What should I spray for Paddy Leaf Blast?",
     },
     {
-      te: "గాలి వేగం ఎక్కువగా ఉన్నప్పుడు మందు పిచికారీ చేయవచ్చా?",
-      en: "Can I spray pesticide during high winds or rain risk?",
+      te: "గాలి లేదా వర్షం ఉన్నప్పుడు మందు పిచికారీ చేయవచ్చా?",
+      en: "Can I spray pesticide during wind or rain?",
     },
     {
-      te: "వరి గడ్డిని భూమిలో కలియదున్నితే నత్రజని లోపం వస్తుందా?",
-      en: "Does incorporating paddy straw cause nitrogen immobilization?",
+      te: "వరి గడ్డిని భూమిలో కలియదున్నితే ఏమవుతుంది?",
+      en: "What happens if I mix paddy straw into the soil?",
     },
     {
       te: "పత్తి కట్టెను పొలంలో ఉంచవచ్చా? గులాబీ రంగు పురుగు నివారణ ఏమిటి?",
-      en: "Can I leave cotton stalks in field? How to manage pink bollworm risk?",
+      en: "How to prevent pink bollworm from old cotton stalks?",
     },
     {
-      te: "కొనుగోలుదారు పోర్టల్ తెరవండి (Open Buyer Portal)",
-      en: "Take me to the Buyer Portal",
+      te: "కొనుగోలుదారు పోర్టల్ తెరవండి",
+      en: "Open the Buyer Portal",
     },
     {
-      te: "పంట వ్యర్థాల పరిమాణం లెక్కించండి (Estimate Residue)",
-      en: "Open Quantity Estimator for my harvest",
+      te: "పంట వ్యర్థాల పరిమాణం లెక్కించండి",
+      en: "Calculate my crop residue",
     },
     {
-      te: "గజ్వేల్ మరియు సిద్దిపేట మార్కెట్లలో ప్రస్తుత ధాన్యం ధరలు ఏమిటి?",
-      en: "What are current benchmark prices at Gajwel/Siddipet APMC mandis?",
+      te: "దగ్గర్లోని మార్కెట్లలో ధాన్యం ధరలు ఏమిటి?",
+      en: "What are the crop market prices nearby?",
     },
   ];
 
@@ -237,15 +258,15 @@ export default function RegionalAssistantPage() {
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 text-[11px] font-semibold px-3 py-1 rounded-full bg-mint/50 text-ink border border-borderline">
             <MessageSquareQuote className="w-3.5 h-3.5 text-cobalt" />
-            <span>Regional Agronomic Advisory • రైతు మిత్ర</span>
+            <span>{language === "te" ? "రైతు మిత్ర సహాయం" : "Rythu Mithra Assistant"}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em] text-ink">
-            {language === "te" ? "రైతు మిత్ర (తెలుగు AI సలహాదారు)" : "Rythu Mithra (Multilingual Agronomy Assistant)"}
+            {language === "te" ? "రైతు మిత్ర సహాయకుడు" : "Rythu Mithra Assistant"}
           </h1>
           <p className="text-sm text-muted max-w-2xl font-normal leading-relaxed">
             {language === "te"
-              ? "పంట వ్యాధులు, పురుగు మందుల వినియోగం, వ్యర్థాల నిర్వహణ మరియు నేల ఆరోగ్యంపై శాస్త్రీయ సలహాలు పొందండి."
-              : "Instant, research-grounded guidance on crop diseases, residue management, and soil health in Telugu and English."}
+              ? "పంట వ్యాధులు, మందుల వినియోగం, వ్యర్థాల నిర్వహణపై సులభమైన సలహాలు పొందండి."
+              : "Get simple, helpful advice on crop diseases, sprays, and residue management."}
           </p>
         </div>
 

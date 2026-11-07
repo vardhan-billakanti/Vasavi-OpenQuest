@@ -711,7 +711,7 @@ function QuantityEstimateContent() {
               <div className="pt-3 space-y-2 border-t border-borderline mt-3 text-muted font-mono text-[11px]">
                 <div>• Formula: Residue (Tons) = Area ({fieldAreaAcres} Ac) × Grain Yield ({grainYieldQuintals} qtl × 0.1) × RPR ({spec.standardRPR}) × Workable Fraction</div>
                 <div>• Total Grain Output: {calculatedData.totalGrainHarvestedTons} tons</div>
-                <div>• Conversion Standards: ICAR & PJTSAU Crop Residue Factors</div>
+                <div>• Calculated using standard crop residue ratio</div>
               </div>
             </details>
           </div>

@@ -851,7 +851,7 @@ export default function BuyerPortalPage() {
             <div className="p-4 rounded-2xl bg-paper border border-borderline space-y-1">
               <span className="text-[10px] uppercase font-mono text-muted block">Benchmark Tariff</span>
               <strong className="text-ink text-sm font-mono block">₹{profile.offeredPricePerTon} / ton</strong>
-              <span className="text-muted text-[11px] block">TSREDCO / Industrial Benchmark</span>
+              <span className="text-muted text-[11px] block">State Market Benchmark</span>
             </div>
           </div>
         )}

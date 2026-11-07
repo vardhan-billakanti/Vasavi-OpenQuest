@@ -404,7 +404,7 @@ export default function EnvironmentalImpactPage() {
               <span className="text-xs font-normal text-muted ml-1.5 font-sans">kg C</span>
             </div>
             <span className="text-[11px] text-muted block mt-1">
-              {language === "te" ? "తెలంగాణ నేలల్లో స్థిరీకరించిన కర్బనం" : "Humic organic fractions in rhizosphere"}
+              {language === "te" ? "తెలంగాణ నేలల్లో స్థిరీకరించిన కర్బనం" : "Enriched organic carbon in topsoil"}
             </span>
           </div>
         </div>
